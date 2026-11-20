@@ -623,6 +623,166 @@
   "text": "סיימת את החזרות שבאיחור. כדורי הקוצים עפו ברוח.",
   "en": "You cleared your overdue reviews. The tumbleweeds blew away."
  },
+ "guide.a_surprise": {
+  "text": "הפתעה: היא מגיעה מתי שהיא מגיעה",
+  "en": "A surprise: it comes when it comes"
+ },
+ "guide.click_to_hide": {
+  "text": "לחיצה תסתיר אותו מהיער",
+  "en": "Click to hide it from the forest"
+ },
+ "guide.click_to_see_them_all": {
+  "text": "לחיצה תציג את כולם",
+  "en": "Click to see them all"
+ },
+ "guide.close": {
+  "text": "סגירה",
+  "en": "Close"
+ },
+ "guide.coming_next": {
+  "text": "בקרוב",
+  "en": "Coming next"
+ },
+ "guide.hidden_click_to_show": {
+  "text": "מוסתר מהיער: לחיצה תציג אותו שוב",
+  "en": "Hidden from the forest: click to show it again"
+ },
+ "guide.in_n_days": {
+  "text": {
+   "one": "בעוד יום אחד",
+   "two": "בעוד יומיים",
+   "other": "בעוד {n} ימים"
+  },
+  "en": {
+   "one": "in {n} day",
+   "other": "in {n} days"
+  }
+ },
+ "guide.n_more_ancient_trees": {
+  "text": {
+   "one": "עוד עץ עתיק אחד",
+   "two": "עוד {n} עצים עתיקים",
+   "other": "עוד {n} עצים עתיקים"
+  },
+  "en": {
+   "one": "{n} more ancient tree",
+   "other": "{n} more ancient trees"
+  }
+ },
+ "guide.n_more_cards_known_well": {
+  "text": {
+   "one": "עוד כרטיס אחד מוכר היטב",
+   "two": "עוד {n} כרטיסים מוכרים היטב",
+   "other": "עוד {n} כרטיסים מוכרים היטב"
+  },
+  "en": {
+   "one": "{n} more card known well",
+   "other": "{n} more cards known well"
+  }
+ },
+ "guide.n_more_days_in_a_row": {
+  "text": {
+   "one": "עוד יום אחד ברצף",
+   "two": "עוד יומיים ברצף",
+   "other": "עוד {n} ימים ברצף"
+  },
+  "en": {
+   "one": "{n} more day in a row",
+   "other": "{n} more days in a row"
+  }
+ },
+ "guide.n_more_days_studied": {
+  "text": {
+   "one": "עוד יום לימוד אחד",
+   "two": "עוד יומיים של לימוד",
+   "other": "עוד {n} ימי לימוד"
+  },
+  "en": {
+   "one": "{n} more day studied",
+   "other": "{n} more days studied"
+  }
+ },
+ "guide.n_more_reviews": {
+  "text": {
+   "one": "עוד חזרה אחת",
+   "two": "עוד {n} חזרות",
+   "other": "עוד {n} חזרות"
+  },
+  "en": {
+   "one": "{n} more review",
+   "other": "{n} more reviews"
+  }
+ },
+ "guide.n_more_trees": {
+  "text": {
+   "one": "עוד עץ אחד",
+   "two": "עוד {n} עצים",
+   "other": "עוד {n} עצים"
+  },
+  "en": {
+   "one": "{n} more tree",
+   "other": "{n} more trees"
+  }
+ },
+ "guide.n_visitors": {
+  "text": {
+   "one": "מבקר אחד",
+   "two": "{n} מבקרים",
+   "other": "{n} מבקרים"
+  },
+  "en": {
+   "one": "{n} visitor",
+   "other": "{n} visitors"
+  }
+ },
+ "guide.row_days_studied": {
+  "text": "ימי לימוד",
+  "en": "Days studied"
+ },
+ "guide.row_forest_age": {
+  "text": "גיל היער",
+  "en": "Forest age"
+ },
+ "guide.row_known_well": {
+  "text": "מוכרים היטב",
+  "en": "Known well"
+ },
+ "guide.row_old_trees": {
+  "text": "עצים ותיקים",
+  "en": "Old trees"
+ },
+ "guide.row_reviews": {
+  "text": "חזרות",
+  "en": "Reviews"
+ },
+ "guide.row_streak": {
+  "text": "רצף",
+  "en": "Streak"
+ },
+ "guide.row_surprises": {
+  "text": "הפתעות",
+  "en": "Surprises"
+ },
+ "guide.row_trees": {
+  "text": "עצים",
+  "en": "Trees"
+ },
+ "guide.still_to_come": {
+  "text": "עוד יגיע",
+  "en": "Still to come"
+ },
+ "guide.the_animals_your_study_brought": {
+  "text": "החיות שהלימוד שלך הביא ליער, ומה מגיע בהמשך.",
+  "en": "The animals your study has brought to the forest, and what comes next."
+ },
+ "guide.title": {
+  "text": "המבקרים שלך",
+  "en": "Your visitors"
+ },
+ "guide.when_a_tree_grows_old": {
+  "text": "כשאחד העצים שלך יהפוך לוותיק",
+  "en": "when one of your trees grows old"
+ },
  "heatmap.a_minute": {
   "text": "דקה",
   "en": "a minute"
@@ -3841,9 +4001,469 @@
   "text": "ינשוף נדד לכאן: העץ הראשון שלך הפך לעתיק.",
   "en": "An owl wandered in: your first tree became ancient."
  },
+ "visitor.badger": {
+  "text": "גירית",
+  "en": "A badger"
+ },
+ "visitor.badger_arrived": {
+  "text": "גירית חפרה לה מחילה: היער שלך הגיע ל־ 300 עצים.",
+  "en": "A badger dug its sett: your forest reached 300 trees."
+ },
+ "visitor.badger_came": {
+  "text": "גירית חפרה לה מחילה: היער שלך הגיע ל־ 300 עצים",
+  "en": "A badger dug its sett: your forest reached 300 trees"
+ },
+ "visitor.badger_cubs": {
+  "text": "גורי גירית",
+  "en": "Badger cubs"
+ },
+ "visitor.badger_cubs_arrived": {
+  "text": "גורים הצטרפו לגירית: למדת בכל חודש במשך שנה.",
+  "en": "Cubs joined the badger: you studied in every month of a year."
+ },
+ "visitor.badger_cubs_came": {
+  "text": "גורים הצטרפו לגירית: למדת בכל חודש במשך שנה",
+  "en": "Cubs joined the badger: you studied in every month of a year"
+ },
+ "visitor.badger_cubs_stayed": {
+  "text": "הצטרפו לגירית כשלמדת בכל חודש במשך שנה.",
+  "en": "Joined the badger when you studied in every month of a year."
+ },
+ "visitor.badger_stayed": {
+  "text": "כאן מאז שהיער שלך הגיע ל־ 300 עצים.",
+  "en": "Moved in when your forest reached 300 trees."
+ },
+ "visitor.bats": {
+  "text": "עטלפים",
+  "en": "Bats"
+ },
+ "visitor.bats_arrived": {
+  "text": "עטלפים עפו לכאן: שמרת על רצף של 200 יום.",
+  "en": "Bats flew in: you kept a 200-day streak."
+ },
+ "visitor.bats_came": {
+  "text": "עטלפים עפו לכאן: שמרת על רצף של 200 יום",
+  "en": "Bats flew in: you kept a 200-day streak"
+ },
+ "visitor.bats_stayed": {
+  "text": "הגיעו כששמרת על רצף של 200 יום.",
+  "en": "Came when you kept a 200-day streak."
+ },
+ "visitor.bear_cubs": {
+  "text": "גורי דובים",
+  "en": "Bear cubs"
+ },
+ "visitor.bear_cubs_arrived": {
+  "text": "גורים הצטרפו לדוב: שמרת על רצף של 1,500 יום.",
+  "en": "Cubs joined the bear: you kept a 1,500-day streak."
+ },
+ "visitor.bear_cubs_came": {
+  "text": "גורים הצטרפו לדוב: שמרת על רצף של 1,500 יום",
+  "en": "Cubs joined the bear: you kept a 1,500-day streak"
+ },
+ "visitor.bear_cubs_stayed": {
+  "text": "הצטרפו לדוב כששמרת על רצף של 1,500 יום.",
+  "en": "Joined the bear when you kept a 1,500-day streak."
+ },
+ "visitor.beaver": {
+  "text": "בונה",
+  "en": "A beaver"
+ },
+ "visitor.beaver_arrived": {
+  "text": "בונה בנה לו מאורה: עברת 50,000 חזרות.",
+  "en": "A beaver built its lodge: you passed 50,000 reviews."
+ },
+ "visitor.beaver_came": {
+  "text": "בונה בנה לו מאורה: עברת 50,000 חזרות",
+  "en": "A beaver built its lodge: you passed 50,000 reviews"
+ },
+ "visitor.beaver_stayed": {
+  "text": "כאן מאז שעברת 50,000 חזרות.",
+  "en": "Moved in when you passed 50,000 reviews."
+ },
+ "visitor.birdhouse": {
+  "text": "תיבת קינון",
+  "en": "A birdhouse"
+ },
+ "visitor.birdhouse_arrived": {
+  "text": "נתלתה תיבת קינון: היער שלך חגג 100 יום.",
+  "en": "A birdhouse went up: your forest turned 100 days old."
+ },
+ "visitor.birdhouse_came": {
+  "text": "נתלתה תיבת קינון: היער שלך חגג 100 יום",
+  "en": "A birdhouse went up: your forest turned 100 days old"
+ },
+ "visitor.birdhouse_stayed": {
+  "text": "נתלתה כשהיער שלך חגג 100 יום.",
+  "en": "Built when your forest turned 100 days old."
+ },
+ "visitor.bison": {
+  "text": "ביזונים",
+  "en": "Bison"
+ },
+ "visitor.bison_arrived": {
+  "text": "ביזונים נדדו לכאן: היער שלך הגיע ל־ 2,000 עצים.",
+  "en": "Bison wandered in: your forest reached 2,000 trees."
+ },
+ "visitor.bison_came": {
+  "text": "ביזונים נדדו לכאן: היער שלך הגיע ל־ 2,000 עצים",
+  "en": "Bison wandered in: your forest reached 2,000 trees"
+ },
+ "visitor.bison_stayed": {
+  "text": "כאן מאז שהיער שלך הגיע ל־ 2,000 עצים.",
+  "en": "Moved in when your forest reached 2,000 trees."
+ },
+ "visitor.boar": {
+  "text": "חזיר בר",
+  "en": "A wild boar"
+ },
+ "visitor.boar_arrived": {
+  "text": "חזיר בר נדד לכאן: היער שלך הגיע ל־ 750 עצים.",
+  "en": "A wild boar wandered in: your forest reached 750 trees."
+ },
+ "visitor.boar_came": {
+  "text": "חזיר בר נדד לכאן: היער שלך הגיע ל־ 750 עצים",
+  "en": "A wild boar wandered in: your forest reached 750 trees"
+ },
+ "visitor.boar_piglets": {
+  "text": "חזרזירים",
+  "en": "Piglets"
+ },
+ "visitor.boar_piglets_arrived": {
+  "text": "חזרזירים הצטרפו לחזיר הבר: היער שלך הגיע ל־ 1,500 עצים.",
+  "en": "Piglets joined the boar: your forest reached 1,500 trees."
+ },
+ "visitor.boar_piglets_came": {
+  "text": "חזרזירים הצטרפו לחזיר הבר: היער שלך הגיע ל־ 1,500 עצים",
+  "en": "Piglets joined the boar: your forest reached 1,500 trees"
+ },
+ "visitor.boar_piglets_stayed": {
+  "text": "הצטרפו לחזיר הבר כשהיער שלך הגיע ל־ 1,500 עצים.",
+  "en": "Joined the boar when your forest reached 1,500 trees."
+ },
+ "visitor.boar_stayed": {
+  "text": "כאן מאז שהיער שלך הגיע ל־ 750 עצים.",
+  "en": "Moved in when your forest reached 750 trees."
+ },
  "visitor.built_when_your_forest_turned_one": {
   "text": "נבנתה כשהיער שלך חגג שנה.",
   "en": "Built when your forest turned one year old."
+ },
+ "visitor.butterflies": {
+  "text": "פרפרים",
+  "en": "Butterflies"
+ },
+ "visitor.butterflies_arrived": {
+  "text": "הגיעו פרפרים: היער שלך הגיע ל־ 10 עצים.",
+  "en": "Butterflies came: your forest reached 10 trees."
+ },
+ "visitor.butterflies_came": {
+  "text": "הגיעו פרפרים: היער שלך הגיע ל־ 10 עצים",
+  "en": "Butterflies came: your forest reached 10 trees"
+ },
+ "visitor.butterflies_stayed": {
+  "text": "הגיעו כשהיער שלך הגיע ל־ 10 עצים.",
+  "en": "Came when your forest reached 10 trees."
+ },
+ "visitor.cranes": {
+  "text": "זוג עגורים",
+  "en": "A pair of cranes"
+ },
+ "visitor.cranes_arrived": {
+  "text": "זוג עגורים עף לכאן: שמרת על רצף של 150 יום.",
+  "en": "A pair of cranes flew in: you kept a 150-day streak."
+ },
+ "visitor.cranes_came": {
+  "text": "זוג עגורים עף לכאן: שמרת על רצף של 150 יום",
+  "en": "A pair of cranes flew in: you kept a 150-day streak"
+ },
+ "visitor.cranes_stayed": {
+  "text": "כאן מאז ששמרת על רצף של 150 יום.",
+  "en": "Moved in when you kept a 150-day streak."
+ },
+ "visitor.deer_herd": {
+  "text": "עדר צבאים",
+  "en": "A herd of deer"
+ },
+ "visitor.deer_herd_arrived": {
+  "text": "הצבי הביא עדר: מאה מהעצים שלך הפכו לעתיקים.",
+  "en": "The deer brought a herd: a hundred of your trees became ancient."
+ },
+ "visitor.deer_herd_came": {
+  "text": "הצבי הביא עדר: מאה מהעצים שלך הפכו לעתיקים",
+  "en": "The deer brought a herd: a hundred of your trees became ancient"
+ },
+ "visitor.deer_herd_stayed": {
+  "text": "הגיע כשמאה מהעצים שלך הפכו לעתיקים.",
+  "en": "Came when a hundred of your trees became ancient."
+ },
+ "visitor.ducks": {
+  "text": "משפחת ברווזים",
+  "en": "A family of ducks"
+ },
+ "visitor.ducks_arrived": {
+  "text": "משפחת ברווזים שחתה לכאן: למדת כל יום במשך חודש.",
+  "en": "A family of ducks swam in: you studied every day of a month."
+ },
+ "visitor.ducks_came": {
+  "text": "משפחת ברווזים שחתה לכאן: למדת כל יום במשך חודש",
+  "en": "A family of ducks swam in: you studied every day of a month"
+ },
+ "visitor.ducks_stayed": {
+  "text": "כאן מאז שלמדת כל יום במשך חודש.",
+  "en": "Moved in when you studied every day of a month."
+ },
+ "visitor.fawn": {
+  "text": "עופר",
+  "en": "A fawn"
+ },
+ "visitor.fawn_arrived": {
+  "text": "עופר הצטרף לצבי: שמרת על רצף של 60 יום.",
+  "en": "A fawn joined the deer: you kept a 60-day streak."
+ },
+ "visitor.fawn_came": {
+  "text": "עופר הצטרף לצבי: שמרת על רצף של 60 יום",
+  "en": "A fawn joined the deer: you kept a 60-day streak"
+ },
+ "visitor.fawn_stayed": {
+  "text": "הצטרף לצבי כששמרת על רצף של 60 יום.",
+  "en": "Joined the deer when you kept a 60-day streak."
+ },
+ "visitor.finches": {
+  "text": "זוג פרושים",
+  "en": "A pair of finches"
+ },
+ "visitor.finches_arrived": {
+  "text": "זוג פרושים עף לכאן: שמרת על רצף של 7 ימים.",
+  "en": "A pair of finches flew in: you kept a 7-day streak."
+ },
+ "visitor.finches_came": {
+  "text": "זוג פרושים עף לכאן: שמרת על רצף של 7 ימים",
+  "en": "A pair of finches flew in: you kept a 7-day streak"
+ },
+ "visitor.finches_stayed": {
+  "text": "כאן מאז ששמרת על רצף של 7 ימים.",
+  "en": "Moved in when you kept a 7-day streak."
+ },
+ "visitor.fox_kits": {
+  "text": "גורי שועל",
+  "en": "Fox kits"
+ },
+ "visitor.fox_kits_arrived": {
+  "text": "גורים הצטרפו לשועל: עברת 25,000 חזרות.",
+  "en": "Kits joined the fox: you passed 25,000 reviews."
+ },
+ "visitor.fox_kits_came": {
+  "text": "גורים הצטרפו לשועל: עברת 25,000 חזרות",
+  "en": "Kits joined the fox: you passed 25,000 reviews"
+ },
+ "visitor.fox_kits_stayed": {
+  "text": "הצטרפו לשועל כשעברת 25,000 חזרות.",
+  "en": "Joined the fox when you passed 25,000 reviews."
+ },
+ "visitor.frog": {
+  "text": "צפרדע",
+  "en": "A frog"
+ },
+ "visitor.frog_arrived": {
+  "text": "צפרדע קפצה לכאן: עברת 1,000 חזרות.",
+  "en": "A frog hopped in: you passed 1,000 reviews."
+ },
+ "visitor.frog_came": {
+  "text": "צפרדע קפצה לכאן: עברת 1,000 חזרות",
+  "en": "A frog hopped in: you passed 1,000 reviews"
+ },
+ "visitor.frog_stayed": {
+  "text": "כאן מאז שעברת 1,000 חזרות.",
+  "en": "Moved in when you passed 1,000 reviews."
+ },
+ "visitor.geese": {
+  "text": "אווזי בר",
+  "en": "Wild geese"
+ },
+ "visitor.geese_arrived": {
+  "text": "אווזי בר עפו מעל: שמרת על רצף של 500 יום.",
+  "en": "Wild geese flew over: you kept a 500-day streak."
+ },
+ "visitor.geese_came": {
+  "text": "אווזי בר עפו מעל: שמרת על רצף של 500 יום",
+  "en": "Wild geese flew over: you kept a 500-day streak"
+ },
+ "visitor.geese_stayed": {
+  "text": "הגיעו כששמרת על רצף של 500 יום.",
+  "en": "Came when you kept a 500-day streak."
+ },
+ "visitor.goat": {
+  "text": "עז הרים",
+  "en": "A mountain goat"
+ },
+ "visitor.goat_arrived": {
+  "text": "עז הרים נדדה לכאן: הכרת היטב 50,000 כרטיסים.",
+  "en": "A mountain goat wandered in: you knew 50,000 cards well."
+ },
+ "visitor.goat_came": {
+  "text": "עז הרים נדדה לכאן: הכרת היטב 50,000 כרטיסים",
+  "en": "A mountain goat wandered in: you knew 50,000 cards well"
+ },
+ "visitor.goat_stayed": {
+  "text": "כאן מאז שהכרת היטב 50,000 כרטיסים.",
+  "en": "Moved in when you knew 50,000 cards well."
+ },
+ "visitor.goldfinches": {
+  "text": "חוחיות",
+  "en": "Goldfinches"
+ },
+ "visitor.goldfinches_arrived": {
+  "text": "חוחיות עפו לכאן: למדת ביום ההולדת של היער שלך.",
+  "en": "Goldfinches flew in: you studied on your forest's birthday."
+ },
+ "visitor.goldfinches_came": {
+  "text": "חוחיות עפו לכאן: למדת ביום ההולדת של היער שלך",
+  "en": "Goldfinches flew in: you studied on your forest's birthday"
+ },
+ "visitor.goldfinches_stayed": {
+  "text": "כאן מאז שלמדת ביום ההולדת של היער שלך.",
+  "en": "Moved in when you studied on your forest's birthday."
+ },
+ "visitor.hedgehog": {
+  "text": "קיפוד",
+  "en": "A hedgehog"
+ },
+ "visitor.hedgehog_arrived": {
+  "text": "קיפוד נדד לכאן: היער שלך הגיע ל־ 100 עצים.",
+  "en": "A hedgehog wandered in: your forest reached 100 trees."
+ },
+ "visitor.hedgehog_came": {
+  "text": "קיפוד נדד לכאן: היער שלך הגיע ל־ 100 עצים",
+  "en": "A hedgehog wandered in: your forest reached 100 trees"
+ },
+ "visitor.hedgehog_stayed": {
+  "text": "כאן מאז שהיער שלך הגיע ל־ 100 עצים.",
+  "en": "Moved in when your forest reached 100 trees."
+ },
+ "visitor.heron_days_arrived": {
+  "text": "אנפה נדדה לכאן: צברת 100 ימי לימוד.",
+  "en": "A heron wandered in: you studied on 100 days."
+ },
+ "visitor.heron_days_came": {
+  "text": "אנפה נדדה לכאן: צברת 100 ימי לימוד",
+  "en": "A heron wandered in: you studied on 100 days"
+ },
+ "visitor.heron_days_stayed": {
+  "text": "כאן מאז שצברת 100 ימי לימוד.",
+  "en": "Moved in when you studied on 100 days."
+ },
+ "visitor.horse": {
+  "text": "סוסי בר",
+  "en": "Wild horses"
+ },
+ "visitor.horse_arrived": {
+  "text": "סוסי בר נדדו לכאן: היער שלך הגיע ל־ 1,250 עצים.",
+  "en": "Wild horses wandered in: your forest reached 1,250 trees."
+ },
+ "visitor.horse_came": {
+  "text": "סוסי בר נדדו לכאן: היער שלך הגיע ל־ 1,250 עצים",
+  "en": "Wild horses wandered in: your forest reached 1,250 trees"
+ },
+ "visitor.horse_stayed": {
+  "text": "כאן מאז שהיער שלך הגיע ל־ 1,250 עצים.",
+  "en": "Moved in when your forest reached 1,250 trees."
+ },
+ "visitor.jay": {
+  "text": "עורבני",
+  "en": "A jay"
+ },
+ "visitor.jay_arrived": {
+  "text": "עורבני עף לכאן: הכרת היטב 1,000 כרטיסים.",
+  "en": "A jay flew in: you knew 1,000 cards well."
+ },
+ "visitor.jay_came": {
+  "text": "עורבני עף לכאן: הכרת היטב 1,000 כרטיסים",
+  "en": "A jay flew in: you knew 1,000 cards well"
+ },
+ "visitor.jay_stayed": {
+  "text": "כאן מאז שהכרת היטב 1,000 כרטיסים.",
+  "en": "Moved in when you knew 1,000 cards well."
+ },
+ "visitor.kingfisher": {
+  "text": "שלדג",
+  "en": "A kingfisher"
+ },
+ "visitor.kingfisher_arrived": {
+  "text": "שלדג עף לכאן: הכרת היטב 2,500 כרטיסים.",
+  "en": "A kingfisher flew in: you knew 2,500 cards well."
+ },
+ "visitor.kingfisher_came": {
+  "text": "שלדג עף לכאן: הכרת היטב 2,500 כרטיסים",
+  "en": "A kingfisher flew in: you knew 2,500 cards well"
+ },
+ "visitor.kingfisher_stayed": {
+  "text": "כאן מאז שהכרת היטב 2,500 כרטיסים.",
+  "en": "Moved in when you knew 2,500 cards well."
+ },
+ "visitor.magpie": {
+  "text": "עקעק",
+  "en": "A magpie"
+ },
+ "visitor.magpie_arrived": {
+  "text": "עקעק עף לכאן: עברת 5,000 חזרות.",
+  "en": "A magpie flew in: you passed 5,000 reviews."
+ },
+ "visitor.magpie_came": {
+  "text": "עקעק עף לכאן: עברת 5,000 חזרות",
+  "en": "A magpie flew in: you passed 5,000 reviews"
+ },
+ "visitor.magpie_stayed": {
+  "text": "כאן מאז שעברת 5,000 חזרות.",
+  "en": "Moved in when you passed 5,000 reviews."
+ },
+ "visitor.mole": {
+  "text": "חפרפרת",
+  "en": "A mole"
+ },
+ "visitor.mole_arrived": {
+  "text": "חפרפרת הציצה מהאדמה: הכרת היטב 1,500 כרטיסים.",
+  "en": "A mole popped up: you knew 1,500 cards well."
+ },
+ "visitor.mole_came": {
+  "text": "חפרפרת הציצה מהאדמה: הכרת היטב 1,500 כרטיסים",
+  "en": "A mole popped up: you knew 1,500 cards well"
+ },
+ "visitor.mole_stayed": {
+  "text": "הגיעה כשהכרת היטב 1,500 כרטיסים.",
+  "en": "Came when you knew 1,500 cards well."
+ },
+ "visitor.moose": {
+  "text": "אלק",
+  "en": "A moose"
+ },
+ "visitor.moose_arrived": {
+  "text": "אלק נדד לכאן: היער שלך הגיע ל־ 1,000 עצים.",
+  "en": "A moose wandered in: your forest reached 1,000 trees."
+ },
+ "visitor.moose_came": {
+  "text": "אלק נדד לכאן: היער שלך הגיע ל־ 1,000 עצים",
+  "en": "A moose wandered in: your forest reached 1,000 trees"
+ },
+ "visitor.moose_stayed": {
+  "text": "כאן מאז שהיער שלך הגיע ל־ 1,000 עצים.",
+  "en": "Moved in when your forest reached 1,000 trees."
+ },
+ "visitor.mouse": {
+  "text": "עכבר שדה",
+  "en": "A field mouse"
+ },
+ "visitor.mouse_arrived": {
+  "text": "עכבר שדה נדד לכאן: היער שלך הגיע ל־ 25 עצים.",
+  "en": "A field mouse wandered in: your forest reached 25 trees."
+ },
+ "visitor.mouse_came": {
+  "text": "עכבר שדה נדד לכאן: היער שלך הגיע ל־ 25 עצים",
+  "en": "A field mouse wandered in: your forest reached 25 trees"
+ },
+ "visitor.mouse_stayed": {
+  "text": "כאן מאז שהיער שלך הגיע ל־ 25 עצים.",
+  "en": "Moved in when your forest reached 25 trees."
  },
  "visitor.moved_in_when_a_pond_formed": {
   "text": "כאן מאז שנוצרה בריכה במקום שבו לקחת הפסקה.",
@@ -3880,6 +4500,274 @@
  "visitor.moved_in_when_your_forest_reached": {
   "text": "כאן מאז שהיער שלך הגיע ל־ 50 עצים.",
   "en": "Moved in when your forest reached 50 trees."
+ },
+ "visitor.mushrooms": {
+  "text": "מעגל פטריות",
+  "en": "A ring of mushrooms"
+ },
+ "visitor.mushrooms_arrived": {
+  "text": "צמח מעגל פטריות: עשרה מהעצים שלך הפכו לעתיקים.",
+  "en": "A ring of mushrooms came up: ten of your trees became ancient."
+ },
+ "visitor.mushrooms_came": {
+  "text": "צמח מעגל פטריות: עשרה מהעצים שלך הפכו לעתיקים",
+  "en": "A ring of mushrooms came up: ten of your trees became ancient"
+ },
+ "visitor.mushrooms_stayed": {
+  "text": "צמח כשעשרה מהעצים שלך הפכו לעתיקים.",
+  "en": "Came up when ten of your trees became ancient."
+ },
+ "visitor.nuthatch": {
+  "text": "סיטה",
+  "en": "A nuthatch"
+ },
+ "visitor.nuthatch_arrived": {
+  "text": "סיטה עפה לכאן: העץ הראשון שלך הפך לוותיק.",
+  "en": "A nuthatch flew in: your first tree grew old."
+ },
+ "visitor.nuthatch_came": {
+  "text": "סיטה עפה לכאן: העץ הראשון שלך הפך לוותיק",
+  "en": "A nuthatch flew in: your first tree grew old"
+ },
+ "visitor.nuthatch_stayed": {
+  "text": "כאן מאז שהעץ הראשון שלך הפך לוותיק.",
+  "en": "Moved in when your first tree grew old."
+ },
+ "visitor.owlets": {
+  "text": "גוזלי ינשוף",
+  "en": "Owlets"
+ },
+ "visitor.owlets_arrived": {
+  "text": "גוזלים בקעו ליד הינשוף: הכרת היטב 5,000 כרטיסים.",
+  "en": "Owlets hatched beside the owl: you knew 5,000 cards well."
+ },
+ "visitor.owlets_came": {
+  "text": "גוזלים בקעו ליד הינשוף: הכרת היטב 5,000 כרטיסים",
+  "en": "Owlets hatched beside the owl: you knew 5,000 cards well"
+ },
+ "visitor.owlets_stayed": {
+  "text": "בקעו כשהכרת היטב 5,000 כרטיסים.",
+  "en": "Hatched when you knew 5,000 cards well."
+ },
+ "visitor.pheasant": {
+  "text": "זוג פסיונים",
+  "en": "A pair of pheasants"
+ },
+ "visitor.pheasant_arrived": {
+  "text": "זוג פסיונים נדד לכאן: שמרת על רצף של 14 יום.",
+  "en": "A pair of pheasants wandered in: you kept a 14-day streak."
+ },
+ "visitor.pheasant_came": {
+  "text": "זוג פסיונים נדד לכאן: שמרת על רצף של 14 יום",
+  "en": "A pair of pheasants wandered in: you kept a 14-day streak"
+ },
+ "visitor.pheasant_stayed": {
+  "text": "כאן מאז ששמרת על רצף של 14 יום.",
+  "en": "Moved in when you kept a 14-day streak."
+ },
+ "visitor.rabbit_kits": {
+  "text": "גורי ארנבים",
+  "en": "Rabbit kits"
+ },
+ "visitor.rabbit_kits_arrived": {
+  "text": "גורים הצטרפו לארנב: היער שלך הגיע ל־ 200 עצים.",
+  "en": "Kits joined the rabbit: your forest reached 200 trees."
+ },
+ "visitor.rabbit_kits_came": {
+  "text": "גורים הצטרפו לארנב: היער שלך הגיע ל־ 200 עצים",
+  "en": "Kits joined the rabbit: your forest reached 200 trees"
+ },
+ "visitor.rabbit_kits_stayed": {
+  "text": "הצטרפו לארנב כשהיער שלך הגיע ל־ 200 עצים.",
+  "en": "Joined the rabbit when your forest reached 200 trees."
+ },
+ "visitor.raccoon": {
+  "text": "דביבון",
+  "en": "A raccoon"
+ },
+ "visitor.raccoon_arrived": {
+  "text": "דביבון נדד לכאן: היער שלך חגג שנה וחצי.",
+  "en": "A raccoon wandered in: your forest turned a year and a half old."
+ },
+ "visitor.raccoon_came": {
+  "text": "דביבון נדד לכאן: היער שלך חגג שנה וחצי",
+  "en": "A raccoon wandered in: your forest turned a year and a half old"
+ },
+ "visitor.raccoon_stayed": {
+  "text": "כאן מאז שהיער שלך חגג שנה וחצי.",
+  "en": "Moved in when your forest turned a year and a half old."
+ },
+ "visitor.sea_otter": {
+  "text": "לוטרת ים",
+  "en": "A sea otter"
+ },
+ "visitor.sea_otter_arrived": {
+  "text": "לוטרת ים שחתה לכאן: עברת 20,000 חזרות.",
+  "en": "A sea otter swam in: you passed 20,000 reviews."
+ },
+ "visitor.sea_otter_came": {
+  "text": "לוטרת ים שחתה לכאן: עברת 20,000 חזרות",
+  "en": "A sea otter swam in: you passed 20,000 reviews"
+ },
+ "visitor.sea_otter_stayed": {
+  "text": "כאן מאז שעברת 20,000 חזרות.",
+  "en": "Moved in when you passed 20,000 reviews."
+ },
+ "visitor.snail": {
+  "text": "חילזון",
+  "en": "A snail"
+ },
+ "visitor.snail_arrived": {
+  "text": "חילזון זחל לכאן: היער שלך הגיע ל־ 150 עצים.",
+  "en": "A snail crept in: your forest reached 150 trees."
+ },
+ "visitor.snail_came": {
+  "text": "חילזון זחל לכאן: היער שלך הגיע ל־ 150 עצים",
+  "en": "A snail crept in: your forest reached 150 trees"
+ },
+ "visitor.snail_stayed": {
+  "text": "כאן מאז שהיער שלך הגיע ל־ 150 עצים.",
+  "en": "Moved in when your forest reached 150 trees."
+ },
+ "visitor.snowy_owl": {
+  "text": "ינשוף שלג",
+  "en": "A snowy owl"
+ },
+ "visitor.snowy_owl_arrived": {
+  "text": "ינשוף שלג עף לכאן: עברת 500,000 חזרות.",
+  "en": "A snowy owl flew in: you passed 500,000 reviews."
+ },
+ "visitor.snowy_owl_came": {
+  "text": "ינשוף שלג עף לכאן: עברת 500,000 חזרות",
+  "en": "A snowy owl flew in: you passed 500,000 reviews"
+ },
+ "visitor.snowy_owl_stayed": {
+  "text": "כאן מאז שעברת 500,000 חזרות.",
+  "en": "Moved in when you passed 500,000 reviews."
+ },
+ "visitor.swans": {
+  "text": "זוג ברבורים",
+  "en": "A pair of swans"
+ },
+ "visitor.swans_arrived": {
+  "text": "זוג ברבורים שחה לכאן: עברת 250,000 חזרות.",
+  "en": "A pair of swans swam in: you passed 250,000 reviews."
+ },
+ "visitor.swans_came": {
+  "text": "זוג ברבורים שחה לכאן: עברת 250,000 חזרות",
+  "en": "A pair of swans swam in: you passed 250,000 reviews"
+ },
+ "visitor.swans_stayed": {
+  "text": "כאן מאז שעברת 250,000 חזרות.",
+  "en": "Moved in when you passed 250,000 reviews."
+ },
+ "visitor.tits": {
+  "text": "ירגזים כחולים",
+  "en": "Blue tits"
+ },
+ "visitor.tits_arrived": {
+  "text": "ירגזים כחולים עפו לכאן: הכרת היטב 250 כרטיסים.",
+  "en": "Blue tits flew in: you knew 250 cards well."
+ },
+ "visitor.tits_came": {
+  "text": "ירגזים כחולים עפו לכאן: הכרת היטב 250 כרטיסים",
+  "en": "Blue tits flew in: you knew 250 cards well"
+ },
+ "visitor.tits_stayed": {
+  "text": "כאן מאז שהכרת היטב 250 כרטיסים.",
+  "en": "Moved in when you knew 250 cards well."
+ },
+ "visitor.toad": {
+  "text": "קרפדה",
+  "en": "A toad"
+ },
+ "visitor.toad_arrived": {
+  "text": "קרפדה קפצה לכאן: עברת 75,000 חזרות.",
+  "en": "A toad hopped in: you passed 75,000 reviews."
+ },
+ "visitor.toad_came": {
+  "text": "קרפדה קפצה לכאן: עברת 75,000 חזרות",
+  "en": "A toad hopped in: you passed 75,000 reviews"
+ },
+ "visitor.toad_stayed": {
+  "text": "כאן מאז שעברת 75,000 חזרות.",
+  "en": "Moved in when you passed 75,000 reviews."
+ },
+ "visitor.turtle": {
+  "text": "צבים",
+  "en": "Turtles"
+ },
+ "visitor.turtle_arrived": {
+  "text": "צבים שחו לכאן: חזרת אחרי חודש של היעדרות.",
+  "en": "Turtles swam in: you came back after a month away."
+ },
+ "visitor.turtle_came": {
+  "text": "צבים שחו לכאן: חזרת אחרי חודש של היעדרות",
+  "en": "Turtles swam in: you came back after a month away"
+ },
+ "visitor.turtle_days_arrived": {
+  "text": "צבים שחו לכאן: צברת 365 ימי לימוד.",
+  "en": "Turtles swam in: you studied on 365 days."
+ },
+ "visitor.turtle_days_came": {
+  "text": "צבים שחו לכאן: צברת 365 ימי לימוד",
+  "en": "Turtles swam in: you studied on 365 days"
+ },
+ "visitor.turtle_days_stayed": {
+  "text": "כאן מאז שצברת 365 ימי לימוד.",
+  "en": "Moved in when you studied on 365 days."
+ },
+ "visitor.turtle_stayed": {
+  "text": "כאן מאז שחזרת אחרי חודש של היעדרות.",
+  "en": "Moved in when you came back after a month away."
+ },
+ "visitor.white_stag": {
+  "text": "האייל הלבן",
+  "en": "The white stag"
+ },
+ "visitor.white_stag_arrived": {
+  "text": "האייל הלבן נדד לכאן: שמרת על רצף של 1,000 יום.",
+  "en": "The white stag wandered in: you kept a 1,000-day streak."
+ },
+ "visitor.white_stag_came": {
+  "text": "האייל הלבן נדד לכאן: שמרת על רצף של 1,000 יום",
+  "en": "The white stag wandered in: you kept a 1,000-day streak"
+ },
+ "visitor.white_stag_stayed": {
+  "text": "הגיע כששמרת על רצף של 1,000 יום.",
+  "en": "Came when you kept a 1,000-day streak."
+ },
+ "visitor.wolf": {
+  "text": "זוג זאבים",
+  "en": "A pair of wolves"
+ },
+ "visitor.wolf_arrived": {
+  "text": "זוג זאבים נדד לכאן: שמרת על רצף של 365 יום.",
+  "en": "A pair of wolves wandered in: you kept a 365-day streak."
+ },
+ "visitor.wolf_came": {
+  "text": "זוג זאבים נדד לכאן: שמרת על רצף של 365 יום",
+  "en": "A pair of wolves wandered in: you kept a 365-day streak"
+ },
+ "visitor.wolf_stayed": {
+  "text": "כאן מאז ששמרת על רצף של 365 יום.",
+  "en": "Moved in when you kept a 365-day streak."
+ },
+ "visitor.woodpecker": {
+  "text": "נקר",
+  "en": "A woodpecker"
+ },
+ "visitor.woodpecker_arrived": {
+  "text": "נקר עף לכאן: היער שלך הגיע ל־ 500 עצים.",
+  "en": "A woodpecker flew in: your forest reached 500 trees."
+ },
+ "visitor.woodpecker_came": {
+  "text": "נקר עף לכאן: היער שלך הגיע ל־ 500 עצים",
+  "en": "A woodpecker flew in: your forest reached 500 trees"
+ },
+ "visitor.woodpecker_stayed": {
+  "text": "כאן מאז שהיער שלך הגיע ל־ 500 עצים.",
+  "en": "Moved in when your forest reached 500 trees."
  },
  "zoom.back_to_the_whole_forest": {
   "text": "חזרה לכל היער",

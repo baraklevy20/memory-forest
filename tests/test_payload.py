@@ -377,7 +377,9 @@ class PayloadTests(unittest.TestCase):
         reset([(i, 10, d) for i, d in enumerate(days, 1)], {"ignore_before": "2026-07-31"})
         cal = payload.payload()["calendar"]
         self.assertEqual(cal["forestStart"], "2026-07-31")  # the record before it shown
-        self.assertEqual([(a["key"], a["ago"]) for a in cal["animals"]], [("deer", 2)])  # the 30th day since, not the old streak's
+        came = {a["key"]: a["ago"] for a in cal["animals"]}
+        self.assertEqual(came["deer"], 2)  # the 30th day since, not the old streak's
+        self.assertEqual(came["butterflies"], 22)  # (and the tenth tree since)
 
     def test_keeping_the_trees_after_1_5_0_announces_no_animal(self):
         cards = [(i, 10, 120 - i) for i in range(1, 61)] + [(100, 10, 0)]  # 60 trees long ago, and today's

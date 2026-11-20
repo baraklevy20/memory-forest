@@ -182,7 +182,8 @@ class StatsTests(unittest.TestCase):
         s = {"trees": 50, "longest_streak": 30, "streak": 30, "reviews": 10_020, "today_reviews": 40,
              "ancient": 0, "forest_age": 100, "planted_today": True}
         v = {x["key"]: x["new"] for x in milestones.visitors(s)}
-        self.assertEqual(v, {"rabbit": True, "deer": True, "fox": True})
+        self.assertEqual({k: v[k] for k in ("rabbit", "deer", "fox")}, {"rabbit": True, "deer": True, "fox": True})
+        self.assertNotIn("heron", v)
         s.update(ponds=1, forest_age=365)
         v = {x["key"]: x["new"] for x in milestones.visitors(s)}
         self.assertTrue(v["heron"] is False and v["cabin"] is True)

@@ -211,7 +211,8 @@ def _mark_cured(trees: list, cfg: dict, changed=None, dids: list | None = None) 
     return [dict(t, cured=cured[t["ago"]]) if cured.get(t["ago"]) else t for t in trees] if cured else trees
 
 
-def _animals(forest: dict, struck: int | None, did: int | None = None, start: str | None = None) -> dict:
+def _animals(forest: dict, struck: int | None, did: int | None = None, start: str | None = None,
+             skip: frozenset = frozenset()) -> dict:
     """The forest with every animal that has come to it, remembered per profile for each
     forest there has been (the whole of it, and the one that grew since each asteroid -
     `struck`, the day it began again - the same for each deck's own forest, `did`, and all of
@@ -234,12 +235,15 @@ def _animals(forest: dict, struck: int | None, did: int | None = None, start: st
     known = {k: v for k, v in (known or {}).items() if v is None or type(v) is int}
     # (with the trees from before a start date kept, the whole of what stands earns them: forty old
     # trees and no rabbit, a four-year-old forest and no cabin, was the price of losing its ponds)
-    stats = forest["stats"]
+    # (and what the milestones count besides: the streak as the heatmap has it, passing over `skip`)
+    days = forest.get("milestone_days", forest.get("review_days")) or set()
+    stats = forest_data.milestone_stats(
+        forest["stats"], days, skip, study_log.day_date(0, day_cutoff(mw.col)))
     arrived = milestones.arrivals(stats, known, None if first or settings_open() else today)
     if not settings_open() and arrived != every.get(key):
         state["animals"] = dict(every, **{key: arrived})
         save_state(state)
-    return dict(forest, visitors=milestones.visitors(stats, arrived, today))
+    return dict(forest, visitors=milestones.visitors(stats, arrived, today), milestone_stats=stats)
 
 
 def _held(days: set, after: int = 1) -> frozenset:
@@ -292,13 +296,14 @@ def _new_cards_left(cfg: dict, changed=None, dids: list | None = None) -> bool:
                       lambda: study_log.has_new_cards(col.db, excluded, skip, dids))
 
 
-def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = None) -> tuple:
+def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = None, skip: frozenset = frozenset()) -> tuple:
     """The forest after Nature has had its say, and everything else the way you study
     brings to it: (forest, extras for the page). `did` for a forest of that deck's own: it
     goes through all the same, the trees' own events (crows, robins, flowers, grass) from
     that deck's cards, and the rest (Nature, the ponds, the backlog) from every deck you
     study, as on the main forest. What is read from the collection is kept until `changed`
-    (scope.changes) is different."""
+    (scope.changes) is different. `skip`: the days (as days ago) a streak passes over, the
+    heatmap's, which the animals' streaks go by too."""
     level, rules = nature_level(cfg), nature_rules(cfg)
     days = forest.get("review_days") or set()
     dids = deck_ids(did, excluded_decks(cfg)) if did is not None and not test else None
@@ -329,6 +334,7 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
                 struck = mw.col.sched.today - hit
                 reviews = sum(n for d, n in (forest.get("day_reviews") or {}).items() if d < hit)
                 forest = forest_data.rebuild(forest, out["trees"], {d for d in days if d < hit}, reviews)
+                forest["milestone_days"] = {d for d in days if d < hit}
             # tonight's asteroid, only once it is sure no review today is still on its way
             if out["doom"] and _shows("doom", ago_date(0), live):
                 extras["doom"] = out["doom"]
@@ -345,7 +351,7 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
             # (the kept trees earn them from all that stands, since 1.6.0: remembered apart from the
             # ones earned from the start date alone, so the first look under it announces nothing)
             start += " kept"
-        forest = _animals(forest, struck, did, start)
+        forest = _animals(forest, struck, did, start, skip)
     forest = dict(forest, trees=events.mark_big_days(forest["trees"]))
     extras["stagnation"] = events.stagnation(forest["trees"], reviewing, rules["grass_after"])
     if extras["stagnation"] and not test and not _new_cards_left(cfg, changed, dids):

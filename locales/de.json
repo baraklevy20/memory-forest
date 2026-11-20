@@ -595,6 +595,158 @@
   "text": "Du hast deine überfälligen Wiederholungen abgearbeitet. Die Steppenläufer sind davongeweht.",
   "en": "You cleared your overdue reviews. The tumbleweeds blew away."
  },
+ "guide.a_surprise": {
+  "text": "Eine Überraschung: Sie kommt, wann sie kommt",
+  "en": "A surprise: it comes when it comes"
+ },
+ "guide.click_to_hide": {
+  "text": "Klicken, um es im Wald auszublenden",
+  "en": "Click to hide it from the forest"
+ },
+ "guide.click_to_see_them_all": {
+  "text": "Klicken, um alle zu sehen",
+  "en": "Click to see them all"
+ },
+ "guide.close": {
+  "text": "Schließen",
+  "en": "Close"
+ },
+ "guide.coming_next": {
+  "text": "Als Nächstes",
+  "en": "Coming next"
+ },
+ "guide.hidden_click_to_show": {
+  "text": "Im Wald ausgeblendet: klicken, um es wieder zu zeigen",
+  "en": "Hidden from the forest: click to show it again"
+ },
+ "guide.in_n_days": {
+  "text": {
+   "one": "in {n} Tag",
+   "other": "in {n} Tagen"
+  },
+  "en": {
+   "one": "in {n} day",
+   "other": "in {n} days"
+  }
+ },
+ "guide.n_more_ancient_trees": {
+  "text": {
+   "one": "noch {n} uralter Baum",
+   "other": "noch {n} uralte Bäume"
+  },
+  "en": {
+   "one": "{n} more ancient tree",
+   "other": "{n} more ancient trees"
+  }
+ },
+ "guide.n_more_cards_known_well": {
+  "text": {
+   "one": "noch {n} gut bekannte Karte",
+   "other": "noch {n} gut bekannte Karten"
+  },
+  "en": {
+   "one": "{n} more card known well",
+   "other": "{n} more cards known well"
+  }
+ },
+ "guide.n_more_days_in_a_row": {
+  "text": {
+   "one": "noch {n} Tag in Folge",
+   "other": "noch {n} Tage in Folge"
+  },
+  "en": {
+   "one": "{n} more day in a row",
+   "other": "{n} more days in a row"
+  }
+ },
+ "guide.n_more_days_studied": {
+  "text": {
+   "one": "noch {n} Lerntag",
+   "other": "noch {n} Lerntage"
+  },
+  "en": {
+   "one": "{n} more day studied",
+   "other": "{n} more days studied"
+  }
+ },
+ "guide.n_more_reviews": {
+  "text": {
+   "one": "noch {n} Wiederholung",
+   "other": "noch {n} Wiederholungen"
+  },
+  "en": {
+   "one": "{n} more review",
+   "other": "{n} more reviews"
+  }
+ },
+ "guide.n_more_trees": {
+  "text": {
+   "one": "noch {n} Baum",
+   "other": "noch {n} Bäume"
+  },
+  "en": {
+   "one": "{n} more tree",
+   "other": "{n} more trees"
+  }
+ },
+ "guide.n_visitors": {
+  "text": {
+   "one": "{n} Besucher",
+   "other": "{n} Besucher"
+  },
+  "en": {
+   "one": "{n} visitor",
+   "other": "{n} visitors"
+  }
+ },
+ "guide.row_days_studied": {
+  "text": "Lerntage",
+  "en": "Days studied"
+ },
+ "guide.row_forest_age": {
+  "text": "Waldalter",
+  "en": "Forest age"
+ },
+ "guide.row_known_well": {
+  "text": "Gut bekannt",
+  "en": "Known well"
+ },
+ "guide.row_old_trees": {
+  "text": "Alte Bäume",
+  "en": "Old trees"
+ },
+ "guide.row_reviews": {
+  "text": "Wiederholungen",
+  "en": "Reviews"
+ },
+ "guide.row_streak": {
+  "text": "Serie",
+  "en": "Streak"
+ },
+ "guide.row_surprises": {
+  "text": "Überraschungen",
+  "en": "Surprises"
+ },
+ "guide.row_trees": {
+  "text": "Bäume",
+  "en": "Trees"
+ },
+ "guide.still_to_come": {
+  "text": "Kommt noch",
+  "en": "Still to come"
+ },
+ "guide.the_animals_your_study_brought": {
+  "text": "Die Tiere, die dein Lernen in den Wald gebracht hat, und was als Nächstes kommt.",
+  "en": "The animals your study has brought to the forest, and what comes next."
+ },
+ "guide.title": {
+  "text": "Deine Besucher",
+  "en": "Your visitors"
+ },
+ "guide.when_a_tree_grows_old": {
+  "text": "wenn einer deiner Bäume alt wird",
+  "en": "when one of your trees grows old"
+ },
  "heatmap.a_minute": {
   "text": "1 Min.",
   "en": "a minute"
@@ -3715,9 +3867,469 @@
   "text": "Eine Eule ist aufgetaucht: Dein erster Baum ist uralt geworden.",
   "en": "An owl wandered in: your first tree became ancient."
  },
+ "visitor.badger": {
+  "text": "Ein Dachs",
+  "en": "A badger"
+ },
+ "visitor.badger_arrived": {
+  "text": "Ein Dachs hat seinen Bau gegraben: Dein Wald hat 300 Bäume erreicht.",
+  "en": "A badger dug its sett: your forest reached 300 trees."
+ },
+ "visitor.badger_came": {
+  "text": "Ein Dachs hat seinen Bau gegraben: Dein Wald hat 300 Bäume erreicht",
+  "en": "A badger dug its sett: your forest reached 300 trees"
+ },
+ "visitor.badger_cubs": {
+  "text": "Dachsjunge",
+  "en": "Badger cubs"
+ },
+ "visitor.badger_cubs_arrived": {
+  "text": "Junge haben sich zum Dachs gesellt: Du hast in jedem Monat eines Jahres gelernt.",
+  "en": "Cubs joined the badger: you studied in every month of a year."
+ },
+ "visitor.badger_cubs_came": {
+  "text": "Junge haben sich zum Dachs gesellt: Du hast in jedem Monat eines Jahres gelernt",
+  "en": "Cubs joined the badger: you studied in every month of a year"
+ },
+ "visitor.badger_cubs_stayed": {
+  "text": "Zum Dachs gekommen, als du in jedem Monat eines Jahres gelernt hast.",
+  "en": "Joined the badger when you studied in every month of a year."
+ },
+ "visitor.badger_stayed": {
+  "text": "Eingezogen, als dein Wald 300 Bäume erreichte.",
+  "en": "Moved in when your forest reached 300 trees."
+ },
+ "visitor.bats": {
+  "text": "Fledermäuse",
+  "en": "Bats"
+ },
+ "visitor.bats_arrived": {
+  "text": "Fledermäuse sind hergeflogen: Du hast eine 200-Tage-Serie gehalten.",
+  "en": "Bats flew in: you kept a 200-day streak."
+ },
+ "visitor.bats_came": {
+  "text": "Fledermäuse sind hergeflogen: Du hast eine 200-Tage-Serie gehalten",
+  "en": "Bats flew in: you kept a 200-day streak"
+ },
+ "visitor.bats_stayed": {
+  "text": "Gekommen, als du eine 200-Tage-Serie gehalten hast.",
+  "en": "Came when you kept a 200-day streak."
+ },
+ "visitor.bear_cubs": {
+  "text": "Bärenjunge",
+  "en": "Bear cubs"
+ },
+ "visitor.bear_cubs_arrived": {
+  "text": "Junge haben sich zum Bären gesellt: Du hast eine 1.500-Tage-Serie gehalten.",
+  "en": "Cubs joined the bear: you kept a 1,500-day streak."
+ },
+ "visitor.bear_cubs_came": {
+  "text": "Junge haben sich zum Bären gesellt: Du hast eine 1.500-Tage-Serie gehalten",
+  "en": "Cubs joined the bear: you kept a 1,500-day streak"
+ },
+ "visitor.bear_cubs_stayed": {
+  "text": "Zum Bären gekommen, als du eine 1.500-Tage-Serie gehalten hast.",
+  "en": "Joined the bear when you kept a 1,500-day streak."
+ },
+ "visitor.beaver": {
+  "text": "Ein Biber",
+  "en": "A beaver"
+ },
+ "visitor.beaver_arrived": {
+  "text": "Ein Biber hat seine Burg gebaut: Du hast 50.000 Wiederholungen geschafft.",
+  "en": "A beaver built its lodge: you passed 50,000 reviews."
+ },
+ "visitor.beaver_came": {
+  "text": "Ein Biber hat seine Burg gebaut: Du hast 50.000 Wiederholungen geschafft",
+  "en": "A beaver built its lodge: you passed 50,000 reviews"
+ },
+ "visitor.beaver_stayed": {
+  "text": "Eingezogen, als du 50.000 Wiederholungen geschafft hast.",
+  "en": "Moved in when you passed 50,000 reviews."
+ },
+ "visitor.birdhouse": {
+  "text": "Ein Vogelhäuschen",
+  "en": "A birdhouse"
+ },
+ "visitor.birdhouse_arrived": {
+  "text": "Ein Vogelhäuschen wurde aufgehängt: Dein Wald ist 100 Tage alt geworden.",
+  "en": "A birdhouse went up: your forest turned 100 days old."
+ },
+ "visitor.birdhouse_came": {
+  "text": "Ein Vogelhäuschen wurde aufgehängt: Dein Wald ist 100 Tage alt geworden",
+  "en": "A birdhouse went up: your forest turned 100 days old"
+ },
+ "visitor.birdhouse_stayed": {
+  "text": "Aufgehängt, als dein Wald 100 Tage alt wurde.",
+  "en": "Built when your forest turned 100 days old."
+ },
+ "visitor.bison": {
+  "text": "Bisons",
+  "en": "Bison"
+ },
+ "visitor.bison_arrived": {
+  "text": "Bisons sind aufgetaucht: Dein Wald hat 2.000 Bäume erreicht.",
+  "en": "Bison wandered in: your forest reached 2,000 trees."
+ },
+ "visitor.bison_came": {
+  "text": "Bisons sind aufgetaucht: Dein Wald hat 2.000 Bäume erreicht",
+  "en": "Bison wandered in: your forest reached 2,000 trees"
+ },
+ "visitor.bison_stayed": {
+  "text": "Eingezogen, als dein Wald 2.000 Bäume erreichte.",
+  "en": "Moved in when your forest reached 2,000 trees."
+ },
+ "visitor.boar": {
+  "text": "Ein Wildschwein",
+  "en": "A wild boar"
+ },
+ "visitor.boar_arrived": {
+  "text": "Ein Wildschwein ist aufgetaucht: Dein Wald hat 750 Bäume erreicht.",
+  "en": "A wild boar wandered in: your forest reached 750 trees."
+ },
+ "visitor.boar_came": {
+  "text": "Ein Wildschwein ist aufgetaucht: Dein Wald hat 750 Bäume erreicht",
+  "en": "A wild boar wandered in: your forest reached 750 trees"
+ },
+ "visitor.boar_piglets": {
+  "text": "Frischlinge",
+  "en": "Piglets"
+ },
+ "visitor.boar_piglets_arrived": {
+  "text": "Frischlinge haben sich zum Wildschwein gesellt: Dein Wald hat 1.500 Bäume erreicht.",
+  "en": "Piglets joined the boar: your forest reached 1,500 trees."
+ },
+ "visitor.boar_piglets_came": {
+  "text": "Frischlinge haben sich zum Wildschwein gesellt: Dein Wald hat 1.500 Bäume erreicht",
+  "en": "Piglets joined the boar: your forest reached 1,500 trees"
+ },
+ "visitor.boar_piglets_stayed": {
+  "text": "Zum Wildschwein gekommen, als dein Wald 1.500 Bäume erreichte.",
+  "en": "Joined the boar when your forest reached 1,500 trees."
+ },
+ "visitor.boar_stayed": {
+  "text": "Eingezogen, als dein Wald 750 Bäume erreichte.",
+  "en": "Moved in when your forest reached 750 trees."
+ },
  "visitor.built_when_your_forest_turned_one": {
   "text": "Gebaut, als dein Wald ein Jahr alt wurde.",
   "en": "Built when your forest turned one year old."
+ },
+ "visitor.butterflies": {
+  "text": "Schmetterlinge",
+  "en": "Butterflies"
+ },
+ "visitor.butterflies_arrived": {
+  "text": "Schmetterlinge sind gekommen: Dein Wald hat 10 Bäume erreicht.",
+  "en": "Butterflies came: your forest reached 10 trees."
+ },
+ "visitor.butterflies_came": {
+  "text": "Schmetterlinge sind gekommen: Dein Wald hat 10 Bäume erreicht",
+  "en": "Butterflies came: your forest reached 10 trees"
+ },
+ "visitor.butterflies_stayed": {
+  "text": "Gekommen, als dein Wald 10 Bäume erreichte.",
+  "en": "Came when your forest reached 10 trees."
+ },
+ "visitor.cranes": {
+  "text": "Ein Kranichpaar",
+  "en": "A pair of cranes"
+ },
+ "visitor.cranes_arrived": {
+  "text": "Ein Kranichpaar ist hergeflogen: Du hast eine 150-Tage-Serie gehalten.",
+  "en": "A pair of cranes flew in: you kept a 150-day streak."
+ },
+ "visitor.cranes_came": {
+  "text": "Ein Kranichpaar ist hergeflogen: Du hast eine 150-Tage-Serie gehalten",
+  "en": "A pair of cranes flew in: you kept a 150-day streak"
+ },
+ "visitor.cranes_stayed": {
+  "text": "Eingezogen, als du eine 150-Tage-Serie gehalten hast.",
+  "en": "Moved in when you kept a 150-day streak."
+ },
+ "visitor.deer_herd": {
+  "text": "Ein Rudel Rehe",
+  "en": "A herd of deer"
+ },
+ "visitor.deer_herd_arrived": {
+  "text": "Das Reh hat ein Rudel mitgebracht: Hundert deiner Bäume sind uralt geworden.",
+  "en": "The deer brought a herd: a hundred of your trees became ancient."
+ },
+ "visitor.deer_herd_came": {
+  "text": "Das Reh hat ein Rudel mitgebracht: Hundert deiner Bäume sind uralt geworden",
+  "en": "The deer brought a herd: a hundred of your trees became ancient"
+ },
+ "visitor.deer_herd_stayed": {
+  "text": "Gekommen, als hundert deiner Bäume uralt wurden.",
+  "en": "Came when a hundred of your trees became ancient."
+ },
+ "visitor.ducks": {
+  "text": "Eine Entenfamilie",
+  "en": "A family of ducks"
+ },
+ "visitor.ducks_arrived": {
+  "text": "Eine Entenfamilie ist hergeschwommen: Du hast einen Monat lang jeden Tag gelernt.",
+  "en": "A family of ducks swam in: you studied every day of a month."
+ },
+ "visitor.ducks_came": {
+  "text": "Eine Entenfamilie ist hergeschwommen: Du hast einen Monat lang jeden Tag gelernt",
+  "en": "A family of ducks swam in: you studied every day of a month"
+ },
+ "visitor.ducks_stayed": {
+  "text": "Eingezogen, als du einen Monat lang jeden Tag gelernt hast.",
+  "en": "Moved in when you studied every day of a month."
+ },
+ "visitor.fawn": {
+  "text": "Ein Kitz",
+  "en": "A fawn"
+ },
+ "visitor.fawn_arrived": {
+  "text": "Ein Kitz hat sich zum Reh gesellt: Du hast eine 60-Tage-Serie gehalten.",
+  "en": "A fawn joined the deer: you kept a 60-day streak."
+ },
+ "visitor.fawn_came": {
+  "text": "Ein Kitz hat sich zum Reh gesellt: Du hast eine 60-Tage-Serie gehalten",
+  "en": "A fawn joined the deer: you kept a 60-day streak"
+ },
+ "visitor.fawn_stayed": {
+  "text": "Zum Reh gekommen, als du eine 60-Tage-Serie gehalten hast.",
+  "en": "Joined the deer when you kept a 60-day streak."
+ },
+ "visitor.finches": {
+  "text": "Ein Finkenpaar",
+  "en": "A pair of finches"
+ },
+ "visitor.finches_arrived": {
+  "text": "Ein Finkenpaar ist hergeflogen: Du hast eine 7-Tage-Serie gehalten.",
+  "en": "A pair of finches flew in: you kept a 7-day streak."
+ },
+ "visitor.finches_came": {
+  "text": "Ein Finkenpaar ist hergeflogen: Du hast eine 7-Tage-Serie gehalten",
+  "en": "A pair of finches flew in: you kept a 7-day streak"
+ },
+ "visitor.finches_stayed": {
+  "text": "Eingezogen, als du eine 7-Tage-Serie gehalten hast.",
+  "en": "Moved in when you kept a 7-day streak."
+ },
+ "visitor.fox_kits": {
+  "text": "Fuchswelpen",
+  "en": "Fox kits"
+ },
+ "visitor.fox_kits_arrived": {
+  "text": "Welpen haben sich zum Fuchs gesellt: Du hast 25.000 Wiederholungen geschafft.",
+  "en": "Kits joined the fox: you passed 25,000 reviews."
+ },
+ "visitor.fox_kits_came": {
+  "text": "Welpen haben sich zum Fuchs gesellt: Du hast 25.000 Wiederholungen geschafft",
+  "en": "Kits joined the fox: you passed 25,000 reviews"
+ },
+ "visitor.fox_kits_stayed": {
+  "text": "Zum Fuchs gekommen, als du 25.000 Wiederholungen geschafft hast.",
+  "en": "Joined the fox when you passed 25,000 reviews."
+ },
+ "visitor.frog": {
+  "text": "Ein Frosch",
+  "en": "A frog"
+ },
+ "visitor.frog_arrived": {
+  "text": "Ein Frosch ist hergehüpft: Du hast 1.000 Wiederholungen geschafft.",
+  "en": "A frog hopped in: you passed 1,000 reviews."
+ },
+ "visitor.frog_came": {
+  "text": "Ein Frosch ist hergehüpft: Du hast 1.000 Wiederholungen geschafft",
+  "en": "A frog hopped in: you passed 1,000 reviews"
+ },
+ "visitor.frog_stayed": {
+  "text": "Eingezogen, als du 1.000 Wiederholungen geschafft hast.",
+  "en": "Moved in when you passed 1,000 reviews."
+ },
+ "visitor.geese": {
+  "text": "Wildgänse",
+  "en": "Wild geese"
+ },
+ "visitor.geese_arrived": {
+  "text": "Wildgänse sind vorbeigezogen: Du hast eine 500-Tage-Serie gehalten.",
+  "en": "Wild geese flew over: you kept a 500-day streak."
+ },
+ "visitor.geese_came": {
+  "text": "Wildgänse sind vorbeigezogen: Du hast eine 500-Tage-Serie gehalten",
+  "en": "Wild geese flew over: you kept a 500-day streak"
+ },
+ "visitor.geese_stayed": {
+  "text": "Gekommen, als du eine 500-Tage-Serie gehalten hast.",
+  "en": "Came when you kept a 500-day streak."
+ },
+ "visitor.goat": {
+  "text": "Eine Bergziege",
+  "en": "A mountain goat"
+ },
+ "visitor.goat_arrived": {
+  "text": "Eine Bergziege ist aufgetaucht: Du kanntest 50.000 Karten gut.",
+  "en": "A mountain goat wandered in: you knew 50,000 cards well."
+ },
+ "visitor.goat_came": {
+  "text": "Eine Bergziege ist aufgetaucht: Du kanntest 50.000 Karten gut",
+  "en": "A mountain goat wandered in: you knew 50,000 cards well"
+ },
+ "visitor.goat_stayed": {
+  "text": "Eingezogen, als du 50.000 Karten gut kanntest.",
+  "en": "Moved in when you knew 50,000 cards well."
+ },
+ "visitor.goldfinches": {
+  "text": "Stieglitze",
+  "en": "Goldfinches"
+ },
+ "visitor.goldfinches_arrived": {
+  "text": "Stieglitze sind hergeflogen: Du hast am Geburtstag deines Waldes gelernt.",
+  "en": "Goldfinches flew in: you studied on your forest's birthday."
+ },
+ "visitor.goldfinches_came": {
+  "text": "Stieglitze sind hergeflogen: Du hast am Geburtstag deines Waldes gelernt",
+  "en": "Goldfinches flew in: you studied on your forest's birthday"
+ },
+ "visitor.goldfinches_stayed": {
+  "text": "Eingezogen, als du am Geburtstag deines Waldes gelernt hast.",
+  "en": "Moved in when you studied on your forest's birthday."
+ },
+ "visitor.hedgehog": {
+  "text": "Ein Igel",
+  "en": "A hedgehog"
+ },
+ "visitor.hedgehog_arrived": {
+  "text": "Ein Igel ist aufgetaucht: Dein Wald hat 100 Bäume erreicht.",
+  "en": "A hedgehog wandered in: your forest reached 100 trees."
+ },
+ "visitor.hedgehog_came": {
+  "text": "Ein Igel ist aufgetaucht: Dein Wald hat 100 Bäume erreicht",
+  "en": "A hedgehog wandered in: your forest reached 100 trees"
+ },
+ "visitor.hedgehog_stayed": {
+  "text": "Eingezogen, als dein Wald 100 Bäume erreichte.",
+  "en": "Moved in when your forest reached 100 trees."
+ },
+ "visitor.heron_days_arrived": {
+  "text": "Ein Reiher ist aufgetaucht: Du hast an 100 Tagen gelernt.",
+  "en": "A heron wandered in: you studied on 100 days."
+ },
+ "visitor.heron_days_came": {
+  "text": "Ein Reiher ist aufgetaucht: Du hast an 100 Tagen gelernt",
+  "en": "A heron wandered in: you studied on 100 days"
+ },
+ "visitor.heron_days_stayed": {
+  "text": "Eingezogen, als du an 100 Tagen gelernt hast.",
+  "en": "Moved in when you studied on 100 days."
+ },
+ "visitor.horse": {
+  "text": "Wildpferde",
+  "en": "Wild horses"
+ },
+ "visitor.horse_arrived": {
+  "text": "Wildpferde sind aufgetaucht: Dein Wald hat 1.250 Bäume erreicht.",
+  "en": "Wild horses wandered in: your forest reached 1,250 trees."
+ },
+ "visitor.horse_came": {
+  "text": "Wildpferde sind aufgetaucht: Dein Wald hat 1.250 Bäume erreicht",
+  "en": "Wild horses wandered in: your forest reached 1,250 trees"
+ },
+ "visitor.horse_stayed": {
+  "text": "Eingezogen, als dein Wald 1.250 Bäume erreichte.",
+  "en": "Moved in when your forest reached 1,250 trees."
+ },
+ "visitor.jay": {
+  "text": "Ein Eichelhäher",
+  "en": "A jay"
+ },
+ "visitor.jay_arrived": {
+  "text": "Ein Eichelhäher ist hergeflogen: Du kanntest 1.000 Karten gut.",
+  "en": "A jay flew in: you knew 1,000 cards well."
+ },
+ "visitor.jay_came": {
+  "text": "Ein Eichelhäher ist hergeflogen: Du kanntest 1.000 Karten gut",
+  "en": "A jay flew in: you knew 1,000 cards well"
+ },
+ "visitor.jay_stayed": {
+  "text": "Eingezogen, als du 1.000 Karten gut kanntest.",
+  "en": "Moved in when you knew 1,000 cards well."
+ },
+ "visitor.kingfisher": {
+  "text": "Ein Eisvogel",
+  "en": "A kingfisher"
+ },
+ "visitor.kingfisher_arrived": {
+  "text": "Ein Eisvogel ist hergeflogen: Du kanntest 2.500 Karten gut.",
+  "en": "A kingfisher flew in: you knew 2,500 cards well."
+ },
+ "visitor.kingfisher_came": {
+  "text": "Ein Eisvogel ist hergeflogen: Du kanntest 2.500 Karten gut",
+  "en": "A kingfisher flew in: you knew 2,500 cards well"
+ },
+ "visitor.kingfisher_stayed": {
+  "text": "Eingezogen, als du 2.500 Karten gut kanntest.",
+  "en": "Moved in when you knew 2,500 cards well."
+ },
+ "visitor.magpie": {
+  "text": "Eine Elster",
+  "en": "A magpie"
+ },
+ "visitor.magpie_arrived": {
+  "text": "Eine Elster ist hergeflogen: Du hast 5.000 Wiederholungen geschafft.",
+  "en": "A magpie flew in: you passed 5,000 reviews."
+ },
+ "visitor.magpie_came": {
+  "text": "Eine Elster ist hergeflogen: Du hast 5.000 Wiederholungen geschafft",
+  "en": "A magpie flew in: you passed 5,000 reviews"
+ },
+ "visitor.magpie_stayed": {
+  "text": "Eingezogen, als du 5.000 Wiederholungen geschafft hast.",
+  "en": "Moved in when you passed 5,000 reviews."
+ },
+ "visitor.mole": {
+  "text": "Ein Maulwurf",
+  "en": "A mole"
+ },
+ "visitor.mole_arrived": {
+  "text": "Ein Maulwurf hat den Kopf herausgestreckt: Du kanntest 1.500 Karten gut.",
+  "en": "A mole popped up: you knew 1,500 cards well."
+ },
+ "visitor.mole_came": {
+  "text": "Ein Maulwurf hat den Kopf herausgestreckt: Du kanntest 1.500 Karten gut",
+  "en": "A mole popped up: you knew 1,500 cards well"
+ },
+ "visitor.mole_stayed": {
+  "text": "Gekommen, als du 1.500 Karten gut kanntest.",
+  "en": "Came when you knew 1,500 cards well."
+ },
+ "visitor.moose": {
+  "text": "Ein Elch",
+  "en": "A moose"
+ },
+ "visitor.moose_arrived": {
+  "text": "Ein Elch ist aufgetaucht: Dein Wald hat 1.000 Bäume erreicht.",
+  "en": "A moose wandered in: your forest reached 1,000 trees."
+ },
+ "visitor.moose_came": {
+  "text": "Ein Elch ist aufgetaucht: Dein Wald hat 1.000 Bäume erreicht",
+  "en": "A moose wandered in: your forest reached 1,000 trees"
+ },
+ "visitor.moose_stayed": {
+  "text": "Eingezogen, als dein Wald 1.000 Bäume erreichte.",
+  "en": "Moved in when your forest reached 1,000 trees."
+ },
+ "visitor.mouse": {
+  "text": "Eine Feldmaus",
+  "en": "A field mouse"
+ },
+ "visitor.mouse_arrived": {
+  "text": "Eine Feldmaus ist aufgetaucht: Dein Wald hat 25 Bäume erreicht.",
+  "en": "A field mouse wandered in: your forest reached 25 trees."
+ },
+ "visitor.mouse_came": {
+  "text": "Eine Feldmaus ist aufgetaucht: Dein Wald hat 25 Bäume erreicht",
+  "en": "A field mouse wandered in: your forest reached 25 trees"
+ },
+ "visitor.mouse_stayed": {
+  "text": "Eingezogen, als dein Wald 25 Bäume erreichte.",
+  "en": "Moved in when your forest reached 25 trees."
  },
  "visitor.moved_in_when_a_pond_formed": {
   "text": "Eingezogen, als dort, wo du eine Pause gemacht hast, ein Teich entstand.",
@@ -3754,6 +4366,274 @@
  "visitor.moved_in_when_your_forest_reached": {
   "text": "Eingezogen, als dein Wald 50 Bäume erreichte.",
   "en": "Moved in when your forest reached 50 trees."
+ },
+ "visitor.mushrooms": {
+  "text": "Ein Pilzring",
+  "en": "A ring of mushrooms"
+ },
+ "visitor.mushrooms_arrived": {
+  "text": "Ein Pilzring ist gewachsen: Zehn deiner Bäume sind uralt geworden.",
+  "en": "A ring of mushrooms came up: ten of your trees became ancient."
+ },
+ "visitor.mushrooms_came": {
+  "text": "Ein Pilzring ist gewachsen: Zehn deiner Bäume sind uralt geworden",
+  "en": "A ring of mushrooms came up: ten of your trees became ancient"
+ },
+ "visitor.mushrooms_stayed": {
+  "text": "Gewachsen, als zehn deiner Bäume uralt wurden.",
+  "en": "Came up when ten of your trees became ancient."
+ },
+ "visitor.nuthatch": {
+  "text": "Ein Kleiber",
+  "en": "A nuthatch"
+ },
+ "visitor.nuthatch_arrived": {
+  "text": "Ein Kleiber ist hergeflogen: Dein erster Baum ist alt geworden.",
+  "en": "A nuthatch flew in: your first tree grew old."
+ },
+ "visitor.nuthatch_came": {
+  "text": "Ein Kleiber ist hergeflogen: Dein erster Baum ist alt geworden",
+  "en": "A nuthatch flew in: your first tree grew old"
+ },
+ "visitor.nuthatch_stayed": {
+  "text": "Eingezogen, als dein erster Baum alt wurde.",
+  "en": "Moved in when your first tree grew old."
+ },
+ "visitor.owlets": {
+  "text": "Eulenküken",
+  "en": "Owlets"
+ },
+ "visitor.owlets_arrived": {
+  "text": "Neben der Eule sind Küken geschlüpft: Du kanntest 5.000 Karten gut.",
+  "en": "Owlets hatched beside the owl: you knew 5,000 cards well."
+ },
+ "visitor.owlets_came": {
+  "text": "Neben der Eule sind Küken geschlüpft: Du kanntest 5.000 Karten gut",
+  "en": "Owlets hatched beside the owl: you knew 5,000 cards well"
+ },
+ "visitor.owlets_stayed": {
+  "text": "Geschlüpft, als du 5.000 Karten gut kanntest.",
+  "en": "Hatched when you knew 5,000 cards well."
+ },
+ "visitor.pheasant": {
+  "text": "Ein Fasanenpaar",
+  "en": "A pair of pheasants"
+ },
+ "visitor.pheasant_arrived": {
+  "text": "Ein Fasanenpaar ist aufgetaucht: Du hast eine 14-Tage-Serie gehalten.",
+  "en": "A pair of pheasants wandered in: you kept a 14-day streak."
+ },
+ "visitor.pheasant_came": {
+  "text": "Ein Fasanenpaar ist aufgetaucht: Du hast eine 14-Tage-Serie gehalten",
+  "en": "A pair of pheasants wandered in: you kept a 14-day streak"
+ },
+ "visitor.pheasant_stayed": {
+  "text": "Eingezogen, als du eine 14-Tage-Serie gehalten hast.",
+  "en": "Moved in when you kept a 14-day streak."
+ },
+ "visitor.rabbit_kits": {
+  "text": "Hasenjunge",
+  "en": "Rabbit kits"
+ },
+ "visitor.rabbit_kits_arrived": {
+  "text": "Junge haben sich zum Hasen gesellt: Dein Wald hat 200 Bäume erreicht.",
+  "en": "Kits joined the rabbit: your forest reached 200 trees."
+ },
+ "visitor.rabbit_kits_came": {
+  "text": "Junge haben sich zum Hasen gesellt: Dein Wald hat 200 Bäume erreicht",
+  "en": "Kits joined the rabbit: your forest reached 200 trees"
+ },
+ "visitor.rabbit_kits_stayed": {
+  "text": "Zum Hasen gekommen, als dein Wald 200 Bäume erreichte.",
+  "en": "Joined the rabbit when your forest reached 200 trees."
+ },
+ "visitor.raccoon": {
+  "text": "Ein Waschbär",
+  "en": "A raccoon"
+ },
+ "visitor.raccoon_arrived": {
+  "text": "Ein Waschbär ist aufgetaucht: Dein Wald ist anderthalb Jahre alt geworden.",
+  "en": "A raccoon wandered in: your forest turned a year and a half old."
+ },
+ "visitor.raccoon_came": {
+  "text": "Ein Waschbär ist aufgetaucht: Dein Wald ist anderthalb Jahre alt geworden",
+  "en": "A raccoon wandered in: your forest turned a year and a half old"
+ },
+ "visitor.raccoon_stayed": {
+  "text": "Eingezogen, als dein Wald anderthalb Jahre alt wurde.",
+  "en": "Moved in when your forest turned a year and a half old."
+ },
+ "visitor.sea_otter": {
+  "text": "Ein Seeotter",
+  "en": "A sea otter"
+ },
+ "visitor.sea_otter_arrived": {
+  "text": "Ein Seeotter ist hergeschwommen: Du hast 20.000 Wiederholungen geschafft.",
+  "en": "A sea otter swam in: you passed 20,000 reviews."
+ },
+ "visitor.sea_otter_came": {
+  "text": "Ein Seeotter ist hergeschwommen: Du hast 20.000 Wiederholungen geschafft",
+  "en": "A sea otter swam in: you passed 20,000 reviews"
+ },
+ "visitor.sea_otter_stayed": {
+  "text": "Eingezogen, als du 20.000 Wiederholungen geschafft hast.",
+  "en": "Moved in when you passed 20,000 reviews."
+ },
+ "visitor.snail": {
+  "text": "Eine Schnecke",
+  "en": "A snail"
+ },
+ "visitor.snail_arrived": {
+  "text": "Eine Schnecke ist hergekrochen: Dein Wald hat 150 Bäume erreicht.",
+  "en": "A snail crept in: your forest reached 150 trees."
+ },
+ "visitor.snail_came": {
+  "text": "Eine Schnecke ist hergekrochen: Dein Wald hat 150 Bäume erreicht",
+  "en": "A snail crept in: your forest reached 150 trees"
+ },
+ "visitor.snail_stayed": {
+  "text": "Eingezogen, als dein Wald 150 Bäume erreichte.",
+  "en": "Moved in when your forest reached 150 trees."
+ },
+ "visitor.snowy_owl": {
+  "text": "Eine Schneeeule",
+  "en": "A snowy owl"
+ },
+ "visitor.snowy_owl_arrived": {
+  "text": "Eine Schneeeule ist hergeflogen: Du hast 500.000 Wiederholungen geschafft.",
+  "en": "A snowy owl flew in: you passed 500,000 reviews."
+ },
+ "visitor.snowy_owl_came": {
+  "text": "Eine Schneeeule ist hergeflogen: Du hast 500.000 Wiederholungen geschafft",
+  "en": "A snowy owl flew in: you passed 500,000 reviews"
+ },
+ "visitor.snowy_owl_stayed": {
+  "text": "Eingezogen, als du 500.000 Wiederholungen geschafft hast.",
+  "en": "Moved in when you passed 500,000 reviews."
+ },
+ "visitor.swans": {
+  "text": "Ein Schwanenpaar",
+  "en": "A pair of swans"
+ },
+ "visitor.swans_arrived": {
+  "text": "Ein Schwanenpaar ist hergeschwommen: Du hast 250.000 Wiederholungen geschafft.",
+  "en": "A pair of swans swam in: you passed 250,000 reviews."
+ },
+ "visitor.swans_came": {
+  "text": "Ein Schwanenpaar ist hergeschwommen: Du hast 250.000 Wiederholungen geschafft",
+  "en": "A pair of swans swam in: you passed 250,000 reviews"
+ },
+ "visitor.swans_stayed": {
+  "text": "Eingezogen, als du 250.000 Wiederholungen geschafft hast.",
+  "en": "Moved in when you passed 250,000 reviews."
+ },
+ "visitor.tits": {
+  "text": "Blaumeisen",
+  "en": "Blue tits"
+ },
+ "visitor.tits_arrived": {
+  "text": "Blaumeisen sind hergeflogen: Du kanntest 250 Karten gut.",
+  "en": "Blue tits flew in: you knew 250 cards well."
+ },
+ "visitor.tits_came": {
+  "text": "Blaumeisen sind hergeflogen: Du kanntest 250 Karten gut",
+  "en": "Blue tits flew in: you knew 250 cards well"
+ },
+ "visitor.tits_stayed": {
+  "text": "Eingezogen, als du 250 Karten gut kanntest.",
+  "en": "Moved in when you knew 250 cards well."
+ },
+ "visitor.toad": {
+  "text": "Eine Kröte",
+  "en": "A toad"
+ },
+ "visitor.toad_arrived": {
+  "text": "Eine Kröte ist hergehüpft: Du hast 75.000 Wiederholungen geschafft.",
+  "en": "A toad hopped in: you passed 75,000 reviews."
+ },
+ "visitor.toad_came": {
+  "text": "Eine Kröte ist hergehüpft: Du hast 75.000 Wiederholungen geschafft",
+  "en": "A toad hopped in: you passed 75,000 reviews"
+ },
+ "visitor.toad_stayed": {
+  "text": "Eingezogen, als du 75.000 Wiederholungen geschafft hast.",
+  "en": "Moved in when you passed 75,000 reviews."
+ },
+ "visitor.turtle": {
+  "text": "Schildkröten",
+  "en": "Turtles"
+ },
+ "visitor.turtle_arrived": {
+  "text": "Schildkröten sind hergeschwommen: Du bist nach einem Monat Pause zurückgekommen.",
+  "en": "Turtles swam in: you came back after a month away."
+ },
+ "visitor.turtle_came": {
+  "text": "Schildkröten sind hergeschwommen: Du bist nach einem Monat Pause zurückgekommen",
+  "en": "Turtles swam in: you came back after a month away"
+ },
+ "visitor.turtle_days_arrived": {
+  "text": "Schildkröten sind hergeschwommen: Du hast an 365 Tagen gelernt.",
+  "en": "Turtles swam in: you studied on 365 days."
+ },
+ "visitor.turtle_days_came": {
+  "text": "Schildkröten sind hergeschwommen: Du hast an 365 Tagen gelernt",
+  "en": "Turtles swam in: you studied on 365 days"
+ },
+ "visitor.turtle_days_stayed": {
+  "text": "Eingezogen, als du an 365 Tagen gelernt hast.",
+  "en": "Moved in when you studied on 365 days."
+ },
+ "visitor.turtle_stayed": {
+  "text": "Eingezogen, als du nach einem Monat Pause zurückgekommen bist.",
+  "en": "Moved in when you came back after a month away."
+ },
+ "visitor.white_stag": {
+  "text": "Der weiße Hirsch",
+  "en": "The white stag"
+ },
+ "visitor.white_stag_arrived": {
+  "text": "Der weiße Hirsch ist aufgetaucht: Du hast eine 1.000-Tage-Serie gehalten.",
+  "en": "The white stag wandered in: you kept a 1,000-day streak."
+ },
+ "visitor.white_stag_came": {
+  "text": "Der weiße Hirsch ist aufgetaucht: Du hast eine 1.000-Tage-Serie gehalten",
+  "en": "The white stag wandered in: you kept a 1,000-day streak"
+ },
+ "visitor.white_stag_stayed": {
+  "text": "Gekommen, als du eine 1.000-Tage-Serie gehalten hast.",
+  "en": "Came when you kept a 1,000-day streak."
+ },
+ "visitor.wolf": {
+  "text": "Ein Wolfspaar",
+  "en": "A pair of wolves"
+ },
+ "visitor.wolf_arrived": {
+  "text": "Ein Wolfspaar ist aufgetaucht: Du hast eine 365-Tage-Serie gehalten.",
+  "en": "A pair of wolves wandered in: you kept a 365-day streak."
+ },
+ "visitor.wolf_came": {
+  "text": "Ein Wolfspaar ist aufgetaucht: Du hast eine 365-Tage-Serie gehalten",
+  "en": "A pair of wolves wandered in: you kept a 365-day streak"
+ },
+ "visitor.wolf_stayed": {
+  "text": "Eingezogen, als du eine 365-Tage-Serie gehalten hast.",
+  "en": "Moved in when you kept a 365-day streak."
+ },
+ "visitor.woodpecker": {
+  "text": "Ein Specht",
+  "en": "A woodpecker"
+ },
+ "visitor.woodpecker_arrived": {
+  "text": "Ein Specht ist hergeflogen: Dein Wald hat 500 Bäume erreicht.",
+  "en": "A woodpecker flew in: your forest reached 500 trees."
+ },
+ "visitor.woodpecker_came": {
+  "text": "Ein Specht ist hergeflogen: Dein Wald hat 500 Bäume erreicht",
+  "en": "A woodpecker flew in: your forest reached 500 trees"
+ },
+ "visitor.woodpecker_stayed": {
+  "text": "Eingezogen, als dein Wald 500 Bäume erreichte.",
+  "en": "Moved in when your forest reached 500 trees."
  },
  "zoom.back_to_the_whole_forest": {
   "text": "Zurück zum ganzen Wald",

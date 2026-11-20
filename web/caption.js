@@ -63,6 +63,9 @@ AF.caption = function (root, data) {
     ? AF.t('caption.days_you_studied_in_a_row')
     : week === 6 ? AF.t('caption.days_you_studied_in_a_row_2', { week })
       : AF.t('caption.days_you_studied_in_a_row_3', { week }), byYear]);
+  // the animals that came, and a click for the field guide (web/guide.js)
+  const visitors = AF.guideItem && AF.guideItem(data);
+  if (visitors) items.push(visitors);
   items.push(...AF.events.collect('caption', data, animates(data)));  // the asteroid, on its way or struck
   // the scene's name, unless it is the plain default
   if (data.sceneName) items.push([data.sceneName, data.sceneTip || AF.t('caption.the_scenery_chosen_in_the_forest')]);

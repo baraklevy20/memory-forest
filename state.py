@@ -202,6 +202,13 @@ def streak_from_start(cfg: dict | None = None) -> bool:
 STREAK_WEEKS = (7, 6, 5)
 
 
+def hidden_visitors(cfg: dict | None = None) -> list:
+    """The milestone animals hidden from the forest (the field guide's clicks): still had, still in
+    the guide and on the heatmap, but not out in the scene."""
+    value = (cfg if cfg is not None else config()).get("hidden_visitors")
+    return [k for k in value if isinstance(k, str)] if isinstance(value, list) else []
+
+
 def streak_week(cfg: dict | None = None) -> int:
     """The days a week your streak counts: 7 (every day, the default), 6 or 5."""
     value = (cfg if cfg is not None else config()).get("streak_week", 7)

@@ -119,6 +119,19 @@ window.AnkiForest.EN = {
   "one": "<b>Review hell</b>: {n} review overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away.",
   "other": "<b>Review hell</b>: {n} reviews overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away."
  },
+ "guide.a_surprise": "A surprise: it comes when it comes",
+ "guide.click_to_hide": "Click to hide it from the forest",
+ "guide.click_to_see_them_all": "Click to see them all",
+ "guide.close": "Close",
+ "guide.coming_next": "Coming next",
+ "guide.hidden_click_to_show": "Hidden from the forest: click to show it again",
+ "guide.n_visitors": {
+  "one": "{n} visitor",
+  "other": "{n} visitors"
+ },
+ "guide.still_to_come": "Still to come",
+ "guide.the_animals_your_study_brought": "The animals your study has brought to the forest, and what comes next.",
+ "guide.title": "Your visitors",
  "heatmap.a_minute": "a minute",
  "heatmap.about_n_reviews_a_day": {
   "one": "About {n} review a day",

@@ -34,6 +34,7 @@
     "streak_week": 7,
     "streak_week_since": "",
     "finished_decks": true,
+    "hidden_visitors": [],
     "nature": "peaceful",
     "nature_custom": {},
     "excluded_decks": [],
@@ -53,5 +54,8 @@
     "debug_date": "",
     "debug_edition": "",
     "debug_streaks": "",
-    "debug_streak_days": 0
+    "debug_streak_days": 0,
+    "debug_animals": "",
+    "debug_animals_all_out": false,
+    "debug_animals_busy": false
 }

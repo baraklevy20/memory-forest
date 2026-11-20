@@ -187,7 +187,7 @@ class MessageFormatsTests(unittest.TestCase):
     """The messages the page's scripts write match what on_js_message reads: each command the
     page sends is one it handles."""
 
-    HANDLED = {"settings", "news", "recap", "struck", "strike", "deep", "mark", "unmark", "shade", "view", "typing", "day", "days", "browse", "bars"}
+    HANDLED = {"settings", "news", "recap", "struck", "strike", "deep", "mark", "unmark", "shade", "view", "typing", "day", "days", "browse", "bars", "hide_visitor"}
 
     def test_every_command_the_page_sends_is_handled(self):
         import re
@@ -198,7 +198,7 @@ class MessageFormatsTests(unittest.TestCase):
             for n in names:
                 if n.endswith(".js"):
                     with open(os.path.join(root, n), encoding="utf-8") as f:
-                        sent |= set(re.findall(r"\$\{data\.channel\}:([a-z]+)", f.read()))
+                        sent |= set(re.findall(r"\$\{data\.channel\}:([a-z_]+)", f.read()))
         self.assertTrue(sent)
         self.assertEqual(sent - self.HANDLED, set())
 

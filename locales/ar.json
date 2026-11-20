@@ -707,6 +707,190 @@
   "text": "أنهيت مراجعاتك المتأخرة، فطارت الأعشاب المتدحرجة بعيدًا.",
   "en": "You cleared your overdue reviews. The tumbleweeds blew away."
  },
+ "guide.a_surprise": {
+  "text": "مفاجأة: تأتي حين تأتي",
+  "en": "A surprise: it comes when it comes"
+ },
+ "guide.click_to_hide": {
+  "text": "النقر يخفيه من الغابة",
+  "en": "Click to hide it from the forest"
+ },
+ "guide.click_to_see_them_all": {
+  "text": "النقر يعرضها كلها",
+  "en": "Click to see them all"
+ },
+ "guide.close": {
+  "text": "إغلاق",
+  "en": "Close"
+ },
+ "guide.coming_next": {
+  "text": "القادم",
+  "en": "Coming next"
+ },
+ "guide.hidden_click_to_show": {
+  "text": "مخفي من الغابة: النقر يظهره من جديد",
+  "en": "Hidden from the forest: click to show it again"
+ },
+ "guide.in_n_days": {
+  "text": {
+   "zero": "خلال {n} يوم",
+   "one": "خلال يوم واحد",
+   "two": "خلال يومين",
+   "few": "خلال {n} أيام",
+   "many": "خلال {n} يومًا",
+   "other": "خلال {n} يوم"
+  },
+  "en": {
+   "one": "in {n} day",
+   "other": "in {n} days"
+  }
+ },
+ "guide.n_more_ancient_trees": {
+  "text": {
+   "zero": "{n} شجرة معمّرة أخرى",
+   "one": "شجرة معمّرة واحدة أخرى",
+   "two": "شجرتان معمّرتان أخريان",
+   "few": "{n} أشجار معمّرة أخرى",
+   "many": "{n} شجرة معمّرة أخرى",
+   "other": "{n} شجرة معمّرة أخرى"
+  },
+  "en": {
+   "one": "{n} more ancient tree",
+   "other": "{n} more ancient trees"
+  }
+ },
+ "guide.n_more_cards_known_well": {
+  "text": {
+   "zero": "{n} بطاقة أخرى معروفة جيدًا",
+   "one": "بطاقة واحدة أخرى معروفة جيدًا",
+   "two": "بطاقتان أخريان معروفتان جيدًا",
+   "few": "{n} بطاقات أخرى معروفة جيدًا",
+   "many": "{n} بطاقة أخرى معروفة جيدًا",
+   "other": "{n} بطاقة أخرى معروفة جيدًا"
+  },
+  "en": {
+   "one": "{n} more card known well",
+   "other": "{n} more cards known well"
+  }
+ },
+ "guide.n_more_days_in_a_row": {
+  "text": {
+   "zero": "{n} يوم آخر على التوالي",
+   "one": "يوم واحد آخر على التوالي",
+   "two": "يومان آخران على التوالي",
+   "few": "{n} أيام أخرى على التوالي",
+   "many": "{n} يومًا آخر على التوالي",
+   "other": "{n} يوم آخر على التوالي"
+  },
+  "en": {
+   "one": "{n} more day in a row",
+   "other": "{n} more days in a row"
+  }
+ },
+ "guide.n_more_days_studied": {
+  "text": {
+   "zero": "{n} يوم آخر من الدراسة",
+   "one": "يوم آخر من الدراسة",
+   "two": "يومان آخران من الدراسة",
+   "few": "{n} أيام أخرى من الدراسة",
+   "many": "{n} يومًا آخر من الدراسة",
+   "other": "{n} يوم آخر من الدراسة"
+  },
+  "en": {
+   "one": "{n} more day studied",
+   "other": "{n} more days studied"
+  }
+ },
+ "guide.n_more_reviews": {
+  "text": {
+   "zero": "{n} مراجعة أخرى",
+   "one": "مراجعة واحدة أخرى",
+   "two": "مراجعتان أخريان",
+   "few": "{n} مراجعات أخرى",
+   "many": "{n} مراجعة أخرى",
+   "other": "{n} مراجعة أخرى"
+  },
+  "en": {
+   "one": "{n} more review",
+   "other": "{n} more reviews"
+  }
+ },
+ "guide.n_more_trees": {
+  "text": {
+   "zero": "{n} شجرة أخرى",
+   "one": "شجرة واحدة أخرى",
+   "two": "شجرتان أخريان",
+   "few": "{n} أشجار أخرى",
+   "many": "{n} شجرة أخرى",
+   "other": "{n} شجرة أخرى"
+  },
+  "en": {
+   "one": "{n} more tree",
+   "other": "{n} more trees"
+  }
+ },
+ "guide.n_visitors": {
+  "text": {
+   "zero": "لا زوّار",
+   "one": "زائر واحد",
+   "two": "زائران",
+   "few": "{n} زوّار",
+   "many": "{n} زائرًا",
+   "other": "{n} زائر"
+  },
+  "en": {
+   "one": "{n} visitor",
+   "other": "{n} visitors"
+  }
+ },
+ "guide.row_days_studied": {
+  "text": "أيام الدراسة",
+  "en": "Days studied"
+ },
+ "guide.row_forest_age": {
+  "text": "عمر الغابة",
+  "en": "Forest age"
+ },
+ "guide.row_known_well": {
+  "text": "معروفة جيدًا",
+  "en": "Known well"
+ },
+ "guide.row_old_trees": {
+  "text": "أشجار مُسنّة",
+  "en": "Old trees"
+ },
+ "guide.row_reviews": {
+  "text": "المراجعات",
+  "en": "Reviews"
+ },
+ "guide.row_streak": {
+  "text": "السلسلة",
+  "en": "Streak"
+ },
+ "guide.row_surprises": {
+  "text": "مفاجآت",
+  "en": "Surprises"
+ },
+ "guide.row_trees": {
+  "text": "الأشجار",
+  "en": "Trees"
+ },
+ "guide.still_to_come": {
+  "text": "لم يأتِ بعد",
+  "en": "Still to come"
+ },
+ "guide.the_animals_your_study_brought": {
+  "text": "الحيوانات التي جلبتها دراستك إلى الغابة، وما سيأتي بعدها.",
+  "en": "The animals your study has brought to the forest, and what comes next."
+ },
+ "guide.title": {
+  "text": "زوّارك",
+  "en": "Your visitors"
+ },
+ "guide.when_a_tree_grows_old": {
+  "text": "حين تصير إحدى أشجارك مُسنّة",
+  "en": "when one of your trees grows old"
+ },
  "heatmap.a_minute": {
   "text": "دقيقة",
   "en": "a minute"
@@ -4219,9 +4403,469 @@
   "text": "تجوّلت بومة حتى وصلت إلى هنا: صارت شجرتك الأولى معمّرة.",
   "en": "An owl wandered in: your first tree became ancient."
  },
+ "visitor.badger": {
+  "text": "غرير",
+  "en": "A badger"
+ },
+ "visitor.badger_arrived": {
+  "text": "حفر غرير جحره: بلغت غابتك 300 شجرة.",
+  "en": "A badger dug its sett: your forest reached 300 trees."
+ },
+ "visitor.badger_came": {
+  "text": "حفر غرير جحره: بلغت غابتك 300 شجرة",
+  "en": "A badger dug its sett: your forest reached 300 trees"
+ },
+ "visitor.badger_cubs": {
+  "text": "صغار الغرير",
+  "en": "Badger cubs"
+ },
+ "visitor.badger_cubs_arrived": {
+  "text": "انضمّت صغار إلى الغرير: درست في كل شهر من أشهر سنة كاملة.",
+  "en": "Cubs joined the badger: you studied in every month of a year."
+ },
+ "visitor.badger_cubs_came": {
+  "text": "انضمّت صغار إلى الغرير: درست في كل شهر من أشهر سنة كاملة",
+  "en": "Cubs joined the badger: you studied in every month of a year"
+ },
+ "visitor.badger_cubs_stayed": {
+  "text": "انضمّت إلى الغرير حين درست في كل شهر من أشهر سنة كاملة.",
+  "en": "Joined the badger when you studied in every month of a year."
+ },
+ "visitor.badger_stayed": {
+  "text": "هنا منذ أن بلغت غابتك 300 شجرة.",
+  "en": "Moved in when your forest reached 300 trees."
+ },
+ "visitor.bats": {
+  "text": "خفافيش",
+  "en": "Bats"
+ },
+ "visitor.bats_arrived": {
+  "text": "طارت خفافيش إلى هنا: حافظت على سلسلة دامت 200 يوم.",
+  "en": "Bats flew in: you kept a 200-day streak."
+ },
+ "visitor.bats_came": {
+  "text": "طارت خفافيش إلى هنا: حافظت على سلسلة دامت 200 يوم",
+  "en": "Bats flew in: you kept a 200-day streak"
+ },
+ "visitor.bats_stayed": {
+  "text": "جاءت حين حافظت على سلسلة دامت 200 يوم.",
+  "en": "Came when you kept a 200-day streak."
+ },
+ "visitor.bear_cubs": {
+  "text": "صغار الدب",
+  "en": "Bear cubs"
+ },
+ "visitor.bear_cubs_arrived": {
+  "text": "انضمّت صغار إلى الدب: حافظت على سلسلة دامت 1,500 يوم.",
+  "en": "Cubs joined the bear: you kept a 1,500-day streak."
+ },
+ "visitor.bear_cubs_came": {
+  "text": "انضمّت صغار إلى الدب: حافظت على سلسلة دامت 1,500 يوم",
+  "en": "Cubs joined the bear: you kept a 1,500-day streak"
+ },
+ "visitor.bear_cubs_stayed": {
+  "text": "انضمّت إلى الدب حين حافظت على سلسلة دامت 1,500 يوم.",
+  "en": "Joined the bear when you kept a 1,500-day streak."
+ },
+ "visitor.beaver": {
+  "text": "قندس",
+  "en": "A beaver"
+ },
+ "visitor.beaver_arrived": {
+  "text": "بنى قندس كوخه: تجاوزت 50,000 مراجعة.",
+  "en": "A beaver built its lodge: you passed 50,000 reviews."
+ },
+ "visitor.beaver_came": {
+  "text": "بنى قندس كوخه: تجاوزت 50,000 مراجعة",
+  "en": "A beaver built its lodge: you passed 50,000 reviews"
+ },
+ "visitor.beaver_stayed": {
+  "text": "هنا منذ أن تجاوزت 50,000 مراجعة.",
+  "en": "Moved in when you passed 50,000 reviews."
+ },
+ "visitor.birdhouse": {
+  "text": "بيت للطيور",
+  "en": "A birdhouse"
+ },
+ "visitor.birdhouse_arrived": {
+  "text": "عُلّق بيت للطيور: أتمّت غابتك يومها المئة.",
+  "en": "A birdhouse went up: your forest turned 100 days old."
+ },
+ "visitor.birdhouse_came": {
+  "text": "عُلّق بيت للطيور: أتمّت غابتك يومها المئة",
+  "en": "A birdhouse went up: your forest turned 100 days old"
+ },
+ "visitor.birdhouse_stayed": {
+  "text": "عُلّق حين أتمّت غابتك يومها المئة.",
+  "en": "Built when your forest turned 100 days old."
+ },
+ "visitor.bison": {
+  "text": "ثيران البيسون",
+  "en": "Bison"
+ },
+ "visitor.bison_arrived": {
+  "text": "تجوّلت ثيران البيسون حتى وصلت إلى هنا: بلغت غابتك 2,000 شجرة.",
+  "en": "Bison wandered in: your forest reached 2,000 trees."
+ },
+ "visitor.bison_came": {
+  "text": "تجوّلت ثيران البيسون حتى وصلت إلى هنا: بلغت غابتك 2,000 شجرة",
+  "en": "Bison wandered in: your forest reached 2,000 trees"
+ },
+ "visitor.bison_stayed": {
+  "text": "هنا منذ أن بلغت غابتك 2,000 شجرة.",
+  "en": "Moved in when your forest reached 2,000 trees."
+ },
+ "visitor.boar": {
+  "text": "خنزير بري",
+  "en": "A wild boar"
+ },
+ "visitor.boar_arrived": {
+  "text": "تجوّل خنزير بري حتى وصل إلى هنا: بلغت غابتك 750 شجرة.",
+  "en": "A wild boar wandered in: your forest reached 750 trees."
+ },
+ "visitor.boar_came": {
+  "text": "تجوّل خنزير بري حتى وصل إلى هنا: بلغت غابتك 750 شجرة",
+  "en": "A wild boar wandered in: your forest reached 750 trees"
+ },
+ "visitor.boar_piglets": {
+  "text": "صغار الخنزير البري",
+  "en": "Piglets"
+ },
+ "visitor.boar_piglets_arrived": {
+  "text": "انضمّت صغار إلى الخنزير البري: بلغت غابتك 1,500 شجرة.",
+  "en": "Piglets joined the boar: your forest reached 1,500 trees."
+ },
+ "visitor.boar_piglets_came": {
+  "text": "انضمّت صغار إلى الخنزير البري: بلغت غابتك 1,500 شجرة",
+  "en": "Piglets joined the boar: your forest reached 1,500 trees"
+ },
+ "visitor.boar_piglets_stayed": {
+  "text": "انضمّت إلى الخنزير البري حين بلغت غابتك 1,500 شجرة.",
+  "en": "Joined the boar when your forest reached 1,500 trees."
+ },
+ "visitor.boar_stayed": {
+  "text": "هنا منذ أن بلغت غابتك 750 شجرة.",
+  "en": "Moved in when your forest reached 750 trees."
+ },
  "visitor.built_when_your_forest_turned_one": {
   "text": "بُني حين أتمّت غابتك عامها الأول.",
   "en": "Built when your forest turned one year old."
+ },
+ "visitor.butterflies": {
+  "text": "فراشات",
+  "en": "Butterflies"
+ },
+ "visitor.butterflies_arrived": {
+  "text": "جاءت فراشات: بلغت غابتك 10 أشجار.",
+  "en": "Butterflies came: your forest reached 10 trees."
+ },
+ "visitor.butterflies_came": {
+  "text": "جاءت فراشات: بلغت غابتك 10 أشجار",
+  "en": "Butterflies came: your forest reached 10 trees"
+ },
+ "visitor.butterflies_stayed": {
+  "text": "جاءت حين بلغت غابتك 10 أشجار.",
+  "en": "Came when your forest reached 10 trees."
+ },
+ "visitor.cranes": {
+  "text": "زوج من طيور الكركي",
+  "en": "A pair of cranes"
+ },
+ "visitor.cranes_arrived": {
+  "text": "طار زوج من طيور الكركي إلى هنا: حافظت على سلسلة دامت 150 يومًا.",
+  "en": "A pair of cranes flew in: you kept a 150-day streak."
+ },
+ "visitor.cranes_came": {
+  "text": "طار زوج من طيور الكركي إلى هنا: حافظت على سلسلة دامت 150 يومًا",
+  "en": "A pair of cranes flew in: you kept a 150-day streak"
+ },
+ "visitor.cranes_stayed": {
+  "text": "هنا منذ أن حافظت على سلسلة دامت 150 يومًا.",
+  "en": "Moved in when you kept a 150-day streak."
+ },
+ "visitor.deer_herd": {
+  "text": "قطيع من الغزلان",
+  "en": "A herd of deer"
+ },
+ "visitor.deer_herd_arrived": {
+  "text": "جلب الغزال قطيعًا: صارت مئة من أشجارك معمّرة.",
+  "en": "The deer brought a herd: a hundred of your trees became ancient."
+ },
+ "visitor.deer_herd_came": {
+  "text": "جلب الغزال قطيعًا: صارت مئة من أشجارك معمّرة",
+  "en": "The deer brought a herd: a hundred of your trees became ancient"
+ },
+ "visitor.deer_herd_stayed": {
+  "text": "جاء حين صارت مئة من أشجارك معمّرة.",
+  "en": "Came when a hundred of your trees became ancient."
+ },
+ "visitor.ducks": {
+  "text": "عائلة بط",
+  "en": "A family of ducks"
+ },
+ "visitor.ducks_arrived": {
+  "text": "سبحت عائلة بط إلى هنا: درست كل يوم طوال شهر.",
+  "en": "A family of ducks swam in: you studied every day of a month."
+ },
+ "visitor.ducks_came": {
+  "text": "سبحت عائلة بط إلى هنا: درست كل يوم طوال شهر",
+  "en": "A family of ducks swam in: you studied every day of a month"
+ },
+ "visitor.ducks_stayed": {
+  "text": "هنا منذ أن درست كل يوم طوال شهر.",
+  "en": "Moved in when you studied every day of a month."
+ },
+ "visitor.fawn": {
+  "text": "خِشف",
+  "en": "A fawn"
+ },
+ "visitor.fawn_arrived": {
+  "text": "انضمّ خِشف إلى الغزال: حافظت على سلسلة دامت 60 يومًا.",
+  "en": "A fawn joined the deer: you kept a 60-day streak."
+ },
+ "visitor.fawn_came": {
+  "text": "انضمّ خِشف إلى الغزال: حافظت على سلسلة دامت 60 يومًا",
+  "en": "A fawn joined the deer: you kept a 60-day streak"
+ },
+ "visitor.fawn_stayed": {
+  "text": "انضمّ إلى الغزال حين حافظت على سلسلة دامت 60 يومًا.",
+  "en": "Joined the deer when you kept a 60-day streak."
+ },
+ "visitor.finches": {
+  "text": "زوج من طيور الشرشور",
+  "en": "A pair of finches"
+ },
+ "visitor.finches_arrived": {
+  "text": "طار زوج من طيور الشرشور إلى هنا: حافظت على سلسلة دامت 7 أيام.",
+  "en": "A pair of finches flew in: you kept a 7-day streak."
+ },
+ "visitor.finches_came": {
+  "text": "طار زوج من طيور الشرشور إلى هنا: حافظت على سلسلة دامت 7 أيام",
+  "en": "A pair of finches flew in: you kept a 7-day streak"
+ },
+ "visitor.finches_stayed": {
+  "text": "هنا منذ أن حافظت على سلسلة دامت 7 أيام.",
+  "en": "Moved in when you kept a 7-day streak."
+ },
+ "visitor.fox_kits": {
+  "text": "صغار الثعلب",
+  "en": "Fox kits"
+ },
+ "visitor.fox_kits_arrived": {
+  "text": "انضمّت صغار إلى الثعلب: تجاوزت 25,000 مراجعة.",
+  "en": "Kits joined the fox: you passed 25,000 reviews."
+ },
+ "visitor.fox_kits_came": {
+  "text": "انضمّت صغار إلى الثعلب: تجاوزت 25,000 مراجعة",
+  "en": "Kits joined the fox: you passed 25,000 reviews"
+ },
+ "visitor.fox_kits_stayed": {
+  "text": "انضمّت إلى الثعلب حين تجاوزت 25,000 مراجعة.",
+  "en": "Joined the fox when you passed 25,000 reviews."
+ },
+ "visitor.frog": {
+  "text": "ضفدع",
+  "en": "A frog"
+ },
+ "visitor.frog_arrived": {
+  "text": "قفز ضفدع إلى هنا: تجاوزت 1,000 مراجعة.",
+  "en": "A frog hopped in: you passed 1,000 reviews."
+ },
+ "visitor.frog_came": {
+  "text": "قفز ضفدع إلى هنا: تجاوزت 1,000 مراجعة",
+  "en": "A frog hopped in: you passed 1,000 reviews"
+ },
+ "visitor.frog_stayed": {
+  "text": "هنا منذ أن تجاوزت 1,000 مراجعة.",
+  "en": "Moved in when you passed 1,000 reviews."
+ },
+ "visitor.geese": {
+  "text": "إوز بري",
+  "en": "Wild geese"
+ },
+ "visitor.geese_arrived": {
+  "text": "حلّق إوز بري فوق الغابة: حافظت على سلسلة دامت 500 يوم.",
+  "en": "Wild geese flew over: you kept a 500-day streak."
+ },
+ "visitor.geese_came": {
+  "text": "حلّق إوز بري فوق الغابة: حافظت على سلسلة دامت 500 يوم",
+  "en": "Wild geese flew over: you kept a 500-day streak"
+ },
+ "visitor.geese_stayed": {
+  "text": "جاء حين حافظت على سلسلة دامت 500 يوم.",
+  "en": "Came when you kept a 500-day streak."
+ },
+ "visitor.goat": {
+  "text": "ماعز جبلي",
+  "en": "A mountain goat"
+ },
+ "visitor.goat_arrived": {
+  "text": "تجوّل ماعز جبلي حتى وصل إلى هنا: عرفت 50,000 بطاقة جيدًا.",
+  "en": "A mountain goat wandered in: you knew 50,000 cards well."
+ },
+ "visitor.goat_came": {
+  "text": "تجوّل ماعز جبلي حتى وصل إلى هنا: عرفت 50,000 بطاقة جيدًا",
+  "en": "A mountain goat wandered in: you knew 50,000 cards well"
+ },
+ "visitor.goat_stayed": {
+  "text": "هنا منذ أن عرفت 50,000 بطاقة جيدًا.",
+  "en": "Moved in when you knew 50,000 cards well."
+ },
+ "visitor.goldfinches": {
+  "text": "طيور الحسون",
+  "en": "Goldfinches"
+ },
+ "visitor.goldfinches_arrived": {
+  "text": "طارت طيور الحسون إلى هنا: درست في عيد ميلاد غابتك.",
+  "en": "Goldfinches flew in: you studied on your forest's birthday."
+ },
+ "visitor.goldfinches_came": {
+  "text": "طارت طيور الحسون إلى هنا: درست في عيد ميلاد غابتك",
+  "en": "Goldfinches flew in: you studied on your forest's birthday"
+ },
+ "visitor.goldfinches_stayed": {
+  "text": "هنا منذ أن درست في عيد ميلاد غابتك.",
+  "en": "Moved in when you studied on your forest's birthday."
+ },
+ "visitor.hedgehog": {
+  "text": "قنفذ",
+  "en": "A hedgehog"
+ },
+ "visitor.hedgehog_arrived": {
+  "text": "تجوّل قنفذ حتى وصل إلى هنا: بلغت غابتك 100 شجرة.",
+  "en": "A hedgehog wandered in: your forest reached 100 trees."
+ },
+ "visitor.hedgehog_came": {
+  "text": "تجوّل قنفذ حتى وصل إلى هنا: بلغت غابتك 100 شجرة",
+  "en": "A hedgehog wandered in: your forest reached 100 trees"
+ },
+ "visitor.hedgehog_stayed": {
+  "text": "هنا منذ أن بلغت غابتك 100 شجرة.",
+  "en": "Moved in when your forest reached 100 trees."
+ },
+ "visitor.heron_days_arrived": {
+  "text": "تجوّل مالك الحزين حتى وصل إلى هنا: درست في 100 يوم.",
+  "en": "A heron wandered in: you studied on 100 days."
+ },
+ "visitor.heron_days_came": {
+  "text": "تجوّل مالك الحزين حتى وصل إلى هنا: درست في 100 يوم",
+  "en": "A heron wandered in: you studied on 100 days"
+ },
+ "visitor.heron_days_stayed": {
+  "text": "هنا منذ أن درست في 100 يوم.",
+  "en": "Moved in when you studied on 100 days."
+ },
+ "visitor.horse": {
+  "text": "خيول برية",
+  "en": "Wild horses"
+ },
+ "visitor.horse_arrived": {
+  "text": "تجوّلت خيول برية حتى وصلت إلى هنا: بلغت غابتك 1,250 شجرة.",
+  "en": "Wild horses wandered in: your forest reached 1,250 trees."
+ },
+ "visitor.horse_came": {
+  "text": "تجوّلت خيول برية حتى وصلت إلى هنا: بلغت غابتك 1,250 شجرة",
+  "en": "Wild horses wandered in: your forest reached 1,250 trees"
+ },
+ "visitor.horse_stayed": {
+  "text": "هنا منذ أن بلغت غابتك 1,250 شجرة.",
+  "en": "Moved in when your forest reached 1,250 trees."
+ },
+ "visitor.jay": {
+  "text": "قيق",
+  "en": "A jay"
+ },
+ "visitor.jay_arrived": {
+  "text": "طار قيق إلى هنا: عرفت 1,000 بطاقة جيدًا.",
+  "en": "A jay flew in: you knew 1,000 cards well."
+ },
+ "visitor.jay_came": {
+  "text": "طار قيق إلى هنا: عرفت 1,000 بطاقة جيدًا",
+  "en": "A jay flew in: you knew 1,000 cards well"
+ },
+ "visitor.jay_stayed": {
+  "text": "هنا منذ أن عرفت 1,000 بطاقة جيدًا.",
+  "en": "Moved in when you knew 1,000 cards well."
+ },
+ "visitor.kingfisher": {
+  "text": "رفراف",
+  "en": "A kingfisher"
+ },
+ "visitor.kingfisher_arrived": {
+  "text": "طار رفراف إلى هنا: عرفت 2,500 بطاقة جيدًا.",
+  "en": "A kingfisher flew in: you knew 2,500 cards well."
+ },
+ "visitor.kingfisher_came": {
+  "text": "طار رفراف إلى هنا: عرفت 2,500 بطاقة جيدًا",
+  "en": "A kingfisher flew in: you knew 2,500 cards well"
+ },
+ "visitor.kingfisher_stayed": {
+  "text": "هنا منذ أن عرفت 2,500 بطاقة جيدًا.",
+  "en": "Moved in when you knew 2,500 cards well."
+ },
+ "visitor.magpie": {
+  "text": "عقعق",
+  "en": "A magpie"
+ },
+ "visitor.magpie_arrived": {
+  "text": "طار عقعق إلى هنا: تجاوزت 5,000 مراجعة.",
+  "en": "A magpie flew in: you passed 5,000 reviews."
+ },
+ "visitor.magpie_came": {
+  "text": "طار عقعق إلى هنا: تجاوزت 5,000 مراجعة",
+  "en": "A magpie flew in: you passed 5,000 reviews"
+ },
+ "visitor.magpie_stayed": {
+  "text": "هنا منذ أن تجاوزت 5,000 مراجعة.",
+  "en": "Moved in when you passed 5,000 reviews."
+ },
+ "visitor.mole": {
+  "text": "خُلد",
+  "en": "A mole"
+ },
+ "visitor.mole_arrived": {
+  "text": "أطلّ خُلد برأسه: عرفت 1,500 بطاقة جيدًا.",
+  "en": "A mole popped up: you knew 1,500 cards well."
+ },
+ "visitor.mole_came": {
+  "text": "أطلّ خُلد برأسه: عرفت 1,500 بطاقة جيدًا",
+  "en": "A mole popped up: you knew 1,500 cards well"
+ },
+ "visitor.mole_stayed": {
+  "text": "جاء حين عرفت 1,500 بطاقة جيدًا.",
+  "en": "Came when you knew 1,500 cards well."
+ },
+ "visitor.moose": {
+  "text": "موظ",
+  "en": "A moose"
+ },
+ "visitor.moose_arrived": {
+  "text": "تجوّل موظ حتى وصل إلى هنا: بلغت غابتك 1,000 شجرة.",
+  "en": "A moose wandered in: your forest reached 1,000 trees."
+ },
+ "visitor.moose_came": {
+  "text": "تجوّل موظ حتى وصل إلى هنا: بلغت غابتك 1,000 شجرة",
+  "en": "A moose wandered in: your forest reached 1,000 trees"
+ },
+ "visitor.moose_stayed": {
+  "text": "هنا منذ أن بلغت غابتك 1,000 شجرة.",
+  "en": "Moved in when your forest reached 1,000 trees."
+ },
+ "visitor.mouse": {
+  "text": "فأر حقل",
+  "en": "A field mouse"
+ },
+ "visitor.mouse_arrived": {
+  "text": "تجوّل فأر حقل حتى وصل إلى هنا: بلغت غابتك 25 شجرة.",
+  "en": "A field mouse wandered in: your forest reached 25 trees."
+ },
+ "visitor.mouse_came": {
+  "text": "تجوّل فأر حقل حتى وصل إلى هنا: بلغت غابتك 25 شجرة",
+  "en": "A field mouse wandered in: your forest reached 25 trees"
+ },
+ "visitor.mouse_stayed": {
+  "text": "هنا منذ أن بلغت غابتك 25 شجرة.",
+  "en": "Moved in when your forest reached 25 trees."
  },
  "visitor.moved_in_when_a_pond_formed": {
   "text": "هنا منذ أن تكوّنت بركة حيث أخذت استراحة.",
@@ -4258,6 +4902,274 @@
  "visitor.moved_in_when_your_forest_reached": {
   "text": "هنا منذ أن بلغت غابتك 50 شجرة.",
   "en": "Moved in when your forest reached 50 trees."
+ },
+ "visitor.mushrooms": {
+  "text": "حلقة من الفطر",
+  "en": "A ring of mushrooms"
+ },
+ "visitor.mushrooms_arrived": {
+  "text": "نبتت حلقة من الفطر: صارت عشر من أشجارك معمّرة.",
+  "en": "A ring of mushrooms came up: ten of your trees became ancient."
+ },
+ "visitor.mushrooms_came": {
+  "text": "نبتت حلقة من الفطر: صارت عشر من أشجارك معمّرة",
+  "en": "A ring of mushrooms came up: ten of your trees became ancient"
+ },
+ "visitor.mushrooms_stayed": {
+  "text": "نبتت حين صارت عشر من أشجارك معمّرة.",
+  "en": "Came up when ten of your trees became ancient."
+ },
+ "visitor.nuthatch": {
+  "text": "طائر خازن البندق",
+  "en": "A nuthatch"
+ },
+ "visitor.nuthatch_arrived": {
+  "text": "طار خازن البندق إلى هنا: صارت شجرتك الأولى مُسنّة.",
+  "en": "A nuthatch flew in: your first tree grew old."
+ },
+ "visitor.nuthatch_came": {
+  "text": "طار خازن البندق إلى هنا: صارت شجرتك الأولى مُسنّة",
+  "en": "A nuthatch flew in: your first tree grew old"
+ },
+ "visitor.nuthatch_stayed": {
+  "text": "هنا منذ أن صارت شجرتك الأولى مُسنّة.",
+  "en": "Moved in when your first tree grew old."
+ },
+ "visitor.owlets": {
+  "text": "فراخ البوم",
+  "en": "Owlets"
+ },
+ "visitor.owlets_arrived": {
+  "text": "فقست فراخ بجوار البومة: عرفت 5,000 بطاقة جيدًا.",
+  "en": "Owlets hatched beside the owl: you knew 5,000 cards well."
+ },
+ "visitor.owlets_came": {
+  "text": "فقست فراخ بجوار البومة: عرفت 5,000 بطاقة جيدًا",
+  "en": "Owlets hatched beside the owl: you knew 5,000 cards well"
+ },
+ "visitor.owlets_stayed": {
+  "text": "فقست حين عرفت 5,000 بطاقة جيدًا.",
+  "en": "Hatched when you knew 5,000 cards well."
+ },
+ "visitor.pheasant": {
+  "text": "زوج من طيور الدرّاج",
+  "en": "A pair of pheasants"
+ },
+ "visitor.pheasant_arrived": {
+  "text": "تجوّل زوج من طيور الدرّاج حتى وصل إلى هنا: حافظت على سلسلة دامت 14 يومًا.",
+  "en": "A pair of pheasants wandered in: you kept a 14-day streak."
+ },
+ "visitor.pheasant_came": {
+  "text": "تجوّل زوج من طيور الدرّاج حتى وصل إلى هنا: حافظت على سلسلة دامت 14 يومًا",
+  "en": "A pair of pheasants wandered in: you kept a 14-day streak"
+ },
+ "visitor.pheasant_stayed": {
+  "text": "هنا منذ أن حافظت على سلسلة دامت 14 يومًا.",
+  "en": "Moved in when you kept a 14-day streak."
+ },
+ "visitor.rabbit_kits": {
+  "text": "صغار الأرنب",
+  "en": "Rabbit kits"
+ },
+ "visitor.rabbit_kits_arrived": {
+  "text": "انضمّت صغار إلى الأرنب: بلغت غابتك 200 شجرة.",
+  "en": "Kits joined the rabbit: your forest reached 200 trees."
+ },
+ "visitor.rabbit_kits_came": {
+  "text": "انضمّت صغار إلى الأرنب: بلغت غابتك 200 شجرة",
+  "en": "Kits joined the rabbit: your forest reached 200 trees"
+ },
+ "visitor.rabbit_kits_stayed": {
+  "text": "انضمّت إلى الأرنب حين بلغت غابتك 200 شجرة.",
+  "en": "Joined the rabbit when your forest reached 200 trees."
+ },
+ "visitor.raccoon": {
+  "text": "راكون",
+  "en": "A raccoon"
+ },
+ "visitor.raccoon_arrived": {
+  "text": "تجوّل راكون حتى وصل إلى هنا: أتمّت غابتك عامًا ونصف العام.",
+  "en": "A raccoon wandered in: your forest turned a year and a half old."
+ },
+ "visitor.raccoon_came": {
+  "text": "تجوّل راكون حتى وصل إلى هنا: أتمّت غابتك عامًا ونصف العام",
+  "en": "A raccoon wandered in: your forest turned a year and a half old"
+ },
+ "visitor.raccoon_stayed": {
+  "text": "هنا منذ أن أتمّت غابتك عامًا ونصف العام.",
+  "en": "Moved in when your forest turned a year and a half old."
+ },
+ "visitor.sea_otter": {
+  "text": "قضاعة بحرية",
+  "en": "A sea otter"
+ },
+ "visitor.sea_otter_arrived": {
+  "text": "سبحت قضاعة بحرية إلى هنا: تجاوزت 20,000 مراجعة.",
+  "en": "A sea otter swam in: you passed 20,000 reviews."
+ },
+ "visitor.sea_otter_came": {
+  "text": "سبحت قضاعة بحرية إلى هنا: تجاوزت 20,000 مراجعة",
+  "en": "A sea otter swam in: you passed 20,000 reviews"
+ },
+ "visitor.sea_otter_stayed": {
+  "text": "هنا منذ أن تجاوزت 20,000 مراجعة.",
+  "en": "Moved in when you passed 20,000 reviews."
+ },
+ "visitor.snail": {
+  "text": "حلزون",
+  "en": "A snail"
+ },
+ "visitor.snail_arrived": {
+  "text": "زحف حلزون إلى هنا: بلغت غابتك 150 شجرة.",
+  "en": "A snail crept in: your forest reached 150 trees."
+ },
+ "visitor.snail_came": {
+  "text": "زحف حلزون إلى هنا: بلغت غابتك 150 شجرة",
+  "en": "A snail crept in: your forest reached 150 trees"
+ },
+ "visitor.snail_stayed": {
+  "text": "هنا منذ أن بلغت غابتك 150 شجرة.",
+  "en": "Moved in when your forest reached 150 trees."
+ },
+ "visitor.snowy_owl": {
+  "text": "بومة ثلجية",
+  "en": "A snowy owl"
+ },
+ "visitor.snowy_owl_arrived": {
+  "text": "طارت بومة ثلجية إلى هنا: تجاوزت 500,000 مراجعة.",
+  "en": "A snowy owl flew in: you passed 500,000 reviews."
+ },
+ "visitor.snowy_owl_came": {
+  "text": "طارت بومة ثلجية إلى هنا: تجاوزت 500,000 مراجعة",
+  "en": "A snowy owl flew in: you passed 500,000 reviews"
+ },
+ "visitor.snowy_owl_stayed": {
+  "text": "هنا منذ أن تجاوزت 500,000 مراجعة.",
+  "en": "Moved in when you passed 500,000 reviews."
+ },
+ "visitor.swans": {
+  "text": "زوج من البجع",
+  "en": "A pair of swans"
+ },
+ "visitor.swans_arrived": {
+  "text": "سبح زوج من البجع إلى هنا: تجاوزت 250,000 مراجعة.",
+  "en": "A pair of swans swam in: you passed 250,000 reviews."
+ },
+ "visitor.swans_came": {
+  "text": "سبح زوج من البجع إلى هنا: تجاوزت 250,000 مراجعة",
+  "en": "A pair of swans swam in: you passed 250,000 reviews"
+ },
+ "visitor.swans_stayed": {
+  "text": "هنا منذ أن تجاوزت 250,000 مراجعة.",
+  "en": "Moved in when you passed 250,000 reviews."
+ },
+ "visitor.tits": {
+  "text": "طيور القرقف الأزرق",
+  "en": "Blue tits"
+ },
+ "visitor.tits_arrived": {
+  "text": "طارت طيور القرقف الأزرق إلى هنا: عرفت 250 بطاقة جيدًا.",
+  "en": "Blue tits flew in: you knew 250 cards well."
+ },
+ "visitor.tits_came": {
+  "text": "طارت طيور القرقف الأزرق إلى هنا: عرفت 250 بطاقة جيدًا",
+  "en": "Blue tits flew in: you knew 250 cards well"
+ },
+ "visitor.tits_stayed": {
+  "text": "هنا منذ أن عرفت 250 بطاقة جيدًا.",
+  "en": "Moved in when you knew 250 cards well."
+ },
+ "visitor.toad": {
+  "text": "علجوم",
+  "en": "A toad"
+ },
+ "visitor.toad_arrived": {
+  "text": "قفز علجوم إلى هنا: تجاوزت 75,000 مراجعة.",
+  "en": "A toad hopped in: you passed 75,000 reviews."
+ },
+ "visitor.toad_came": {
+  "text": "قفز علجوم إلى هنا: تجاوزت 75,000 مراجعة",
+  "en": "A toad hopped in: you passed 75,000 reviews"
+ },
+ "visitor.toad_stayed": {
+  "text": "هنا منذ أن تجاوزت 75,000 مراجعة.",
+  "en": "Moved in when you passed 75,000 reviews."
+ },
+ "visitor.turtle": {
+  "text": "سلاحف",
+  "en": "Turtles"
+ },
+ "visitor.turtle_arrived": {
+  "text": "سبحت سلاحف إلى هنا: عدت بعد غياب شهر.",
+  "en": "Turtles swam in: you came back after a month away."
+ },
+ "visitor.turtle_came": {
+  "text": "سبحت سلاحف إلى هنا: عدت بعد غياب شهر",
+  "en": "Turtles swam in: you came back after a month away"
+ },
+ "visitor.turtle_days_arrived": {
+  "text": "سبحت سلاحف إلى هنا: درست في 365 يومًا.",
+  "en": "Turtles swam in: you studied on 365 days."
+ },
+ "visitor.turtle_days_came": {
+  "text": "سبحت سلاحف إلى هنا: درست في 365 يومًا",
+  "en": "Turtles swam in: you studied on 365 days"
+ },
+ "visitor.turtle_days_stayed": {
+  "text": "هنا منذ أن درست في 365 يومًا.",
+  "en": "Moved in when you studied on 365 days."
+ },
+ "visitor.turtle_stayed": {
+  "text": "هنا منذ أن عدت بعد غياب شهر.",
+  "en": "Moved in when you came back after a month away."
+ },
+ "visitor.white_stag": {
+  "text": "الأيّل الأبيض",
+  "en": "The white stag"
+ },
+ "visitor.white_stag_arrived": {
+  "text": "تجوّل الأيّل الأبيض حتى وصل إلى هنا: حافظت على سلسلة دامت 1,000 يوم.",
+  "en": "The white stag wandered in: you kept a 1,000-day streak."
+ },
+ "visitor.white_stag_came": {
+  "text": "تجوّل الأيّل الأبيض حتى وصل إلى هنا: حافظت على سلسلة دامت 1,000 يوم",
+  "en": "The white stag wandered in: you kept a 1,000-day streak"
+ },
+ "visitor.white_stag_stayed": {
+  "text": "جاء حين حافظت على سلسلة دامت 1,000 يوم.",
+  "en": "Came when you kept a 1,000-day streak."
+ },
+ "visitor.wolf": {
+  "text": "زوج من الذئاب",
+  "en": "A pair of wolves"
+ },
+ "visitor.wolf_arrived": {
+  "text": "تجوّل زوج من الذئاب حتى وصل إلى هنا: حافظت على سلسلة دامت 365 يومًا.",
+  "en": "A pair of wolves wandered in: you kept a 365-day streak."
+ },
+ "visitor.wolf_came": {
+  "text": "تجوّل زوج من الذئاب حتى وصل إلى هنا: حافظت على سلسلة دامت 365 يومًا",
+  "en": "A pair of wolves wandered in: you kept a 365-day streak"
+ },
+ "visitor.wolf_stayed": {
+  "text": "هنا منذ أن حافظت على سلسلة دامت 365 يومًا.",
+  "en": "Moved in when you kept a 365-day streak."
+ },
+ "visitor.woodpecker": {
+  "text": "نقّار خشب",
+  "en": "A woodpecker"
+ },
+ "visitor.woodpecker_arrived": {
+  "text": "طار نقّار خشب إلى هنا: بلغت غابتك 500 شجرة.",
+  "en": "A woodpecker flew in: your forest reached 500 trees."
+ },
+ "visitor.woodpecker_came": {
+  "text": "طار نقّار خشب إلى هنا: بلغت غابتك 500 شجرة",
+  "en": "A woodpecker flew in: your forest reached 500 trees"
+ },
+ "visitor.woodpecker_stayed": {
+  "text": "هنا منذ أن بلغت غابتك 500 شجرة.",
+  "en": "Moved in when your forest reached 500 trees."
  },
  "zoom.back_to_the_whole_forest": {
   "text": "العودة إلى الغابة كلها",

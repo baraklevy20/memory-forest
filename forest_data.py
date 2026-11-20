@@ -160,6 +160,58 @@ def _streaks(review_days: set, free: frozenset = frozenset()) -> tuple:
     return current, longest
 
 
+def milestone_stats(stats: dict, review_days: set, skip: frozenset, today: _dt.date) -> dict:
+    """`stats` with what the milestones count besides (milestones.TRACKS), from the days studied
+    (`review_days`, as days ago) and the days a streak passes over (`skip`: days off, days with
+    nothing due): the longest streak as the heatmap counts it, the days studied, the longest time
+    away you came back from, and whether you studied every day of some calendar month (or passed
+    over it as a streak does), on one of your forest's birthdays, and in every month of some year."""
+    days = set(review_days)
+    if not days:
+        return dict(stats, milestone_streak=0, milestone_streak_now=0, study_days=0, longest_away=0)
+    current, longest = _streaks(days, skip)
+    away = run = 0
+    for d in range(max(days), -1, -1):
+        if d in days:
+            away, run = max(away, run), 0
+        else:
+            run += 1
+    def date(d):
+        return today - _dt.timedelta(days=d)
+    studied = {date(d) for d in days}
+    months = {}
+    for day in studied:
+        months.setdefault((day.year, day.month), set()).add(day.day)
+    # a calendar month every day of which was studied or passed over (one that is over, or this one, done)
+    full = False
+    for (y, m) in months:
+        first = _dt.date(y, m, 1)
+        last = (first.replace(day=28) + _dt.timedelta(days=4)).replace(day=1) - _dt.timedelta(days=1)
+        if last > today:
+            continue
+        if all((today - d_).days in days or (today - d_).days in skip
+               for d_ in (first + _dt.timedelta(days=i) for i in range(last.day))):
+            full = True
+            break
+    years = {}
+    for (y, m) in months:
+        years.setdefault(y, set()).add(m)
+    # (the forest's birthday is its first tree's; one planted on 29 February has it on the 28th in other years)
+    try:
+        born = _dt.date.fromisoformat(str(stats.get("oldest_date") or ""))
+    except ValueError:
+        born = date(max(days))
+
+    def birthday_in(y):
+        try:
+            return _dt.date(y, born.month, born.day)
+        except ValueError:
+            return _dt.date(y, 2, 28)
+    birthday = any(birthday_in(y) in studied for y in range(born.year + 1, today.year + 1))
+    return dict(stats, milestone_streak=longest, milestone_streak_now=current, study_days=len(days), longest_away=away, full_month=full,
+                birthday_studied=birthday, all_months=any(len(ms) == 12 for ms in years.values()))
+
+
 def days_off(review_days: set, free: frozenset, per_week: int, since: int | None, today: _dt.date, week_start: int) -> frozenset:
     """The missed days (as `ago`) a streak of 6 or 5 days a week passes over as it does a day with
     nothing due: in each week (starting on `week_start`, as the page counts days: Sunday 0), the

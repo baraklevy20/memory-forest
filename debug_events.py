@@ -8,7 +8,7 @@ from __future__ import annotations
 import datetime as _dt
 import random
 
-from . import events, fake_forest, forest_data
+from . import events, fake_forest, forest_data, milestones
 from .events_state import ago_date, nature_rules, strike_payload
 from .state import TEST_TREES_DEFAULT, TEST_TREES_MAX, clamp_int, load_state, save_state
 
@@ -133,6 +133,21 @@ def _leeches(trees: list, happened: list) -> None:
                     t["cured"] = t.get("cured", 0) + 1
 
 
+def unlocked(visitors: list, pick: str) -> list:
+    """The Debug tab's Animals: every milestone's animal (`pick` "all"), or the one picked alone, new
+    today, so the scene has it out and the journal says its line (with the animal a family joins, and
+    the cabin a piece stands on). The forest's own otherwise."""
+    if not pick:
+        return visitors
+    if pick == "all":
+        have = {v["key"]: v for v in visitors}
+        return [have.get(k) or {"key": k, "new": False, "day": None} for k in milestones.KEYS]
+    if pick not in milestones.KEYS:
+        return visitors
+    wanted = {pick, milestones.FAMILY_OF.get(pick, pick), "cabin" if pick in milestones.HOMESTEAD else pick}
+    return [{"key": k, "new": k == pick, "day": None} for k in milestones.KEYS if k in wanted]
+
+
 def apply(forest: dict, extras: dict, cfg: dict) -> tuple:
     """The Debug tab's switches, on top of what events_state made of the forest. They
     follow Nature as the real events do: Peaceful, or Customize, keeps the crows, the tall grass
@@ -145,6 +160,8 @@ def apply(forest: dict, extras: dict, cfg: dict) -> tuple:
     if days is not None:  # (the heatmap's made-up history, and the caption's streak with it)
         streak, longest = forest_data._streaks(days)
         forest = dict(forest, review_days=days, stats=dict(forest["stats"], streak=streak, longest_streak=longest))
+    if cfg.get("debug_animals"):
+        forest = dict(forest, visitors=unlocked(forest.get("visitors") or [], str(cfg.get("debug_animals"))))
     trees = [dict(t) for t in forest["trees"]]
     hell = clamp_int(cfg.get("debug_backlog"), 0, 0, DEBUG_BACKLOG_MAX) / DEBUG_BACKLOG_MAX
     clears = clamp_int(cfg.get("debug_backlog_cleared"), 0, 0, DEBUG_CLEARS_MAX)  # how many times "Clear the backlog" was clicked

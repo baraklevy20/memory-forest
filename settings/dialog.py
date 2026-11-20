@@ -42,7 +42,8 @@ DATA_KEYS = ("excluded_decks", "ignore_before", "keep_earlier_trees", "keep_susp
 # set on the heatmap itself (its Reviews | Time toggle, its Timeline | By year | Streak switch), maybe while
 # the dialog is open: saved as it is now, never as the dialog found it, and Cancel leaves it be (the
 # view had a row here too until 2026-10-16: the switch on the heatmap is where it is changed)
-OUTSIDE_KEYS = ("calendar_shade", "calendar")
+# (and the animals hidden from the forest: clicks in the field guide, saved by actions.py hide_visitor)
+OUTSIDE_KEYS = ("calendar_shade", "calendar", "hidden_visitors")
 
 
 RESTORE_TITLE = N_("settings.dialog.restore_defaults")

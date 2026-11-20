@@ -49,6 +49,7 @@ from .state import (
     clamp_int,
     config,
     forget_remembered,
+    hidden_visitors,
     keeps_suspended,
     layout,
     load_state,
@@ -226,8 +227,9 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
     first = forest["trees"]
     first_week = bool(first) and first[0]["ago"] < NEW_TREE_GLOW_DAYS
     # Nature and the other study events, on every forest: a deck's screen acts as the main one
+    own = did if did and not highlight else None
     planted = forest["trees"]  # (every tree the year's study planted, before Merciless takes any: the year's recap counts them)
-    forest, extras = events_state.apply(forest, cfg, test, changed, did if did and not highlight else None)
+    forest, extras = events_state.apply(forest, cfg, test, changed, own, frozenset() if test else _streak_skips(forest, cfg, own, changed))
     if tools:
         forest, extras = tools.debug_events.apply(forest, extras, cfg)
     now = _dt.datetime.now()
@@ -273,7 +275,14 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
         # its day number is only for remembering ancient trees: the page needs neither
         "trees": [_for_page(t) for t in forest["trees"]],
         "stats": _page_stats(forest, cfg, test, did, highlight, changed, calendar),
-        "visitors": milestones.for_page(forest["visitors"]),
+        "visitors": milestones.for_page(forest["visitors"], mw.col.sched.today),
+        # (a debug switch: every animal out at once, not only the day's few in each place)
+        "allVisitors": bool(tools) and bool(cfg.get("debug_animals_all_out")),
+        "busyVisitors": bool(tools) and bool(cfg.get("debug_animals_busy")),
+        # the animals you hid from the forest (a click on one in the field guide; actions.py hide_visitor)
+        "hiddenVisitors": hidden_visitors(cfg),
+        # the field guide (web/guide.js): every milestone, had or to come, and how far the next ones are
+        "guide": milestones.guide(forest.get("milestone_stats") or forest["stats"], forest["visitors"]),
         "anniversaries": ann,
         "mood": mood,
         "journal": events_state.news_line(extras) or journal.journal(dict(forest, trees=all_trees), mood, today, ann_all, evs,
@@ -421,6 +430,15 @@ def _page_stats(forest: dict, cfg: dict, test: bool, did: int | None, highlight:
     free = _free_days(cutoff, dids, excluded, skip, changed)
     streak, longest = forest_data._streaks(days, free | _days_off(cfg, cutoff, days, free))
     return dict(stats, streak=streak, longest_streak=longest, streak_week=streak_week(cfg))
+
+
+def _streak_skips(forest: dict, cfg: dict, did: int | None, changed) -> frozenset:
+    """The days (as days ago) the forest's streak passes over, as the heatmap's does: those with
+    nothing due, and a streak of 5 or 6 days a week's days off. The animals' streaks go by it."""
+    cutoff, excluded = day_cutoff(mw.col), excluded_decks(cfg)
+    dids = deck_ids(did, excluded) if did else None
+    free = _free_days(cutoff, dids, excluded, phone_cards(), changed)
+    return free | _days_off(cfg, cutoff, set(forest.get("review_days") or ()), free)
 
 
 def _days_off(cfg: dict, cutoff: int, review_days: set, free: frozenset, ago: int | None = None) -> frozenset:

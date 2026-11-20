@@ -595,6 +595,158 @@
   "text": "Você colocou em dia suas revisões atrasadas. As bolas de feno foram embora com o vento.",
   "en": "You cleared your overdue reviews. The tumbleweeds blew away."
  },
+ "guide.a_surprise": {
+  "text": "Uma surpresa: chega quando chegar",
+  "en": "A surprise: it comes when it comes"
+ },
+ "guide.click_to_hide": {
+  "text": "Clique para escondê-lo da floresta",
+  "en": "Click to hide it from the forest"
+ },
+ "guide.click_to_see_them_all": {
+  "text": "Clique para ver todos",
+  "en": "Click to see them all"
+ },
+ "guide.close": {
+  "text": "Fechar",
+  "en": "Close"
+ },
+ "guide.coming_next": {
+  "text": "A seguir",
+  "en": "Coming next"
+ },
+ "guide.hidden_click_to_show": {
+  "text": "Escondido da floresta: clique para mostrá-lo de novo",
+  "en": "Hidden from the forest: click to show it again"
+ },
+ "guide.in_n_days": {
+  "text": {
+   "one": "em {n} dia",
+   "other": "em {n} dias"
+  },
+  "en": {
+   "one": "in {n} day",
+   "other": "in {n} days"
+  }
+ },
+ "guide.n_more_ancient_trees": {
+  "text": {
+   "one": "mais {n} árvore milenar",
+   "other": "mais {n} árvores milenares"
+  },
+  "en": {
+   "one": "{n} more ancient tree",
+   "other": "{n} more ancient trees"
+  }
+ },
+ "guide.n_more_cards_known_well": {
+  "text": {
+   "one": "mais {n} cartão bem sabido",
+   "other": "mais {n} cartões bem sabidos"
+  },
+  "en": {
+   "one": "{n} more card known well",
+   "other": "{n} more cards known well"
+  }
+ },
+ "guide.n_more_days_in_a_row": {
+  "text": {
+   "one": "mais {n} dia seguido",
+   "other": "mais {n} dias seguidos"
+  },
+  "en": {
+   "one": "{n} more day in a row",
+   "other": "{n} more days in a row"
+  }
+ },
+ "guide.n_more_days_studied": {
+  "text": {
+   "one": "mais {n} dia de estudo",
+   "other": "mais {n} dias de estudo"
+  },
+  "en": {
+   "one": "{n} more day studied",
+   "other": "{n} more days studied"
+  }
+ },
+ "guide.n_more_reviews": {
+  "text": {
+   "one": "mais {n} revisão",
+   "other": "mais {n} revisões"
+  },
+  "en": {
+   "one": "{n} more review",
+   "other": "{n} more reviews"
+  }
+ },
+ "guide.n_more_trees": {
+  "text": {
+   "one": "mais {n} árvore",
+   "other": "mais {n} árvores"
+  },
+  "en": {
+   "one": "{n} more tree",
+   "other": "{n} more trees"
+  }
+ },
+ "guide.n_visitors": {
+  "text": {
+   "one": "{n} visitante",
+   "other": "{n} visitantes"
+  },
+  "en": {
+   "one": "{n} visitor",
+   "other": "{n} visitors"
+  }
+ },
+ "guide.row_days_studied": {
+  "text": "Dias de estudo",
+  "en": "Days studied"
+ },
+ "guide.row_forest_age": {
+  "text": "Idade",
+  "en": "Forest age"
+ },
+ "guide.row_known_well": {
+  "text": "Bem sabidos",
+  "en": "Known well"
+ },
+ "guide.row_old_trees": {
+  "text": "Árvores velhas",
+  "en": "Old trees"
+ },
+ "guide.row_reviews": {
+  "text": "Revisões",
+  "en": "Reviews"
+ },
+ "guide.row_streak": {
+  "text": "Sequência",
+  "en": "Streak"
+ },
+ "guide.row_surprises": {
+  "text": "Surpresas",
+  "en": "Surprises"
+ },
+ "guide.row_trees": {
+  "text": "Árvores",
+  "en": "Trees"
+ },
+ "guide.still_to_come": {
+  "text": "Ainda por vir",
+  "en": "Still to come"
+ },
+ "guide.the_animals_your_study_brought": {
+  "text": "Os animais que seus estudos trouxeram à floresta, e o que vem a seguir.",
+  "en": "The animals your study has brought to the forest, and what comes next."
+ },
+ "guide.title": {
+  "text": "Seus visitantes",
+  "en": "Your visitors"
+ },
+ "guide.when_a_tree_grows_old": {
+  "text": "quando uma das suas árvores ficar velha",
+  "en": "when one of your trees grows old"
+ },
  "heatmap.a_minute": {
   "text": "1 min",
   "en": "a minute"
@@ -3715,9 +3867,469 @@
   "text": "Uma coruja apareceu: sua primeira árvore ficou milenar.",
   "en": "An owl wandered in: your first tree became ancient."
  },
+ "visitor.badger": {
+  "text": "Um texugo",
+  "en": "A badger"
+ },
+ "visitor.badger_arrived": {
+  "text": "Um texugo cavou sua toca: sua floresta chegou a 300 árvores.",
+  "en": "A badger dug its sett: your forest reached 300 trees."
+ },
+ "visitor.badger_came": {
+  "text": "Um texugo cavou sua toca: sua floresta chegou a 300 árvores",
+  "en": "A badger dug its sett: your forest reached 300 trees"
+ },
+ "visitor.badger_cubs": {
+  "text": "Filhotes de texugo",
+  "en": "Badger cubs"
+ },
+ "visitor.badger_cubs_arrived": {
+  "text": "Filhotes se juntaram ao texugo: você estudou em todos os meses de um ano.",
+  "en": "Cubs joined the badger: you studied in every month of a year."
+ },
+ "visitor.badger_cubs_came": {
+  "text": "Filhotes se juntaram ao texugo: você estudou em todos os meses de um ano",
+  "en": "Cubs joined the badger: you studied in every month of a year"
+ },
+ "visitor.badger_cubs_stayed": {
+  "text": "Juntaram-se ao texugo quando você estudou em todos os meses de um ano.",
+  "en": "Joined the badger when you studied in every month of a year."
+ },
+ "visitor.badger_stayed": {
+  "text": "Chegou para ficar quando sua floresta chegou a 300 árvores.",
+  "en": "Moved in when your forest reached 300 trees."
+ },
+ "visitor.bats": {
+  "text": "Morcegos",
+  "en": "Bats"
+ },
+ "visitor.bats_arrived": {
+  "text": "Morcegos chegaram voando: você manteve uma sequência de 200 dias.",
+  "en": "Bats flew in: you kept a 200-day streak."
+ },
+ "visitor.bats_came": {
+  "text": "Morcegos chegaram voando: você manteve uma sequência de 200 dias",
+  "en": "Bats flew in: you kept a 200-day streak"
+ },
+ "visitor.bats_stayed": {
+  "text": "Vieram quando você manteve uma sequência de 200 dias.",
+  "en": "Came when you kept a 200-day streak."
+ },
+ "visitor.bear_cubs": {
+  "text": "Filhotes de urso",
+  "en": "Bear cubs"
+ },
+ "visitor.bear_cubs_arrived": {
+  "text": "Filhotes se juntaram ao urso: você manteve uma sequência de 1.500 dias.",
+  "en": "Cubs joined the bear: you kept a 1,500-day streak."
+ },
+ "visitor.bear_cubs_came": {
+  "text": "Filhotes se juntaram ao urso: você manteve uma sequência de 1.500 dias",
+  "en": "Cubs joined the bear: you kept a 1,500-day streak"
+ },
+ "visitor.bear_cubs_stayed": {
+  "text": "Juntaram-se ao urso quando você manteve uma sequência de 1.500 dias.",
+  "en": "Joined the bear when you kept a 1,500-day streak."
+ },
+ "visitor.beaver": {
+  "text": "Um castor",
+  "en": "A beaver"
+ },
+ "visitor.beaver_arrived": {
+  "text": "Um castor construiu sua toca: você passou de 50.000 revisões.",
+  "en": "A beaver built its lodge: you passed 50,000 reviews."
+ },
+ "visitor.beaver_came": {
+  "text": "Um castor construiu sua toca: você passou de 50.000 revisões",
+  "en": "A beaver built its lodge: you passed 50,000 reviews"
+ },
+ "visitor.beaver_stayed": {
+  "text": "Chegou para ficar quando você passou de 50.000 revisões.",
+  "en": "Moved in when you passed 50,000 reviews."
+ },
+ "visitor.birdhouse": {
+  "text": "Uma casinha de passarinho",
+  "en": "A birdhouse"
+ },
+ "visitor.birdhouse_arrived": {
+  "text": "Uma casinha de passarinho foi pendurada: sua floresta fez 100 dias.",
+  "en": "A birdhouse went up: your forest turned 100 days old."
+ },
+ "visitor.birdhouse_came": {
+  "text": "Uma casinha de passarinho foi pendurada: sua floresta fez 100 dias",
+  "en": "A birdhouse went up: your forest turned 100 days old"
+ },
+ "visitor.birdhouse_stayed": {
+  "text": "Pendurada quando sua floresta fez 100 dias.",
+  "en": "Built when your forest turned 100 days old."
+ },
+ "visitor.bison": {
+  "text": "Bisões",
+  "en": "Bison"
+ },
+ "visitor.bison_arrived": {
+  "text": "Bisões apareceram: sua floresta chegou a 2.000 árvores.",
+  "en": "Bison wandered in: your forest reached 2,000 trees."
+ },
+ "visitor.bison_came": {
+  "text": "Bisões apareceram: sua floresta chegou a 2.000 árvores",
+  "en": "Bison wandered in: your forest reached 2,000 trees"
+ },
+ "visitor.bison_stayed": {
+  "text": "Chegaram para ficar quando sua floresta chegou a 2.000 árvores.",
+  "en": "Moved in when your forest reached 2,000 trees."
+ },
+ "visitor.boar": {
+  "text": "Um javali",
+  "en": "A wild boar"
+ },
+ "visitor.boar_arrived": {
+  "text": "Um javali apareceu: sua floresta chegou a 750 árvores.",
+  "en": "A wild boar wandered in: your forest reached 750 trees."
+ },
+ "visitor.boar_came": {
+  "text": "Um javali apareceu: sua floresta chegou a 750 árvores",
+  "en": "A wild boar wandered in: your forest reached 750 trees"
+ },
+ "visitor.boar_piglets": {
+  "text": "Filhotes de javali",
+  "en": "Piglets"
+ },
+ "visitor.boar_piglets_arrived": {
+  "text": "Filhotes se juntaram ao javali: sua floresta chegou a 1.500 árvores.",
+  "en": "Piglets joined the boar: your forest reached 1,500 trees."
+ },
+ "visitor.boar_piglets_came": {
+  "text": "Filhotes se juntaram ao javali: sua floresta chegou a 1.500 árvores",
+  "en": "Piglets joined the boar: your forest reached 1,500 trees"
+ },
+ "visitor.boar_piglets_stayed": {
+  "text": "Juntaram-se ao javali quando sua floresta chegou a 1.500 árvores.",
+  "en": "Joined the boar when your forest reached 1,500 trees."
+ },
+ "visitor.boar_stayed": {
+  "text": "Chegou para ficar quando sua floresta chegou a 750 árvores.",
+  "en": "Moved in when your forest reached 750 trees."
+ },
  "visitor.built_when_your_forest_turned_one": {
   "text": "Construída quando sua floresta fez um ano.",
   "en": "Built when your forest turned one year old."
+ },
+ "visitor.butterflies": {
+  "text": "Borboletas",
+  "en": "Butterflies"
+ },
+ "visitor.butterflies_arrived": {
+  "text": "Borboletas vieram: sua floresta chegou a 10 árvores.",
+  "en": "Butterflies came: your forest reached 10 trees."
+ },
+ "visitor.butterflies_came": {
+  "text": "Borboletas vieram: sua floresta chegou a 10 árvores",
+  "en": "Butterflies came: your forest reached 10 trees"
+ },
+ "visitor.butterflies_stayed": {
+  "text": "Vieram quando sua floresta chegou a 10 árvores.",
+  "en": "Came when your forest reached 10 trees."
+ },
+ "visitor.cranes": {
+  "text": "Um casal de grous",
+  "en": "A pair of cranes"
+ },
+ "visitor.cranes_arrived": {
+  "text": "Um casal de grous chegou voando: você manteve uma sequência de 150 dias.",
+  "en": "A pair of cranes flew in: you kept a 150-day streak."
+ },
+ "visitor.cranes_came": {
+  "text": "Um casal de grous chegou voando: você manteve uma sequência de 150 dias",
+  "en": "A pair of cranes flew in: you kept a 150-day streak"
+ },
+ "visitor.cranes_stayed": {
+  "text": "Chegou para ficar quando você manteve uma sequência de 150 dias.",
+  "en": "Moved in when you kept a 150-day streak."
+ },
+ "visitor.deer_herd": {
+  "text": "Uma manada de cervos",
+  "en": "A herd of deer"
+ },
+ "visitor.deer_herd_arrived": {
+  "text": "A corça trouxe uma manada: cem das suas árvores ficaram milenares.",
+  "en": "The deer brought a herd: a hundred of your trees became ancient."
+ },
+ "visitor.deer_herd_came": {
+  "text": "A corça trouxe uma manada: cem das suas árvores ficaram milenares",
+  "en": "The deer brought a herd: a hundred of your trees became ancient"
+ },
+ "visitor.deer_herd_stayed": {
+  "text": "Veio quando cem das suas árvores ficaram milenares.",
+  "en": "Came when a hundred of your trees became ancient."
+ },
+ "visitor.ducks": {
+  "text": "Uma família de patos",
+  "en": "A family of ducks"
+ },
+ "visitor.ducks_arrived": {
+  "text": "Uma família de patos chegou nadando: você estudou todos os dias de um mês.",
+  "en": "A family of ducks swam in: you studied every day of a month."
+ },
+ "visitor.ducks_came": {
+  "text": "Uma família de patos chegou nadando: você estudou todos os dias de um mês",
+  "en": "A family of ducks swam in: you studied every day of a month"
+ },
+ "visitor.ducks_stayed": {
+  "text": "Chegou para ficar quando você estudou todos os dias de um mês.",
+  "en": "Moved in when you studied every day of a month."
+ },
+ "visitor.fawn": {
+  "text": "Um filhote de corça",
+  "en": "A fawn"
+ },
+ "visitor.fawn_arrived": {
+  "text": "Um filhote se juntou à corça: você manteve uma sequência de 60 dias.",
+  "en": "A fawn joined the deer: you kept a 60-day streak."
+ },
+ "visitor.fawn_came": {
+  "text": "Um filhote se juntou à corça: você manteve uma sequência de 60 dias",
+  "en": "A fawn joined the deer: you kept a 60-day streak"
+ },
+ "visitor.fawn_stayed": {
+  "text": "Juntou-se à corça quando você manteve uma sequência de 60 dias.",
+  "en": "Joined the deer when you kept a 60-day streak."
+ },
+ "visitor.finches": {
+  "text": "Um casal de tentilhões",
+  "en": "A pair of finches"
+ },
+ "visitor.finches_arrived": {
+  "text": "Um casal de tentilhões chegou voando: você manteve uma sequência de 7 dias.",
+  "en": "A pair of finches flew in: you kept a 7-day streak."
+ },
+ "visitor.finches_came": {
+  "text": "Um casal de tentilhões chegou voando: você manteve uma sequência de 7 dias",
+  "en": "A pair of finches flew in: you kept a 7-day streak"
+ },
+ "visitor.finches_stayed": {
+  "text": "Chegou para ficar quando você manteve uma sequência de 7 dias.",
+  "en": "Moved in when you kept a 7-day streak."
+ },
+ "visitor.fox_kits": {
+  "text": "Filhotes de raposa",
+  "en": "Fox kits"
+ },
+ "visitor.fox_kits_arrived": {
+  "text": "Filhotes se juntaram à raposa: você passou de 25.000 revisões.",
+  "en": "Kits joined the fox: you passed 25,000 reviews."
+ },
+ "visitor.fox_kits_came": {
+  "text": "Filhotes se juntaram à raposa: você passou de 25.000 revisões",
+  "en": "Kits joined the fox: you passed 25,000 reviews"
+ },
+ "visitor.fox_kits_stayed": {
+  "text": "Juntaram-se à raposa quando você passou de 25.000 revisões.",
+  "en": "Joined the fox when you passed 25,000 reviews."
+ },
+ "visitor.frog": {
+  "text": "Uma rã",
+  "en": "A frog"
+ },
+ "visitor.frog_arrived": {
+  "text": "Uma rã chegou pulando: você passou de 1.000 revisões.",
+  "en": "A frog hopped in: you passed 1,000 reviews."
+ },
+ "visitor.frog_came": {
+  "text": "Uma rã chegou pulando: você passou de 1.000 revisões",
+  "en": "A frog hopped in: you passed 1,000 reviews"
+ },
+ "visitor.frog_stayed": {
+  "text": "Chegou para ficar quando você passou de 1.000 revisões.",
+  "en": "Moved in when you passed 1,000 reviews."
+ },
+ "visitor.geese": {
+  "text": "Gansos selvagens",
+  "en": "Wild geese"
+ },
+ "visitor.geese_arrived": {
+  "text": "Gansos selvagens passaram voando: você manteve uma sequência de 500 dias.",
+  "en": "Wild geese flew over: you kept a 500-day streak."
+ },
+ "visitor.geese_came": {
+  "text": "Gansos selvagens passaram voando: você manteve uma sequência de 500 dias",
+  "en": "Wild geese flew over: you kept a 500-day streak"
+ },
+ "visitor.geese_stayed": {
+  "text": "Vieram quando você manteve uma sequência de 500 dias.",
+  "en": "Came when you kept a 500-day streak."
+ },
+ "visitor.goat": {
+  "text": "Uma cabra-montesa",
+  "en": "A mountain goat"
+ },
+ "visitor.goat_arrived": {
+  "text": "Uma cabra-montesa apareceu: você sabia bem 50.000 cartões.",
+  "en": "A mountain goat wandered in: you knew 50,000 cards well."
+ },
+ "visitor.goat_came": {
+  "text": "Uma cabra-montesa apareceu: você sabia bem 50.000 cartões",
+  "en": "A mountain goat wandered in: you knew 50,000 cards well"
+ },
+ "visitor.goat_stayed": {
+  "text": "Chegou para ficar quando você sabia bem 50.000 cartões.",
+  "en": "Moved in when you knew 50,000 cards well."
+ },
+ "visitor.goldfinches": {
+  "text": "Pintassilgos",
+  "en": "Goldfinches"
+ },
+ "visitor.goldfinches_arrived": {
+  "text": "Pintassilgos chegaram voando: você estudou no aniversário da sua floresta.",
+  "en": "Goldfinches flew in: you studied on your forest's birthday."
+ },
+ "visitor.goldfinches_came": {
+  "text": "Pintassilgos chegaram voando: você estudou no aniversário da sua floresta",
+  "en": "Goldfinches flew in: you studied on your forest's birthday"
+ },
+ "visitor.goldfinches_stayed": {
+  "text": "Chegaram para ficar quando você estudou no aniversário da sua floresta.",
+  "en": "Moved in when you studied on your forest's birthday."
+ },
+ "visitor.hedgehog": {
+  "text": "Um ouriço",
+  "en": "A hedgehog"
+ },
+ "visitor.hedgehog_arrived": {
+  "text": "Um ouriço apareceu: sua floresta chegou a 100 árvores.",
+  "en": "A hedgehog wandered in: your forest reached 100 trees."
+ },
+ "visitor.hedgehog_came": {
+  "text": "Um ouriço apareceu: sua floresta chegou a 100 árvores",
+  "en": "A hedgehog wandered in: your forest reached 100 trees"
+ },
+ "visitor.hedgehog_stayed": {
+  "text": "Chegou para ficar quando sua floresta chegou a 100 árvores.",
+  "en": "Moved in when your forest reached 100 trees."
+ },
+ "visitor.heron_days_arrived": {
+  "text": "Uma garça apareceu: você estudou em 100 dias.",
+  "en": "A heron wandered in: you studied on 100 days."
+ },
+ "visitor.heron_days_came": {
+  "text": "Uma garça apareceu: você estudou em 100 dias",
+  "en": "A heron wandered in: you studied on 100 days"
+ },
+ "visitor.heron_days_stayed": {
+  "text": "Chegou para ficar quando você estudou em 100 dias.",
+  "en": "Moved in when you studied on 100 days."
+ },
+ "visitor.horse": {
+  "text": "Cavalos selvagens",
+  "en": "Wild horses"
+ },
+ "visitor.horse_arrived": {
+  "text": "Cavalos selvagens apareceram: sua floresta chegou a 1.250 árvores.",
+  "en": "Wild horses wandered in: your forest reached 1,250 trees."
+ },
+ "visitor.horse_came": {
+  "text": "Cavalos selvagens apareceram: sua floresta chegou a 1.250 árvores",
+  "en": "Wild horses wandered in: your forest reached 1,250 trees"
+ },
+ "visitor.horse_stayed": {
+  "text": "Chegaram para ficar quando sua floresta chegou a 1.250 árvores.",
+  "en": "Moved in when your forest reached 1,250 trees."
+ },
+ "visitor.jay": {
+  "text": "Um gaio",
+  "en": "A jay"
+ },
+ "visitor.jay_arrived": {
+  "text": "Um gaio chegou voando: você sabia bem 1.000 cartões.",
+  "en": "A jay flew in: you knew 1,000 cards well."
+ },
+ "visitor.jay_came": {
+  "text": "Um gaio chegou voando: você sabia bem 1.000 cartões",
+  "en": "A jay flew in: you knew 1,000 cards well"
+ },
+ "visitor.jay_stayed": {
+  "text": "Chegou para ficar quando você sabia bem 1.000 cartões.",
+  "en": "Moved in when you knew 1,000 cards well."
+ },
+ "visitor.kingfisher": {
+  "text": "Um martim-pescador",
+  "en": "A kingfisher"
+ },
+ "visitor.kingfisher_arrived": {
+  "text": "Um martim-pescador chegou voando: você sabia bem 2.500 cartões.",
+  "en": "A kingfisher flew in: you knew 2,500 cards well."
+ },
+ "visitor.kingfisher_came": {
+  "text": "Um martim-pescador chegou voando: você sabia bem 2.500 cartões",
+  "en": "A kingfisher flew in: you knew 2,500 cards well"
+ },
+ "visitor.kingfisher_stayed": {
+  "text": "Chegou para ficar quando você sabia bem 2.500 cartões.",
+  "en": "Moved in when you knew 2,500 cards well."
+ },
+ "visitor.magpie": {
+  "text": "Uma pega",
+  "en": "A magpie"
+ },
+ "visitor.magpie_arrived": {
+  "text": "Uma pega chegou voando: você passou de 5.000 revisões.",
+  "en": "A magpie flew in: you passed 5,000 reviews."
+ },
+ "visitor.magpie_came": {
+  "text": "Uma pega chegou voando: você passou de 5.000 revisões",
+  "en": "A magpie flew in: you passed 5,000 reviews"
+ },
+ "visitor.magpie_stayed": {
+  "text": "Chegou para ficar quando você passou de 5.000 revisões.",
+  "en": "Moved in when you passed 5,000 reviews."
+ },
+ "visitor.mole": {
+  "text": "Uma toupeira",
+  "en": "A mole"
+ },
+ "visitor.mole_arrived": {
+  "text": "Uma toupeira pôs a cabeça para fora: você sabia bem 1.500 cartões.",
+  "en": "A mole popped up: you knew 1,500 cards well."
+ },
+ "visitor.mole_came": {
+  "text": "Uma toupeira pôs a cabeça para fora: você sabia bem 1.500 cartões",
+  "en": "A mole popped up: you knew 1,500 cards well"
+ },
+ "visitor.mole_stayed": {
+  "text": "Veio quando você sabia bem 1.500 cartões.",
+  "en": "Came when you knew 1,500 cards well."
+ },
+ "visitor.moose": {
+  "text": "Um alce",
+  "en": "A moose"
+ },
+ "visitor.moose_arrived": {
+  "text": "Um alce apareceu: sua floresta chegou a 1.000 árvores.",
+  "en": "A moose wandered in: your forest reached 1,000 trees."
+ },
+ "visitor.moose_came": {
+  "text": "Um alce apareceu: sua floresta chegou a 1.000 árvores",
+  "en": "A moose wandered in: your forest reached 1,000 trees"
+ },
+ "visitor.moose_stayed": {
+  "text": "Chegou para ficar quando sua floresta chegou a 1.000 árvores.",
+  "en": "Moved in when your forest reached 1,000 trees."
+ },
+ "visitor.mouse": {
+  "text": "Um rato-do-campo",
+  "en": "A field mouse"
+ },
+ "visitor.mouse_arrived": {
+  "text": "Um rato-do-campo apareceu: sua floresta chegou a 25 árvores.",
+  "en": "A field mouse wandered in: your forest reached 25 trees."
+ },
+ "visitor.mouse_came": {
+  "text": "Um rato-do-campo apareceu: sua floresta chegou a 25 árvores",
+  "en": "A field mouse wandered in: your forest reached 25 trees"
+ },
+ "visitor.mouse_stayed": {
+  "text": "Chegou para ficar quando sua floresta chegou a 25 árvores.",
+  "en": "Moved in when your forest reached 25 trees."
  },
  "visitor.moved_in_when_a_pond_formed": {
   "text": "Chegou para ficar quando uma lagoa se formou onde você fez uma pausa.",
@@ -3754,6 +4366,274 @@
  "visitor.moved_in_when_your_forest_reached": {
   "text": "Chegou para ficar quando sua floresta chegou a 50 árvores.",
   "en": "Moved in when your forest reached 50 trees."
+ },
+ "visitor.mushrooms": {
+  "text": "Um círculo de cogumelos",
+  "en": "A ring of mushrooms"
+ },
+ "visitor.mushrooms_arrived": {
+  "text": "Um círculo de cogumelos brotou: dez das suas árvores ficaram milenares.",
+  "en": "A ring of mushrooms came up: ten of your trees became ancient."
+ },
+ "visitor.mushrooms_came": {
+  "text": "Um círculo de cogumelos brotou: dez das suas árvores ficaram milenares",
+  "en": "A ring of mushrooms came up: ten of your trees became ancient"
+ },
+ "visitor.mushrooms_stayed": {
+  "text": "Brotou quando dez das suas árvores ficaram milenares.",
+  "en": "Came up when ten of your trees became ancient."
+ },
+ "visitor.nuthatch": {
+  "text": "Uma trepadeira-azul",
+  "en": "A nuthatch"
+ },
+ "visitor.nuthatch_arrived": {
+  "text": "Uma trepadeira-azul chegou voando: sua primeira árvore ficou velha.",
+  "en": "A nuthatch flew in: your first tree grew old."
+ },
+ "visitor.nuthatch_came": {
+  "text": "Uma trepadeira-azul chegou voando: sua primeira árvore ficou velha",
+  "en": "A nuthatch flew in: your first tree grew old"
+ },
+ "visitor.nuthatch_stayed": {
+  "text": "Chegou para ficar quando sua primeira árvore ficou velha.",
+  "en": "Moved in when your first tree grew old."
+ },
+ "visitor.owlets": {
+  "text": "Corujinhas",
+  "en": "Owlets"
+ },
+ "visitor.owlets_arrived": {
+  "text": "Corujinhas nasceram ao lado da coruja: você sabia bem 5.000 cartões.",
+  "en": "Owlets hatched beside the owl: you knew 5,000 cards well."
+ },
+ "visitor.owlets_came": {
+  "text": "Corujinhas nasceram ao lado da coruja: você sabia bem 5.000 cartões",
+  "en": "Owlets hatched beside the owl: you knew 5,000 cards well"
+ },
+ "visitor.owlets_stayed": {
+  "text": "Nasceram quando você sabia bem 5.000 cartões.",
+  "en": "Hatched when you knew 5,000 cards well."
+ },
+ "visitor.pheasant": {
+  "text": "Um casal de faisões",
+  "en": "A pair of pheasants"
+ },
+ "visitor.pheasant_arrived": {
+  "text": "Um casal de faisões apareceu: você manteve uma sequência de 14 dias.",
+  "en": "A pair of pheasants wandered in: you kept a 14-day streak."
+ },
+ "visitor.pheasant_came": {
+  "text": "Um casal de faisões apareceu: você manteve uma sequência de 14 dias",
+  "en": "A pair of pheasants wandered in: you kept a 14-day streak"
+ },
+ "visitor.pheasant_stayed": {
+  "text": "Chegou para ficar quando você manteve uma sequência de 14 dias.",
+  "en": "Moved in when you kept a 14-day streak."
+ },
+ "visitor.rabbit_kits": {
+  "text": "Filhotes de coelho",
+  "en": "Rabbit kits"
+ },
+ "visitor.rabbit_kits_arrived": {
+  "text": "Filhotes se juntaram ao coelho: sua floresta chegou a 200 árvores.",
+  "en": "Kits joined the rabbit: your forest reached 200 trees."
+ },
+ "visitor.rabbit_kits_came": {
+  "text": "Filhotes se juntaram ao coelho: sua floresta chegou a 200 árvores",
+  "en": "Kits joined the rabbit: your forest reached 200 trees"
+ },
+ "visitor.rabbit_kits_stayed": {
+  "text": "Juntaram-se ao coelho quando sua floresta chegou a 200 árvores.",
+  "en": "Joined the rabbit when your forest reached 200 trees."
+ },
+ "visitor.raccoon": {
+  "text": "Um guaxinim",
+  "en": "A raccoon"
+ },
+ "visitor.raccoon_arrived": {
+  "text": "Um guaxinim apareceu: sua floresta fez um ano e meio.",
+  "en": "A raccoon wandered in: your forest turned a year and a half old."
+ },
+ "visitor.raccoon_came": {
+  "text": "Um guaxinim apareceu: sua floresta fez um ano e meio",
+  "en": "A raccoon wandered in: your forest turned a year and a half old"
+ },
+ "visitor.raccoon_stayed": {
+  "text": "Chegou para ficar quando sua floresta fez um ano e meio.",
+  "en": "Moved in when your forest turned a year and a half old."
+ },
+ "visitor.sea_otter": {
+  "text": "Uma lontra-marinha",
+  "en": "A sea otter"
+ },
+ "visitor.sea_otter_arrived": {
+  "text": "Uma lontra-marinha chegou nadando: você passou de 20.000 revisões.",
+  "en": "A sea otter swam in: you passed 20,000 reviews."
+ },
+ "visitor.sea_otter_came": {
+  "text": "Uma lontra-marinha chegou nadando: você passou de 20.000 revisões",
+  "en": "A sea otter swam in: you passed 20,000 reviews"
+ },
+ "visitor.sea_otter_stayed": {
+  "text": "Chegou para ficar quando você passou de 20.000 revisões.",
+  "en": "Moved in when you passed 20,000 reviews."
+ },
+ "visitor.snail": {
+  "text": "Um caracol",
+  "en": "A snail"
+ },
+ "visitor.snail_arrived": {
+  "text": "Um caracol chegou rastejando: sua floresta chegou a 150 árvores.",
+  "en": "A snail crept in: your forest reached 150 trees."
+ },
+ "visitor.snail_came": {
+  "text": "Um caracol chegou rastejando: sua floresta chegou a 150 árvores",
+  "en": "A snail crept in: your forest reached 150 trees"
+ },
+ "visitor.snail_stayed": {
+  "text": "Chegou para ficar quando sua floresta chegou a 150 árvores.",
+  "en": "Moved in when your forest reached 150 trees."
+ },
+ "visitor.snowy_owl": {
+  "text": "Uma coruja-das-neves",
+  "en": "A snowy owl"
+ },
+ "visitor.snowy_owl_arrived": {
+  "text": "Uma coruja-das-neves chegou voando: você passou de 500.000 revisões.",
+  "en": "A snowy owl flew in: you passed 500,000 reviews."
+ },
+ "visitor.snowy_owl_came": {
+  "text": "Uma coruja-das-neves chegou voando: você passou de 500.000 revisões",
+  "en": "A snowy owl flew in: you passed 500,000 reviews"
+ },
+ "visitor.snowy_owl_stayed": {
+  "text": "Chegou para ficar quando você passou de 500.000 revisões.",
+  "en": "Moved in when you passed 500,000 reviews."
+ },
+ "visitor.swans": {
+  "text": "Um casal de cisnes",
+  "en": "A pair of swans"
+ },
+ "visitor.swans_arrived": {
+  "text": "Um casal de cisnes chegou nadando: você passou de 250.000 revisões.",
+  "en": "A pair of swans swam in: you passed 250,000 reviews."
+ },
+ "visitor.swans_came": {
+  "text": "Um casal de cisnes chegou nadando: você passou de 250.000 revisões",
+  "en": "A pair of swans swam in: you passed 250,000 reviews"
+ },
+ "visitor.swans_stayed": {
+  "text": "Chegou para ficar quando você passou de 250.000 revisões.",
+  "en": "Moved in when you passed 250,000 reviews."
+ },
+ "visitor.tits": {
+  "text": "Chapins-azuis",
+  "en": "Blue tits"
+ },
+ "visitor.tits_arrived": {
+  "text": "Chapins-azuis chegaram voando: você sabia bem 250 cartões.",
+  "en": "Blue tits flew in: you knew 250 cards well."
+ },
+ "visitor.tits_came": {
+  "text": "Chapins-azuis chegaram voando: você sabia bem 250 cartões",
+  "en": "Blue tits flew in: you knew 250 cards well"
+ },
+ "visitor.tits_stayed": {
+  "text": "Chegaram para ficar quando você sabia bem 250 cartões.",
+  "en": "Moved in when you knew 250 cards well."
+ },
+ "visitor.toad": {
+  "text": "Um sapo",
+  "en": "A toad"
+ },
+ "visitor.toad_arrived": {
+  "text": "Um sapo chegou pulando: você passou de 75.000 revisões.",
+  "en": "A toad hopped in: you passed 75,000 reviews."
+ },
+ "visitor.toad_came": {
+  "text": "Um sapo chegou pulando: você passou de 75.000 revisões",
+  "en": "A toad hopped in: you passed 75,000 reviews"
+ },
+ "visitor.toad_stayed": {
+  "text": "Chegou para ficar quando você passou de 75.000 revisões.",
+  "en": "Moved in when you passed 75,000 reviews."
+ },
+ "visitor.turtle": {
+  "text": "Tartarugas",
+  "en": "Turtles"
+ },
+ "visitor.turtle_arrived": {
+  "text": "Tartarugas chegaram nadando: você voltou depois de um mês fora.",
+  "en": "Turtles swam in: you came back after a month away."
+ },
+ "visitor.turtle_came": {
+  "text": "Tartarugas chegaram nadando: você voltou depois de um mês fora",
+  "en": "Turtles swam in: you came back after a month away"
+ },
+ "visitor.turtle_days_arrived": {
+  "text": "Tartarugas chegaram nadando: você estudou em 365 dias.",
+  "en": "Turtles swam in: you studied on 365 days."
+ },
+ "visitor.turtle_days_came": {
+  "text": "Tartarugas chegaram nadando: você estudou em 365 dias",
+  "en": "Turtles swam in: you studied on 365 days"
+ },
+ "visitor.turtle_days_stayed": {
+  "text": "Chegaram para ficar quando você estudou em 365 dias.",
+  "en": "Moved in when you studied on 365 days."
+ },
+ "visitor.turtle_stayed": {
+  "text": "Chegaram para ficar quando você voltou depois de um mês fora.",
+  "en": "Moved in when you came back after a month away."
+ },
+ "visitor.white_stag": {
+  "text": "O cervo branco",
+  "en": "The white stag"
+ },
+ "visitor.white_stag_arrived": {
+  "text": "O cervo branco apareceu: você manteve uma sequência de 1.000 dias.",
+  "en": "The white stag wandered in: you kept a 1,000-day streak."
+ },
+ "visitor.white_stag_came": {
+  "text": "O cervo branco apareceu: você manteve uma sequência de 1.000 dias",
+  "en": "The white stag wandered in: you kept a 1,000-day streak"
+ },
+ "visitor.white_stag_stayed": {
+  "text": "Veio quando você manteve uma sequência de 1.000 dias.",
+  "en": "Came when you kept a 1,000-day streak."
+ },
+ "visitor.wolf": {
+  "text": "Um casal de lobos",
+  "en": "A pair of wolves"
+ },
+ "visitor.wolf_arrived": {
+  "text": "Um casal de lobos apareceu: você manteve uma sequência de 365 dias.",
+  "en": "A pair of wolves wandered in: you kept a 365-day streak."
+ },
+ "visitor.wolf_came": {
+  "text": "Um casal de lobos apareceu: você manteve uma sequência de 365 dias",
+  "en": "A pair of wolves wandered in: you kept a 365-day streak"
+ },
+ "visitor.wolf_stayed": {
+  "text": "Chegou para ficar quando você manteve uma sequência de 365 dias.",
+  "en": "Moved in when you kept a 365-day streak."
+ },
+ "visitor.woodpecker": {
+  "text": "Um pica-pau",
+  "en": "A woodpecker"
+ },
+ "visitor.woodpecker_arrived": {
+  "text": "Um pica-pau chegou voando: sua floresta chegou a 500 árvores.",
+  "en": "A woodpecker flew in: your forest reached 500 trees."
+ },
+ "visitor.woodpecker_came": {
+  "text": "Um pica-pau chegou voando: sua floresta chegou a 500 árvores",
+  "en": "A woodpecker flew in: your forest reached 500 trees"
+ },
+ "visitor.woodpecker_stayed": {
+  "text": "Chegou para ficar quando sua floresta chegou a 500 árvores.",
+  "en": "Moved in when your forest reached 500 trees."
  },
  "zoom.back_to_the_whole_forest": {
   "text": "Voltar à floresta inteira",

@@ -149,3 +149,14 @@ class DebugEventTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UnlockTests(unittest.TestCase):
+    def test_the_debug_tab_unlocks_the_animals(self):
+        debug_events, milestones = addon.debug_events, addon.milestones
+        own = [{"key": "fox", "new": False, "day": 3}]
+        self.assertEqual(debug_events.unlocked(own, ""), own)
+        self.assertEqual([v["key"] for v in debug_events.unlocked(own, "all")], list(milestones.KEYS))
+        # one alone: with the animal a family joins
+        self.assertEqual([(v["key"], v["new"]) for v in debug_events.unlocked(own, "fox_kits")], [("fox", False), ("fox_kits", True)])
+        self.assertEqual([v["key"] for v in debug_events.unlocked(own, "badger")], ["badger"])

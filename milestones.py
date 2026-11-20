@@ -11,9 +11,9 @@ import datetime as _dt
 from collections.abc import Iterable
 
 try:
-    from .i18n import N_, tx
+    from .i18n import N_, t, tn, tx
 except ImportError:  # tests and dev scripts import this as a top-level module
-    from i18n import N_, tx
+    from i18n import N_, t, tn, tx
 
 # The milestones the animals come for. The forest remembers the day each animal came
 # (events_state.py), which is when the journal announces it.
@@ -25,17 +25,27 @@ CABIN_AGE_DAYS = 365
 # the later ones, years in: a two-year streak, and mature cards (remembered three weeks and more)
 BEAR_STREAK = 730
 SQUIRREL_MATURE, EAGLE_MATURE = 10_000, 25_000
+# the heron comes for your first pond, or for this many days studied, whichever is first (no one
+# should have to stop studying to have it); the turtles for coming back after TURTLE_AWAY days
+# away, or for TURTLE_DAYS days studied
+HERON_DAYS, TURTLE_AWAY, TURTLE_DAYS = 100, 30, 365
+
+
+def _streak(s: dict) -> int:
+    """The longest streak the animals go by: the heatmap's (passing over the days off of a streak of
+    5 or 6 days a week, and the days with nothing due), where the forest has worked it out."""
+    return s.get("milestone_streak", s["longest_streak"])
 
 VISITORS = (
     # key, and the test that brings it (who and why it came: NAMES, STAYED, CAME and ARRIVED, below)
     ("rabbit", lambda s: s["trees"] >= RABBIT_TREES),
-    ("deer", lambda s: s["longest_streak"] >= DEER_STREAK),
+    ("deer", lambda s: _streak(s) >= DEER_STREAK),
     ("fox", lambda s: s["reviews"] >= FOX_REVIEWS),
     ("owl", lambda s: s["ancient"] >= 1),
-    ("heron", lambda s: s.get("ponds", 0) >= 1),
-    ("stag", lambda s: s["longest_streak"] >= STAG_STREAK),
+    ("heron", lambda s: s.get("ponds", 0) >= 1 or s.get("study_days", 0) >= HERON_DAYS),
+    ("stag", lambda s: _streak(s) >= STAG_STREAK),
     ("cabin", lambda s: s["forest_age"] >= CABIN_AGE_DAYS),
-    ("bear", lambda s: s["longest_streak"] >= BEAR_STREAK),
+    ("bear", lambda s: _streak(s) >= BEAR_STREAK),
     ("squirrel", lambda s: s.get("mature_cards", 0) >= SQUIRREL_MATURE),
     ("eagle", lambda s: s.get("mature_cards", 0) >= EAGLE_MATURE),
 )
@@ -66,14 +76,19 @@ def visitors(stats: dict, arrived: dict | None = None, today: int | None = None)
     those today's numbers bring, and new when _arrived_today can tell.
     """
     out = []
-    for key, test in VISITORS:
+    have, by = set(), reasons(stats)
+    for key, test in MILESTONES:
         if arrived is not None:
             if key in arrived:
                 # the day it came (the scheduler's day number), if it came while the forest watched
                 out.append({"key": key, "new": today is not None and arrived[key] == today,
                             "day": arrived[key]})
-        elif test(stats):
+        elif test(stats) and FAMILY_OF.get(key, key) in have | {key}:
+            have.add(key)
             out.append({"key": key, "new": _arrived_today(key, stats)})
+    for v in out:
+        if v["key"] in by:
+            v["by"] = by[v["key"]]
     return out
 
 
@@ -117,27 +132,336 @@ CAME = {
     "eagle": N_("visitor.an_eagle_came_you_knew_25"),
 }
 
+# The milestones added in 1.8, each the first time its number is reached: (key, track, number),
+# and for a family the animal it joins (it comes only once that one has; see FAMILY_OF)
+MORE = (
+    ("butterflies", "trees", 10),
+    ("mouse", "trees", 25),
+    ("hedgehog", "trees", 100),
+    ("snail", "trees", 150),
+    ("rabbit_kits", "trees", 200),
+    ("badger", "trees", 300),
+    ("woodpecker", "trees", 500),
+    ("boar", "trees", 750),
+    ("moose", "trees", 1_000),
+    ("horse", "trees", 1_250),
+    ("boar_piglets", "trees", 1_500),
+    ("bison", "trees", 2_000),
+    ("finches", "streak", 7),
+    ("pheasant", "streak", 14),
+    ("fawn", "streak", 60),
+    ("cranes", "streak", 150),
+    ("bats", "streak", 200),
+    ("wolf", "streak", 365),
+    ("geese", "streak", 500),
+    ("white_stag", "streak", 1_000),
+    ("bear_cubs", "streak", 1_500),
+    ("frog", "reviews", 1_000),
+    ("magpie", "reviews", 5_000),
+    ("sea_otter", "reviews", 20_000),
+    ("fox_kits", "reviews", 25_000),
+    ("beaver", "reviews", 50_000),
+    ("toad", "reviews", 75_000),
+    ("swans", "reviews", 250_000),
+    ("snowy_owl", "reviews", 500_000),
+    ("tits", "mature", 250),
+    ("jay", "mature", 1_000),
+    ("mole", "mature", 1_500),
+    ("kingfisher", "mature", 2_500),
+    ("owlets", "mature", 5_000),
+    ("goat", "mature", 50_000),
+    ("birdhouse", "age", 100),
+    ("raccoon", "age", 548),
+    ("nuthatch", "old", 1),
+    ("mushrooms", "ancient", 10),
+    ("deer_herd", "ancient", 100),
+    ("turtle", "away", 30),
+    ("ducks", "month", 1),
+    ("goldfinches", "birthday", 1),
+    ("badger_cubs", "allmonths", 1),
+)
+FAMILY_OF = {"rabbit_kits": "rabbit", "boar_piglets": "boar", "fawn": "deer", "bear_cubs": "bear", "fox_kits": "fox", "owlets": "owl", "deer_herd": "deer", "badger_cubs": "badger"}
+NAMES_MORE = {
+    "butterflies": N_("visitor.butterflies"),
+    "mouse": N_("visitor.mouse"),
+    "hedgehog": N_("visitor.hedgehog"),
+    "snail": N_("visitor.snail"),
+    "rabbit_kits": N_("visitor.rabbit_kits"),
+    "badger": N_("visitor.badger"),
+    "woodpecker": N_("visitor.woodpecker"),
+    "boar": N_("visitor.boar"),
+    "moose": N_("visitor.moose"),
+    "horse": N_("visitor.horse"),
+    "boar_piglets": N_("visitor.boar_piglets"),
+    "bison": N_("visitor.bison"),
+    "finches": N_("visitor.finches"),
+    "pheasant": N_("visitor.pheasant"),
+    "fawn": N_("visitor.fawn"),
+    "cranes": N_("visitor.cranes"),
+    "bats": N_("visitor.bats"),
+    "wolf": N_("visitor.wolf"),
+    "geese": N_("visitor.geese"),
+    "white_stag": N_("visitor.white_stag"),
+    "bear_cubs": N_("visitor.bear_cubs"),
+    "frog": N_("visitor.frog"),
+    "magpie": N_("visitor.magpie"),
+    "sea_otter": N_("visitor.sea_otter"),
+    "fox_kits": N_("visitor.fox_kits"),
+    "beaver": N_("visitor.beaver"),
+    "toad": N_("visitor.toad"),
+    "swans": N_("visitor.swans"),
+    "snowy_owl": N_("visitor.snowy_owl"),
+    "tits": N_("visitor.tits"),
+    "jay": N_("visitor.jay"),
+    "mole": N_("visitor.mole"),
+    "kingfisher": N_("visitor.kingfisher"),
+    "owlets": N_("visitor.owlets"),
+    "goat": N_("visitor.goat"),
+    "birdhouse": N_("visitor.birdhouse"),
+    "raccoon": N_("visitor.raccoon"),
+    "nuthatch": N_("visitor.nuthatch"),
+    "mushrooms": N_("visitor.mushrooms"),
+    "deer_herd": N_("visitor.deer_herd"),
+    "turtle": N_("visitor.turtle"),
+    "ducks": N_("visitor.ducks"),
+    "goldfinches": N_("visitor.goldfinches"),
+    "badger_cubs": N_("visitor.badger_cubs"),
+}
+ARRIVED_MORE = {
+    "butterflies": N_("visitor.butterflies_arrived"),
+    "mouse": N_("visitor.mouse_arrived"),
+    "hedgehog": N_("visitor.hedgehog_arrived"),
+    "snail": N_("visitor.snail_arrived"),
+    "rabbit_kits": N_("visitor.rabbit_kits_arrived"),
+    "badger": N_("visitor.badger_arrived"),
+    "woodpecker": N_("visitor.woodpecker_arrived"),
+    "boar": N_("visitor.boar_arrived"),
+    "moose": N_("visitor.moose_arrived"),
+    "horse": N_("visitor.horse_arrived"),
+    "boar_piglets": N_("visitor.boar_piglets_arrived"),
+    "bison": N_("visitor.bison_arrived"),
+    "finches": N_("visitor.finches_arrived"),
+    "pheasant": N_("visitor.pheasant_arrived"),
+    "fawn": N_("visitor.fawn_arrived"),
+    "cranes": N_("visitor.cranes_arrived"),
+    "bats": N_("visitor.bats_arrived"),
+    "wolf": N_("visitor.wolf_arrived"),
+    "geese": N_("visitor.geese_arrived"),
+    "white_stag": N_("visitor.white_stag_arrived"),
+    "bear_cubs": N_("visitor.bear_cubs_arrived"),
+    "frog": N_("visitor.frog_arrived"),
+    "magpie": N_("visitor.magpie_arrived"),
+    "sea_otter": N_("visitor.sea_otter_arrived"),
+    "fox_kits": N_("visitor.fox_kits_arrived"),
+    "beaver": N_("visitor.beaver_arrived"),
+    "toad": N_("visitor.toad_arrived"),
+    "swans": N_("visitor.swans_arrived"),
+    "snowy_owl": N_("visitor.snowy_owl_arrived"),
+    "tits": N_("visitor.tits_arrived"),
+    "jay": N_("visitor.jay_arrived"),
+    "mole": N_("visitor.mole_arrived"),
+    "kingfisher": N_("visitor.kingfisher_arrived"),
+    "owlets": N_("visitor.owlets_arrived"),
+    "goat": N_("visitor.goat_arrived"),
+    "birdhouse": N_("visitor.birdhouse_arrived"),
+    "raccoon": N_("visitor.raccoon_arrived"),
+    "nuthatch": N_("visitor.nuthatch_arrived"),
+    "mushrooms": N_("visitor.mushrooms_arrived"),
+    "deer_herd": N_("visitor.deer_herd_arrived"),
+    "turtle": N_("visitor.turtle_arrived"),
+    "turtle_days": N_("visitor.turtle_days_arrived"),
+    "heron_days": N_("visitor.heron_days_arrived"),
+    "ducks": N_("visitor.ducks_arrived"),
+    "goldfinches": N_("visitor.goldfinches_arrived"),
+    "badger_cubs": N_("visitor.badger_cubs_arrived"),
+}
+STAYED_MORE = {
+    "butterflies": N_("visitor.butterflies_stayed"),
+    "mouse": N_("visitor.mouse_stayed"),
+    "hedgehog": N_("visitor.hedgehog_stayed"),
+    "snail": N_("visitor.snail_stayed"),
+    "rabbit_kits": N_("visitor.rabbit_kits_stayed"),
+    "badger": N_("visitor.badger_stayed"),
+    "woodpecker": N_("visitor.woodpecker_stayed"),
+    "boar": N_("visitor.boar_stayed"),
+    "moose": N_("visitor.moose_stayed"),
+    "horse": N_("visitor.horse_stayed"),
+    "boar_piglets": N_("visitor.boar_piglets_stayed"),
+    "bison": N_("visitor.bison_stayed"),
+    "finches": N_("visitor.finches_stayed"),
+    "pheasant": N_("visitor.pheasant_stayed"),
+    "fawn": N_("visitor.fawn_stayed"),
+    "cranes": N_("visitor.cranes_stayed"),
+    "bats": N_("visitor.bats_stayed"),
+    "wolf": N_("visitor.wolf_stayed"),
+    "geese": N_("visitor.geese_stayed"),
+    "white_stag": N_("visitor.white_stag_stayed"),
+    "bear_cubs": N_("visitor.bear_cubs_stayed"),
+    "frog": N_("visitor.frog_stayed"),
+    "magpie": N_("visitor.magpie_stayed"),
+    "sea_otter": N_("visitor.sea_otter_stayed"),
+    "fox_kits": N_("visitor.fox_kits_stayed"),
+    "beaver": N_("visitor.beaver_stayed"),
+    "toad": N_("visitor.toad_stayed"),
+    "swans": N_("visitor.swans_stayed"),
+    "snowy_owl": N_("visitor.snowy_owl_stayed"),
+    "tits": N_("visitor.tits_stayed"),
+    "jay": N_("visitor.jay_stayed"),
+    "mole": N_("visitor.mole_stayed"),
+    "kingfisher": N_("visitor.kingfisher_stayed"),
+    "owlets": N_("visitor.owlets_stayed"),
+    "goat": N_("visitor.goat_stayed"),
+    "birdhouse": N_("visitor.birdhouse_stayed"),
+    "raccoon": N_("visitor.raccoon_stayed"),
+    "nuthatch": N_("visitor.nuthatch_stayed"),
+    "mushrooms": N_("visitor.mushrooms_stayed"),
+    "deer_herd": N_("visitor.deer_herd_stayed"),
+    "turtle": N_("visitor.turtle_stayed"),
+    "turtle_days": N_("visitor.turtle_days_stayed"),
+    "heron_days": N_("visitor.heron_days_stayed"),
+    "ducks": N_("visitor.ducks_stayed"),
+    "goldfinches": N_("visitor.goldfinches_stayed"),
+    "badger_cubs": N_("visitor.badger_cubs_stayed"),
+}
+CAME_MORE = {
+    "butterflies": N_("visitor.butterflies_came"),
+    "mouse": N_("visitor.mouse_came"),
+    "hedgehog": N_("visitor.hedgehog_came"),
+    "snail": N_("visitor.snail_came"),
+    "rabbit_kits": N_("visitor.rabbit_kits_came"),
+    "badger": N_("visitor.badger_came"),
+    "woodpecker": N_("visitor.woodpecker_came"),
+    "boar": N_("visitor.boar_came"),
+    "moose": N_("visitor.moose_came"),
+    "horse": N_("visitor.horse_came"),
+    "boar_piglets": N_("visitor.boar_piglets_came"),
+    "bison": N_("visitor.bison_came"),
+    "finches": N_("visitor.finches_came"),
+    "pheasant": N_("visitor.pheasant_came"),
+    "fawn": N_("visitor.fawn_came"),
+    "cranes": N_("visitor.cranes_came"),
+    "bats": N_("visitor.bats_came"),
+    "wolf": N_("visitor.wolf_came"),
+    "geese": N_("visitor.geese_came"),
+    "white_stag": N_("visitor.white_stag_came"),
+    "bear_cubs": N_("visitor.bear_cubs_came"),
+    "frog": N_("visitor.frog_came"),
+    "magpie": N_("visitor.magpie_came"),
+    "sea_otter": N_("visitor.sea_otter_came"),
+    "fox_kits": N_("visitor.fox_kits_came"),
+    "beaver": N_("visitor.beaver_came"),
+    "toad": N_("visitor.toad_came"),
+    "swans": N_("visitor.swans_came"),
+    "snowy_owl": N_("visitor.snowy_owl_came"),
+    "tits": N_("visitor.tits_came"),
+    "jay": N_("visitor.jay_came"),
+    "mole": N_("visitor.mole_came"),
+    "kingfisher": N_("visitor.kingfisher_came"),
+    "owlets": N_("visitor.owlets_came"),
+    "goat": N_("visitor.goat_came"),
+    "birdhouse": N_("visitor.birdhouse_came"),
+    "raccoon": N_("visitor.raccoon_came"),
+    "nuthatch": N_("visitor.nuthatch_came"),
+    "mushrooms": N_("visitor.mushrooms_came"),
+    "deer_herd": N_("visitor.deer_herd_came"),
+    "turtle": N_("visitor.turtle_came"),
+    "turtle_days": N_("visitor.turtle_days_came"),
+    "heron_days": N_("visitor.heron_days_came"),
+    "ducks": N_("visitor.ducks_came"),
+    "goldfinches": N_("visitor.goldfinches_came"),
+    "badger_cubs": N_("visitor.badger_cubs_came"),
+}
 
-def for_page(animals: list) -> list:
+# what each track counts, in the stats (forest_data.make_forest, and events_state's milestone_stats)
+TRACKS = {
+    "trees": lambda s: s["trees"],
+    "streak": _streak,
+    "reviews": lambda s: s["reviews"],
+    "mature": lambda s: s.get("mature_cards", 0),
+    "age": lambda s: s["forest_age"],
+    "old": lambda s: s.get("old", 0) + s.get("ancient", 0),  # (an ancient tree was old first)
+    "ancient": lambda s: s.get("ancient", 0),
+    "away": lambda s: s.get("longest_away", 0),
+    "month": lambda s: int(bool(s.get("full_month"))),
+    "birthday": lambda s: int(bool(s.get("birthday_studied"))),
+    "allmonths": lambda s: int(bool(s.get("all_months"))),
+}
+
+
+def _more_test(track: str, n: int):
+    if track == "away":  # (the turtles: or for the days studied)
+        return lambda s: TRACKS["away"](s) >= n or s.get("study_days", 0) >= TURTLE_DAYS
+    return lambda s: TRACKS[track](s) >= n
+
+
+# what needs the cabin to be out (none since the stork, which nested on it, left on 2026-11-20)
+HOMESTEAD = frozenset()
+# every milestone: (key, the test that brings it), the first ten first, as they always were
+MILESTONES = VISITORS + tuple((key, _more_test(track, n)) for key, track, n in MORE)
+KEYS = tuple(key for key, _test in MILESTONES)
+NAMES.update(NAMES_MORE)
+ARRIVED.update(ARRIVED_MORE)
+STAYED.update(STAYED_MORE)
+CAME.update(CAME_MORE)
+
+
+def for_page(animals: list, today: int | None = None) -> list:
     """Visitors (or animal_days) as the page shows them: their name, and why they came in whole
-    sentences, in the reader's language (rather than who and why, which only English can join)."""
+    sentences, in the reader's language (rather than who and why, which only English can join),
+    and with `today` (the scheduler's day number) how many days ago each came, if it is known
+    (`since`: the scene keeps a newcomer out for its first week)."""
     out = []
     for a in animals:
         page = dict(a)
+        if today is not None and isinstance(a.get("day"), int):
+            page["since"] = today - a["day"]
         if a["key"] in NAMES:
-            page.update(name=tx(NAMES[a["key"]]), stayed=tx(STAYED[a["key"]]), came=tx(CAME[a["key"]]))
+            why = _why(a)
+            page.update(name=tx(NAMES[a["key"]]), stayed=tx(STAYED[why]), came=tx(CAME[why]))
+            if a["key"] in FAMILY_OF:
+                page["family_of"] = FAMILY_OF[a["key"]]
         out.append(page)
     return out
 
 
+def _why(a: dict) -> str:
+    """Which of its reasons an animal's sentences give: the heron's and the turtles' are the days
+    studied, when that is what brought them (`by`, see arrivals)."""
+    return a["key"] + "_days" if a.get("by") == "days" and a["key"] + "_days" in CAME else a["key"]
+
+
+def reasons(stats: dict) -> dict:
+    """What brought the animals with two ways to come, for those it was the days studied: key -> "days"."""
+    out = {}
+    if not stats.get("ponds") and stats.get("study_days", 0) >= HERON_DAYS:
+        out["heron"] = "days"
+    if stats.get("longest_away", 0) < TURTLE_AWAY and stats.get("study_days", 0) >= TURTLE_DAYS:
+        out["turtle"] = "days"
+    return out
+
+
 def arrivals(stats: dict, known: dict, today: int | None) -> dict:
-    """`known` - every animal that has come, and the day it came - with those today's
-    numbers bring added, as coming on `today` (None: quietly, on no day to announce, for
-    the first look at a forest that already had them)."""
+    """`known` - every animal that has come, and the day it came - with one more of those today's
+    numbers bring, coming on `today`: one a day, so each has its day to be announced, and one
+    reached with others (a forest updated to new milestones it had long earned) waits its turn.
+    With `today` None (the first look at a forest that already had them), all of them, quietly, on no day.
+    A family comes once the animal it joins has."""
     out = dict(known)
-    for key, test in VISITORS:
-        if key not in out and test(stats):
+    due = [key for key, test in MILESTONES if key not in out and test(stats)]
+    if today is None:
+        for key in due:
+            if key not in FAMILY_OF:
+                out[key] = None
+        for key in due:  # (then the families, whose animal may have come in this same look)
+            if key in FAMILY_OF and FAMILY_OF[key] in out:
+                out[key] = None
+        return out
+    if today in out.values():
+        return out  # (today's has come)
+    for key in due:
+        if key not in FAMILY_OF or FAMILY_OF[key] in out:
             out[key] = today
+            break
     return out
 
 
@@ -177,7 +501,7 @@ MADE_UP_AGO, MADE_UP_APART = 9, 13
 def animal_days(visitors: list, trees: list, day_reviews: dict, today: int, made_up: bool = False) -> list:
     """When each animal in the forest came, as days ago: worked out from the history where its
     milestone can be (the day a streak reached its length, the 50th tree, the 10,000th review,
-    the first pond, the forest's first birthday), so the animals a forest had before the add-on
+    the first pond, the forest's birthdays), so the animals a forest had before the add-on
     came still have their day; otherwise the day the forest saw it come, if it did. The test
     forest (`made_up`) saw none come, so it gives those a made-up day, to see them all."""
     studied = sorted((ago for ago, n in day_reviews.items() if n), reverse=True)  # oldest first
@@ -186,26 +510,121 @@ def animal_days(visitors: list, trees: list, day_reviews: dict, today: int, made
         run = run + 1 if last is not None and last - ago == 1 else 1
         last = ago
         streak_at.setdefault(run, ago)
-    total, passed = 0, None
+    counts = sorted({n for _key, track, n in MORE if track == "reviews"} | {FOX_REVIEWS})
+    total, passed = 0, {}
     for ago in sorted(day_reviews, reverse=True):
         total += day_reviews[ago]
-        if passed is None and total >= FOX_REVIEWS:
-            passed = ago
+        for n in counts:
+            if total >= n:
+                passed.setdefault(n, ago)
     first_pond = next((t["ago"] for t in trees if t.get("gap")), None)
-    birthday = trees[0]["ago"] - CABIN_AGE_DAYS if trees else -1
+
+    def aged(days):
+        ago = trees[0]["ago"] - days if trees else -1
+        return ago if ago >= 0 else None
     found = {
         "deer": streak_at.get(DEER_STREAK), "stag": streak_at.get(STAG_STREAK),
         "bear": streak_at.get(BEAR_STREAK),
         "rabbit": trees[RABBIT_TREES - 1]["ago"] if len(trees) >= RABBIT_TREES else None,
-        "fox": passed, "heron": first_pond, "cabin": birthday if birthday >= 0 else None,
+        "fox": passed.get(FOX_REVIEWS), "heron": first_pond, "cabin": aged(CABIN_AGE_DAYS),
     }
+    # (and the new ones whose day the history can tell)
+    for key, track, n in MORE:
+        if track == "trees":
+            found[key] = trees[n - 1]["ago"] if len(trees) >= n else None
+        elif track == "streak":
+            found[key] = streak_at.get(n)
+        elif track == "reviews":
+            found[key] = passed.get(n)
+        elif track == "age":
+            found[key] = aged(n)
     out = []
     for v in visitors:
         ago = found.get(v["key"])
         if ago is None and isinstance(v.get("day"), int):
             ago = today - v["day"]
         if ago is None and made_up:
-            ago = MADE_UP_AGO + MADE_UP_APART * [k for k, *_rest in VISITORS].index(v["key"])
+            ago = MADE_UP_AGO + MADE_UP_APART * KEYS.index(v["key"])
         if ago is not None and ago >= 0:
             out.append({"key": v["key"], "ago": ago})
     return out
+
+
+# The field guide's rows (web/guide.js): each track's milestones in the order they come, the first
+# ten's among them. The breaks' two come for days studied too, and the surprises say nothing
+# of what brings them until they come.
+FIRST_TEN = {"rabbit": ("trees", RABBIT_TREES), "deer": ("streak", DEER_STREAK), "stag": ("streak", STAG_STREAK),
+             "bear": ("streak", BEAR_STREAK), "fox": ("reviews", FOX_REVIEWS), "owl": ("ancient", 1),
+             "heron": ("days", HERON_DAYS), "cabin": ("age", CABIN_AGE_DAYS), "squirrel": ("mature", SQUIRREL_MATURE),
+             "eagle": ("mature", EAGLE_MATURE)}
+GUIDE_ROWS = (("trees", ("trees",)), ("streak", ("streak",)), ("reviews", ("reviews",)), ("mature", ("mature",)),
+              ("age", ("age",)), ("old", ("old", "ancient")), ("breaks", ("days", "away")),
+              ("surprises", ("month", "birthday", "allmonths")))
+SURPRISES = ("month", "birthday", "allmonths")
+# what each counts, for "N more" (the heron's and the turtles' row: the days studied)
+GUIDE_COUNTS = dict(TRACKS, days=lambda s: s.get("study_days", 0), away=lambda s: s.get("study_days", 0))
+# how many of the next milestones the caption's tooltip names
+GUIDE_NEXT = 3
+
+
+def _guide_track(key: str) -> tuple:
+    if key in FIRST_TEN:
+        return FIRST_TEN[key]
+    track, n = next((t, n) for k, t, n in MORE if k == key)
+    return ("days", TURTLE_DAYS) if track == "away" else (track, n)
+
+
+def guide(stats: dict, visitors: list) -> dict:
+    """The field guide: its rows, each milestone in it had (with the day it came), the next in each
+    row (and how far it is: `left`, in what the row counts), or later; and the few nearest of all."""
+    have = {v["key"]: v for v in visitors}
+    rows, nearest = [], []
+    for row, tracks in GUIDE_ROWS:
+        keys = sorted((k for k in KEYS if _guide_track(k)[0] in tracks), key=lambda k: (_guide_track(k)[0] in SURPRISES, _guide_track(k)[1]))
+        items, next_found = [], False
+        for k in keys:
+            track, n = _guide_track(k)
+            item = {"key": k}
+            if k in have:
+                item["state"] = "have"
+            elif track in SURPRISES:
+                item["state"] = "surprise"
+            elif not next_found:
+                next_found = True
+                # (a streak's is the days still to go on the one you have now: a longer one before
+                # it doesn't bring the milestone any nearer)
+                count = stats.get("milestone_streak_now", stats.get("streak", 0)) if track == "streak" else GUIDE_COUNTS[track](stats)
+                left = max(0, n - count)
+                item.update(state="next", left=left, n=n, name=tx(NAMES[k]), more=_more(track, n, left),
+                            done=round(1 - left / n, 3) if n else 0)
+                nearest.append((left / n if n else 1, k))
+            else:
+                item["state"] = "later"
+            items.append(item)
+        rows.append({"row": row, "items": items})
+    return {"rows": rows, "next": [k for _f, k in sorted(nearest)[:GUIDE_NEXT]], "count": len(have),
+            "labels": {row: tx(GUIDE_LABELS[row]) for row, _tracks in GUIDE_ROWS}}
+
+
+GUIDE_LABELS = {"trees": N_("guide.row_trees"), "streak": N_("guide.row_streak"), "reviews": N_("guide.row_reviews"),
+                "mature": N_("guide.row_known_well"), "age": N_("guide.row_forest_age"), "old": N_("guide.row_old_trees"),
+                "breaks": N_("guide.row_days_studied"), "surprises": N_("guide.row_surprises")}
+
+
+def _more(track: str, n: int, left: int) -> str:
+    """How far the next milestone of a track is, in a few words."""
+    if track == "trees":
+        return tn("guide.n_more_trees", left)
+    if track == "streak":
+        return tn("guide.n_more_days_in_a_row", left)
+    if track == "reviews":
+        return tn("guide.n_more_reviews", left)
+    if track == "mature":
+        return tn("guide.n_more_cards_known_well", left)
+    if track == "age":
+        return tn("guide.in_n_days", left)
+    if track == "ancient":
+        return tn("guide.n_more_ancient_trees", left)
+    if track == "old":
+        return t("guide.when_a_tree_grows_old")
+    return tn("guide.n_more_days_studied", left)

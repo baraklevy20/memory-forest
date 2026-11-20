@@ -720,3 +720,54 @@ body.af-behind-zooming > center > :not(.af-panel), body.af-behind-zooming .af-he
 /* (the phone's footer: phone.py's card CSS sets its parts' left margins) */
 .af-rtl .af-cal-swiped .af-cal-foot .af-cal-key { margin-left: 0; margin-right: auto; }
 .af-rtl .af-turn.af-expand-cal { margin: 0 12px 0 0; }
+
+/* the field guide (web/guide.js): a card dressed as the tooltips are, over the caption; small labels
+   in the tooltip's soft colour, the animals the only colour. Margins rather than gap (Chromium 77) */
+.af-guide { position: fixed; z-index: 1000; box-sizing: border-box; max-width: 620px; max-width: min(620px, calc(100vw - 16px)); max-height: calc(100vh - 16px);
+  overflow: auto; padding: 12px; border-radius: 8px; background: var(--af-tip-panel); color: var(--af-tip-fg);
+  box-shadow: var(--af-tip-shadow); font: 12.5px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; text-align: left; }
+.af-guide:focus { outline: none; }
+.af-guide[dir=rtl] { text-align: right; }
+.af-guide-head { display: flex; align-items: center; margin-bottom: 8px; }
+.af-guide-head b { font-weight: 600; margin-right: 8px; }
+.af-guide[dir=rtl] .af-guide-head b { margin-right: 0; margin-left: 8px; }
+.af-guide-head .af-meta { color: var(--af-tip-soft); font-variant-numeric: tabular-nums; }
+.af-guide-close { margin-left: auto !important; margin-right: -4px !important; width: 20px; height: 20px; padding: 0 !important; border: 0 !important; border-radius: 50%;
+  background: transparent !important; box-shadow: none !important; color: var(--af-tip-soft) !important; font-size: 16px; line-height: 20px; text-align: center; cursor: pointer; }
+.af-guide[dir=rtl] .af-guide-close { margin-left: -4px !important; margin-right: auto !important; }
+.af-guide-close:hover { color: var(--af-tip-fg) !important; background: var(--af-tip-hover) !important; }
+.af-guide-close:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+/* the labels a column as wide as the longest, on their animals' ground */
+.af-guide-rows { display: grid; grid-template-columns: max-content 1fr; }
+.af-guide-row { display: contents; }
+.af-guide-label { align-self: end; padding: 0 12px 3px 0; font-size: 11px; line-height: 16px; color: var(--af-tip-soft); }
+.af-guide[dir=rtl] .af-guide-label { padding: 0 0 3px 12px; }
+.af-guide-cells { display: flex; flex-wrap: wrap; align-items: flex-end; min-width: 0; }
+.af-guide-cell { position: relative; display: inline-flex; align-items: flex-end; justify-content: center; box-sizing: border-box;
+  height: 36px; padding: 0 4px 4px; border-radius: 4px; }
+.af-guide-cell:hover { background: var(--af-tip-hover); }
+/* (only a keyboard's focus shows: a click's would leave the tile looking held after it) */
+.af-guide-cell:focus, .af-guide-more:focus { outline: none; }
+.af-guide-cell:focus-visible { background: var(--af-tip-hover); box-shadow: inset 0 0 0 1px var(--af-tip-line); }
+.af-guide-cell.af-click { cursor: pointer; }
+.af-guide-pic { position: relative; display: block; }
+/* hidden from the forest: faded, and struck through, so it isn't only a lighter colour (the line
+   across the animal itself, not the cell's air above a short one) */
+.af-guide-hidden .af-guide-art { opacity: 0.3; }
+.af-guide-hidden .af-guide-pic::before { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; margin-top: -1px;
+  background: var(--af-tip-soft); transform: rotate(-20deg); }
+.af-guide-art { display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.af-guide-dot { position: absolute; top: -3px; right: -5px; width: 4px; height: 4px; background: var(--af-tip-accent); }
+.af-guide[dir=rtl] .af-guide-dot { right: auto; left: -5px; }
+.af-guide-bar { position: absolute; left: 4px; right: 4px; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, var(--af-tip-soft) var(--done), var(--af-tip-chosen) var(--done)); }
+.af-guide[dir=rtl] .af-guide-bar { background: linear-gradient(270deg, var(--af-tip-soft) var(--done), var(--af-tip-chosen) var(--done)); }
+.af-guide-later { width: 10px; padding: 0; }
+.af-guide-later::after { content: ""; position: absolute; left: 3px; bottom: 8px; width: 4px; height: 4px; background: var(--af-tip-line); }
+.af-guide-more { align-self: flex-end; padding: 0 4px 6px; font-size: 11px; line-height: 16px; color: var(--af-tip-faint); font-variant-numeric: tabular-nums; border-radius: 4px; outline: none; }
+.af-guide-more:hover { background: var(--af-tip-hover); }
+.af-guide-more:focus-visible { background: var(--af-tip-hover); }
+.af-guide-say { min-height: 18px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--af-tip-line); color: var(--af-tip-soft); }
+.af-guide-say .af-guide-key { margin-right: 6px; }
+.af-guide[dir=rtl] .af-guide-say .af-guide-key { margin-right: 0; margin-left: 6px; }
+.af-guide-say b { color: var(--af-tip-fg); font-weight: 600; }

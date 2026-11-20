@@ -8,10 +8,11 @@ import datetime as _dt
 
 from aqt.qt import QCheckBox, QComboBox, QDate, QFormLayout, QHBoxLayout, QPushButton, QSlider, QSpinBox, Qt, QVBoxLayout, QWidget
 
-from .. import news
+from .. import milestones, news
 from ..debug_events import DEBUG_BACKLOG_MAX, DEBUG_STREAK_MAX, DEBUG_STREAKS, new_timeline_run
 from ..edition import DEBUG_EDITIONS
 from ..events import TIMELINE_HAPPENINGS, TIMELINE_MAX_DAYS, timeline_days, timeline_steps
+from ..i18n import tx
 from ..seasons import forget_seasons
 from ..state import TEST_TREES_DEFAULT, TEST_TREES_MAX, config
 from .decks import DATE_FORMAT
@@ -44,6 +45,11 @@ NEWS_NOTE = ("What an update announces (release_notes.json): a note on the deck 
 STREAKS_NOTE = ("A made-up history of days studied on the test forest's heatmap, and its caption's streak, "
                 "to try the Streak view and its arrows on. The current streak, if set, replaces today's run "
                 "with one that long. Needs the test forest.")
+ANIMALS_NOTE = ("The milestones' animals, without earning them: every one, or the one picked alone (with the "
+                "animal its young follow, or the cabin a piece stands on), new today, so it is out and the journal says "
+                "its line. ‹ › step through them. Play their animations now: the walkers set off every few seconds, the "
+                "geese and the butterflies too, rather than every few minutes. Each place shows only a few on any day (web/visitors.js "
+                "VISITOR_CAPS); All out at once shows every one. Works on any forest.")
 EDITION_LABELS = {"": "This copy (every scenery)", "base": "Memory Forest", "plus": "Memory Forest Plus"}
 # what the label calls each kind of day, and what happens (once, and more than once)
 DAY_KINDS = {"study": "studying", "review": "reviewing only", "away": "away"}
@@ -127,6 +133,22 @@ class DebugTab(QWidget):
         self.streaks.setCurrentIndex(max(0, self.streaks.findData(cfg.get("debug_streaks") or "")))
         self.streak_days = spin("debug_streak_days", DEBUG_STREAK_MAX, " days")
         self.streak_days.setSpecialValueText("As the history has it")
+        # the milestones' animals, unlocked to look at (debug_events.unlocked)
+        self.animals = QComboBox()
+        self.animals.addItem("As earned", "")
+        self.animals.addItem("Every animal", "all")
+        for key in milestones.KEYS:
+            self.animals.addItem(f"{tx(milestones.NAMES[key])} ({key})", key)
+        self.animals.setCurrentIndex(max(0, self.animals.findData(cfg.get("debug_animals") or "")))
+        # (‹ › for the one before and after it: there are sixty)
+        self.animal_steps = [QPushButton("‹"), QPushButton("›")]
+        for b, step in zip(self.animal_steps, (-1, 1)):
+            b.setFixedWidth(32)
+            b.clicked.connect(lambda _c=False, step=step: self._step_animal(step))
+        self.animals_out = QCheckBox("All out at once")
+        self.animals_out.setChecked(bool(cfg.get("debug_animals_all_out", False)))
+        self.animals_busy = QCheckBox("Play their animations now")
+        self.animals_busy.setChecked(bool(cfg.get("debug_animals_busy", False)))
         # the edition this copy pretends to be (edition.debug_edition)
         self.edition = QComboBox()
         for key in ("",) + DEBUG_EDITIONS:
@@ -173,6 +195,13 @@ class DebugTab(QWidget):
         hf.addRow("Current streak", self.streak_days)
         hv = QVBoxLayout(); hv.addLayout(hf); hv.addWidget(hint(STREAKS_NOTE))
         dv.addWidget(group("Heatmap", hv))
+        ar = QHBoxLayout(); ar.addWidget(self.animals)
+        for b in self.animal_steps:
+            ar.addWidget(b)
+        ar.addStretch(1)
+        ab = QHBoxLayout(); ab.addWidget(self.animals_out); ab.addWidget(self.animals_busy); ab.addStretch(1)
+        av = QVBoxLayout(); av.addLayout(ar); av.addLayout(ab); av.addWidget(hint(ANIMALS_NOTE))
+        dv.addWidget(group("Animals", av))
         dv.addWidget(recap_group(lambda: self._changed and self._changed(), self._date()))
         dv.addWidget(group("What's new", ntv))
         dv.addWidget(group("Date", dtv))
@@ -196,6 +225,12 @@ class DebugTab(QWidget):
         self.timeline = timeline_steps(self.timeline)  # never past the most days it holds
         if self._changed:
             self._changed()
+
+    def _step_animal(self, step: int) -> None:
+        """The animal before or after the one picked (from the first one, the first of them)."""
+        i, first = self.animals.currentIndex(), 2  # (As earned and Every animal come first)
+        n = self.animals.count()
+        self.animals.setCurrentIndex(first if i < first else first + (i - first + step) % (n - first))
 
     def _replay_seasons(self) -> None:
         forget_seasons()
@@ -222,11 +257,12 @@ class DebugTab(QWidget):
 
     def connect(self, changed) -> None:
         self._changed = changed
-        for box in (self.test, self.big, self.pretend):
+        for box in (self.test, self.big, self.pretend, self.animals_out, self.animals_busy):
             box.toggled.connect(changed)
         self.date.dateChanged.connect(changed)
         self.edition.currentIndexChanged.connect(changed)
         self.streaks.currentIndexChanged.connect(changed)
+        self.animals.currentIndexChanged.connect(changed)
         self.streak_days.valueChanged.connect(changed)
         for box in (self.trees_box, self.backlog):
             box.valueChanged.connect(changed)
@@ -271,4 +307,7 @@ class DebugTab(QWidget):
             "debug_edition": self.edition.currentData() or "",
             "debug_streaks": self.streaks.currentData() or "",
             "debug_streak_days": self.streak_days.value(),
+            "debug_animals": self.animals.currentData() or "",
+            "debug_animals_all_out": self.animals_out.isChecked(),
+            "debug_animals_busy": self.animals_busy.isChecked(),
         }

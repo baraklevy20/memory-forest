@@ -19,7 +19,7 @@ from .phone import switch
 from .phone_note import PHONE_NOTETYPE, phone_decks
 from .scope import borrowed_from_elsewhere, day_cutoff, excluded_decks
 from .settings import open_settings as open_dialog
-from .state import CALENDAR_SHADES, CALENDAR_VIEWS, MODULE, config, keeps_suspended, log, save_config
+from .state import CALENDAR_SHADES, CALENDAR_VIEWS, MODULE, config, hidden_visitors, keeps_suspended, log, save_config
 
 
 def settings_changed() -> None:
@@ -203,6 +203,9 @@ def on_js_message(handled, message, context):
             save_config(dict(config(), calendar_shade=cmd[1]))  # (the heatmap has drawn it already: no redraw)
         elif cmd[0] == "view" and len(cmd) > 1 and cmd[1] in CALENDAR_VIEWS:  # Timeline | By year | Streak, on the heatmap
             save_config(dict(config(), calendar=cmd[1]))  # (drawn already; the Heatmap tab's View follows it)
+        elif cmd[0] == "hide_visitor" and len(cmd) > 2:  # an animal hidden from the forest, or shown again: hide_visitor:key:1|0
+            hidden = [k for k in hidden_visitors() if k != cmd[1]] + ([cmd[1]] if cmd[2] == "1" else [])
+            save_config(dict(config(), hidden_visitors=hidden))  # (the page has drawn it already: no redraw)
         elif cmd[0] == "bars":  # Layout's Background: Anki's bars tinted from the scene, or not (bars.py)
             bars.tint(cmd[1:])
         elif cmd[0] == "typing":  # a mark's name being typed on the page: Anki's one-key shortcuts wait

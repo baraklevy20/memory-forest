@@ -27,6 +27,13 @@ class ActionTests(unittest.TestCase):
     def setUp(self):
         reset()
 
+    def test_the_field_guide_hides_an_animal_from_the_forest_and_shows_it_again(self):
+        send = lambda key, on: actions.on_js_message((False, None), f"{addon.state.MODULE}:hide_visitor:{key}:{on}", actions.DeckBrowser())  # noqa: E731
+        send("fox", 1); send("owl", 1); send("fox", 1)
+        self.assertEqual(mw.addonManager.config["hidden_visitors"], ["owl", "fox"])
+        send("owl", 0)
+        self.assertEqual(addon.payload.payload()["hiddenVisitors"], ["fox"])
+
     def test_shortcuts_held_while_a_mark_is_named_come_back_when_its_page_goes(self):
         shortcut = mock.Mock()
         shortcut.isEnabled.return_value = True
