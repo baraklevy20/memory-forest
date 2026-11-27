@@ -264,8 +264,9 @@ class AnimalTests(unittest.TestCase):
         self.studied_every_day()
         self.fox_reviews()
         p = payload.payload()
-        # (and the frog and the magpie, for 1,000 and 5,000 reviews)
-        self.assertEqual([(v["key"], v["new"]) for v in p["visitors"]], [("fox", False), ("frog", False), ("magpie", False)])
+        # (and the sea otter and the magpie, for 1,000 and 5,000 reviews; and the hare, for a day of
+        # 10,000 reviews and no Again)
+        self.assertEqual([(v["key"], v["new"]) for v in p["visitors"]], [("fox", False), ("sea_otter", False), ("magpie", False), ("hare", False)])
         self.assertNotIn("wandered", p["journal"])
 
     def test_an_animal_is_announced_the_day_it_comes_and_stays(self):
@@ -301,13 +302,13 @@ class AnimalTests(unittest.TestCase):
     def test_a_start_date_earns_them_again(self):
         self.studied_every_day()
         self.fox_reviews()
-        self.assertEqual([v["key"] for v in payload.payload()["visitors"]], ["fox", "frog", "magpie"])
+        self.assertEqual([v["key"] for v in payload.payload()["visitors"]], ["fox", "sea_otter", "magpie", "hare"])
         mw.addonManager.config["ignore_before"] = "2026-09-19"  # today: the reviews before it are left out
         p = payload.payload()
         self.assertEqual(p["visitors"], [])
         self.assertNotIn("wandered", p["journal"])
         mw.addonManager.config.pop("ignore_before")  # and unticked again: back as they were, quietly
-        self.assertEqual([(v["key"], v["new"]) for v in payload.payload()["visitors"]], [("fox", False), ("frog", False), ("magpie", False)])
+        self.assertEqual([(v["key"], v["new"]) for v in payload.payload()["visitors"]], [("fox", False), ("sea_otter", False), ("magpie", False), ("hare", False)])
 
 
 class GrassTests(unittest.TestCase):
@@ -581,10 +582,10 @@ class DeckForestTests(unittest.TestCase):
         AnimalTests().studied_every_day()
         AnimalTests().fox_reviews()  # the fox's reviews are on a card of no deck
         mw.addonManager.config["deck_forest_mode"] = "own"
-        self.assertEqual([v["key"] for v in payload.payload()["visitors"]], ["fox", "frog", "magpie"])
+        self.assertEqual([v["key"] for v in payload.payload()["visitors"]], ["fox", "sea_otter", "magpie", "hare"])
         self.assertEqual(payload.payload(10)["visitors"], [])
         p = payload.payload()
-        self.assertEqual([(v["key"], v["new"]) for v in p["visitors"]], [("fox", False), ("frog", False), ("magpie", False)])  # not announced again
+        self.assertEqual([(v["key"], v["new"]) for v in p["visitors"]], [("fox", False), ("sea_otter", False), ("magpie", False), ("hare", False)])  # not announced again
 
     def test_a_decks_own_strike_and_the_main_forests_each_play_once(self):
         # deck 20's trees end on day 7, deck 10's grow on: deck 20's latest strike is day 6's,

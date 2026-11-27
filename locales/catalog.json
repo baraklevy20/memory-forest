@@ -729,25 +729,13 @@
    "web/guide.js"
   ]
  },
- "guide.row_days_studied": {
-  "web": false,
-  "where": [
-   "milestones.py"
-  ]
- },
- "guide.row_forest_age": {
+ "guide.row_cabin": {
   "web": false,
   "where": [
    "milestones.py"
   ]
  },
  "guide.row_known_well": {
-  "web": false,
-  "where": [
-   "milestones.py"
-  ]
- },
- "guide.row_old_trees": {
   "web": false,
   "where": [
    "milestones.py"
@@ -766,6 +754,12 @@
   ]
  },
  "guide.row_surprises": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "guide.row_time": {
   "web": false,
   "where": [
    "milestones.py"
@@ -4790,6 +4784,30 @@
    "milestones.py"
   ]
  },
+ "visitor.blackbird": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.blackbird_arrived": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.blackbird_came": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.blackbird_stayed": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
  "visitor.boar": {
   "web": false,
   "where": [
@@ -4863,6 +4881,150 @@
   ]
  },
  "visitor.butterflies_stayed": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_2": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_2_arrived": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_2_came": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_2_stayed": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_3": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_3_arrived": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_3_came": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_3_stayed": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_4": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_4_arrived": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_4_came": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_4_stayed": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_5": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_5_arrived": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_5_came": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_5_stayed": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_6": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_6_arrived": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_6_came": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_6_stayed": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_7": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_7_arrived": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_7_came": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.cabin_7_stayed": {
   "web": false,
   "where": [
    "milestones.py"
@@ -5108,6 +5270,30 @@
    "milestones.py"
   ]
  },
+ "visitor.hare": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.hare_arrived": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.hare_came": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.hare_stayed": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
  "visitor.hedgehog": {
   "web": false,
   "where": [
@@ -5145,6 +5331,30 @@
   ]
  },
  "visitor.heron_days_stayed": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.hoglets": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.hoglets_arrived": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.hoglets_came": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.hoglets_stayed": {
   "web": false,
   "where": [
    "milestones.py"
@@ -5468,6 +5678,30 @@
    "milestones.py"
   ]
  },
+ "visitor.pine_marten": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.pine_marten_arrived": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.pine_marten_came": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.pine_marten_stayed": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
  "visitor.rabbit_kits": {
   "web": false,
   "where": [
@@ -5583,6 +5817,30 @@
   ]
  },
  "visitor.snowy_owl_stayed": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.stoat": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.stoat_arrived": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.stoat_came": {
+  "web": false,
+  "where": [
+   "milestones.py"
+  ]
+ },
+ "visitor.stoat_stayed": {
   "web": false,
   "where": [
    "milestones.py"

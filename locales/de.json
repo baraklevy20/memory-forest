@@ -699,21 +699,13 @@
    "other": "{n} visitors"
   }
  },
- "guide.row_days_studied": {
-  "text": "Lerntage",
-  "en": "Days studied"
- },
- "guide.row_forest_age": {
-  "text": "Waldalter",
-  "en": "Forest age"
+ "guide.row_cabin": {
+  "text": "Hütte",
+  "en": "Cabin"
  },
  "guide.row_known_well": {
   "text": "Gut bekannt",
   "en": "Known well"
- },
- "guide.row_old_trees": {
-  "text": "Alte Bäume",
-  "en": "Old trees"
  },
  "guide.row_reviews": {
   "text": "Wiederholungen",
@@ -726,6 +718,10 @@
  "guide.row_surprises": {
   "text": "Überraschungen",
   "en": "Surprises"
+ },
+ "guide.row_time": {
+  "text": "Zeit",
+  "en": "Time"
  },
  "guide.row_trees": {
   "text": "Bäume",
@@ -3764,8 +3760,8 @@
   "en": "A cabin"
  },
  "visitor.a_cabin_came_your_forest_turned": {
-  "text": "Eine Hütte entstand: Dein Wald ist ein Jahr alt geworden",
-  "en": "A cabin came: your forest turned one year old"
+  "text": "Eine Hütte ist gekommen: Du hast an 365 Tagen gelernt",
+  "en": "A cabin came: you studied on 365 days"
  },
  "visitor.a_deer": {
   "text": "Ein Reh",
@@ -3808,16 +3804,16 @@
   "en": "A heron"
  },
  "visitor.a_heron_came_a_pond_formed": {
-  "text": "Ein Reiher kam: Wo du eine Pause gemacht hast, entstand ein Teich",
-  "en": "A heron came: a pond formed where you took a break"
+  "text": "Ein Reiher ist gekommen: Ein Teich ist entstanden",
+  "en": "A heron came: a pond formed"
  },
  "visitor.a_heron_wandered_in_a_pond": {
-  "text": "Ein Reiher ist aufgetaucht: Wo du eine Pause gemacht hast, entstand ein Teich.",
-  "en": "A heron wandered in: a pond formed where you took a break."
+  "text": "Ein Reiher ist hergewandert: Ein Teich ist entstanden.",
+  "en": "A heron wandered in: a pond formed."
  },
  "visitor.a_little_cabin_now_stands_at": {
-  "text": "Am Rand deines Waldes steht jetzt eine kleine Hütte: ein Jahr seit deinem ersten Baum.",
-  "en": "A little cabin now stands at the edge of your forest: a year since your first tree."
+  "text": "Am Rand deines Waldes steht jetzt eine kleine Hütte: Du hast an 365 Tagen gelernt.",
+  "en": "A little cabin now stands at the edge of your forest: you studied on 365 days."
  },
  "visitor.a_rabbit": {
   "text": "Ein Hase",
@@ -3904,16 +3900,16 @@
   "en": "Bats"
  },
  "visitor.bats_arrived": {
-  "text": "Fledermäuse sind hergeflogen: Du hast eine 200-Tage-Serie gehalten.",
-  "en": "Bats flew in: you kept a 200-day streak."
+  "text": "Fledermäuse sind hergeflogen: Du hast nach 20 Uhr gelernt.",
+  "en": "Bats flew in: you studied after 8 in the evening."
  },
  "visitor.bats_came": {
-  "text": "Fledermäuse sind hergeflogen: Du hast eine 200-Tage-Serie gehalten",
-  "en": "Bats flew in: you kept a 200-day streak"
+  "text": "Fledermäuse sind hergeflogen: Du hast nach 20 Uhr gelernt",
+  "en": "Bats flew in: you studied after 8 in the evening"
  },
  "visitor.bats_stayed": {
-  "text": "Gekommen, als du eine 200-Tage-Serie gehalten hast.",
-  "en": "Came when you kept a 200-day streak."
+  "text": "Gekommen, als du nach 20 Uhr gelernt hast.",
+  "en": "Came when you studied after 8 in the evening."
  },
  "visitor.bear_cubs": {
   "text": "Bärenjunge",
@@ -3952,16 +3948,16 @@
   "en": "A birdhouse"
  },
  "visitor.birdhouse_arrived": {
-  "text": "Ein Vogelhäuschen wurde aufgehängt: Dein Wald ist 100 Tage alt geworden.",
-  "en": "A birdhouse went up: your forest turned 100 days old."
+  "text": "Ein Vogelhaus wurde aufgehängt: Du hast an 100 Tagen gelernt.",
+  "en": "A birdhouse went up: you studied on 100 days."
  },
  "visitor.birdhouse_came": {
-  "text": "Ein Vogelhäuschen wurde aufgehängt: Dein Wald ist 100 Tage alt geworden",
-  "en": "A birdhouse went up: your forest turned 100 days old"
+  "text": "Ein Vogelhaus wurde aufgehängt: Du hast an 100 Tagen gelernt",
+  "en": "A birdhouse went up: you studied on 100 days"
  },
  "visitor.birdhouse_stayed": {
-  "text": "Aufgehängt, als dein Wald 100 Tage alt wurde.",
-  "en": "Built when your forest turned 100 days old."
+  "text": "Aufgehängt, als du an 100 Tagen gelernt hast.",
+  "en": "Built when you studied on 100 days."
  },
  "visitor.bison": {
   "text": "Bisons",
@@ -3978,6 +3974,22 @@
  "visitor.bison_stayed": {
   "text": "Eingezogen, als dein Wald 2.000 Bäume erreichte.",
   "en": "Moved in when your forest reached 2,000 trees."
+ },
+ "visitor.blackbird": {
+  "text": "Eine Amsel",
+  "en": "A blackbird"
+ },
+ "visitor.blackbird_arrived": {
+  "text": "Eine Amsel hat sich hergesungen: Du hast vor 10 Uhr morgens gelernt.",
+  "en": "A blackbird sang in: you studied before 10 in the morning."
+ },
+ "visitor.blackbird_came": {
+  "text": "Eine Amsel hat sich hergesungen: Du hast vor 10 Uhr morgens gelernt",
+  "en": "A blackbird sang in: you studied before 10 in the morning"
+ },
+ "visitor.blackbird_stayed": {
+  "text": "Eingezogen, als du vor 10 Uhr morgens gelernt hast.",
+  "en": "Moved in when you studied before 10 in the morning."
  },
  "visitor.boar": {
   "text": "Ein Wildschwein",
@@ -4012,8 +4024,8 @@
   "en": "Moved in when your forest reached 750 trees."
  },
  "visitor.built_when_your_forest_turned_one": {
-  "text": "Gebaut, als dein Wald ein Jahr alt wurde.",
-  "en": "Built when your forest turned one year old."
+  "text": "Gebaut, als du an 365 Tagen gelernt hast.",
+  "en": "Built when you studied on 365 days."
  },
  "visitor.butterflies": {
   "text": "Schmetterlinge",
@@ -4030,6 +4042,102 @@
  "visitor.butterflies_stayed": {
   "text": "Gekommen, als dein Wald 10 Bäume erreichte.",
   "en": "Came when your forest reached 10 trees."
+ },
+ "visitor.cabin_2": {
+  "text": "Eine Veranda",
+  "en": "A porch"
+ },
+ "visitor.cabin_2_arrived": {
+  "text": "Die Hütte hat eine Veranda bekommen: Du hast an 730 Tagen gelernt.",
+  "en": "The cabin got a porch: you studied on 730 days."
+ },
+ "visitor.cabin_2_came": {
+  "text": "Die Hütte hat eine Veranda bekommen: Du hast an 730 Tagen gelernt",
+  "en": "The cabin got a porch: you studied on 730 days"
+ },
+ "visitor.cabin_2_stayed": {
+  "text": "Dazugekommen, als du an 730 Tagen gelernt hast.",
+  "en": "Added when you studied on 730 days."
+ },
+ "visitor.cabin_3": {
+  "text": "Ein Steinschornstein",
+  "en": "A stone chimney"
+ },
+ "visitor.cabin_3_arrived": {
+  "text": "Die Hütte hat einen Steinschornstein bekommen: Du hast an 1.095 Tagen gelernt.",
+  "en": "The cabin got a stone chimney: you studied on 1,095 days."
+ },
+ "visitor.cabin_3_came": {
+  "text": "Die Hütte hat einen Steinschornstein bekommen: Du hast an 1.095 Tagen gelernt",
+  "en": "The cabin got a stone chimney: you studied on 1,095 days"
+ },
+ "visitor.cabin_3_stayed": {
+  "text": "Dazugekommen, als du an 1.095 Tagen gelernt hast.",
+  "en": "Added when you studied on 1,095 days."
+ },
+ "visitor.cabin_4": {
+  "text": "Ein Dachfenster",
+  "en": "A window in the roof"
+ },
+ "visitor.cabin_4_arrived": {
+  "text": "Die Hütte hat ein Dachfenster bekommen: Du hast an 1.460 Tagen gelernt.",
+  "en": "The cabin got a window in the roof: you studied on 1,460 days."
+ },
+ "visitor.cabin_4_came": {
+  "text": "Die Hütte hat ein Dachfenster bekommen: Du hast an 1.460 Tagen gelernt",
+  "en": "The cabin got a window in the roof: you studied on 1,460 days"
+ },
+ "visitor.cabin_4_stayed": {
+  "text": "Dazugekommen, als du an 1.460 Tagen gelernt hast.",
+  "en": "Added when you studied on 1,460 days."
+ },
+ "visitor.cabin_5": {
+  "text": "Ein Anbau",
+  "en": "A side room"
+ },
+ "visitor.cabin_5_arrived": {
+  "text": "Die Hütte hat einen Anbau bekommen: Du hast an 1.825 Tagen gelernt.",
+  "en": "The cabin got a side room: you studied on 1,825 days."
+ },
+ "visitor.cabin_5_came": {
+  "text": "Die Hütte hat einen Anbau bekommen: Du hast an 1.825 Tagen gelernt",
+  "en": "The cabin got a side room: you studied on 1,825 days"
+ },
+ "visitor.cabin_5_stayed": {
+  "text": "Dazugekommen, als du an 1.825 Tagen gelernt hast.",
+  "en": "Added when you studied on 1,825 days."
+ },
+ "visitor.cabin_6": {
+  "text": "Rosen an der Hütte",
+  "en": "Roses on the cabin"
+ },
+ "visitor.cabin_6_arrived": {
+  "text": "Rosen sind über die Hütte gewachsen: Du hast an 2.190 Tagen gelernt.",
+  "en": "Roses grew over the cabin: you studied on 2,190 days."
+ },
+ "visitor.cabin_6_came": {
+  "text": "Rosen sind über die Hütte gewachsen: Du hast an 2.190 Tagen gelernt",
+  "en": "Roses grew over the cabin: you studied on 2,190 days"
+ },
+ "visitor.cabin_6_stayed": {
+  "text": "Dazugekommen, als du an 2.190 Tagen gelernt hast.",
+  "en": "Added when you studied on 2,190 days."
+ },
+ "visitor.cabin_7": {
+  "text": "Eine Veranda rundum",
+  "en": "A veranda all round"
+ },
+ "visitor.cabin_7_arrived": {
+  "text": "Die Hütte hat eine Veranda rundum bekommen: Du hast an 2.555 Tagen gelernt.",
+  "en": "The cabin got a veranda all round: you studied on 2,555 days."
+ },
+ "visitor.cabin_7_came": {
+  "text": "Die Hütte hat eine Veranda rundum bekommen: Du hast an 2.555 Tagen gelernt",
+  "en": "The cabin got a veranda all round: you studied on 2,555 days"
+ },
+ "visitor.cabin_7_stayed": {
+  "text": "Dazugekommen, als du an 2.555 Tagen gelernt hast.",
+  "en": "Added when you studied on 2,555 days."
  },
  "visitor.cranes": {
   "text": "Ein Kranichpaar",
@@ -4132,16 +4240,16 @@
   "en": "A frog"
  },
  "visitor.frog_arrived": {
-  "text": "Ein Frosch ist hergehüpft: Du hast 1.000 Wiederholungen geschafft.",
-  "en": "A frog hopped in: you passed 1,000 reviews."
+  "text": "Ein Frosch ist hergehüpft: Du hast 20.000 Wiederholungen geschafft.",
+  "en": "A frog hopped in: you passed 20,000 reviews."
  },
  "visitor.frog_came": {
-  "text": "Ein Frosch ist hergehüpft: Du hast 1.000 Wiederholungen geschafft",
-  "en": "A frog hopped in: you passed 1,000 reviews"
+  "text": "Ein Frosch ist hergehüpft: Du hast 20.000 Wiederholungen geschafft",
+  "en": "A frog hopped in: you passed 20,000 reviews"
  },
  "visitor.frog_stayed": {
-  "text": "Eingezogen, als du 1.000 Wiederholungen geschafft hast.",
-  "en": "Moved in when you passed 1,000 reviews."
+  "text": "Eingezogen, als du 20.000 Wiederholungen geschafft hast.",
+  "en": "Moved in when you passed 20,000 reviews."
  },
  "visitor.geese": {
   "text": "Wildgänse",
@@ -4191,6 +4299,22 @@
   "text": "Eingezogen, als du am Geburtstag deines Waldes gelernt hast.",
   "en": "Moved in when you studied on your forest's birthday."
  },
+ "visitor.hare": {
+  "text": "Ein Feldhase",
+  "en": "A hare"
+ },
+ "visitor.hare_arrived": {
+  "text": "Ein Feldhase ist hergelaufen: Du hast an einem Tag 20 Wiederholungen gemacht und keine vergessen.",
+  "en": "A hare ran in: you did 20 reviews in a day and forgot none."
+ },
+ "visitor.hare_came": {
+  "text": "Ein Feldhase ist hergelaufen: Du hast an einem Tag 20 Wiederholungen gemacht und keine vergessen",
+  "en": "A hare ran in: you did 20 reviews in a day and forgot none"
+ },
+ "visitor.hare_stayed": {
+  "text": "Eingezogen, als du an einem Tag 20 Wiederholungen gemacht und keine vergessen hast.",
+  "en": "Moved in when you did 20 reviews in a day and forgot none."
+ },
  "visitor.hedgehog": {
   "text": "Ein Igel",
   "en": "A hedgehog"
@@ -4218,6 +4342,22 @@
  "visitor.heron_days_stayed": {
   "text": "Eingezogen, als du an 100 Tagen gelernt hast.",
   "en": "Moved in when you studied on 100 days."
+ },
+ "visitor.hoglets": {
+  "text": "Igeljunge",
+  "en": "Hoglets"
+ },
+ "visitor.hoglets_arrived": {
+  "text": "Junge haben sich zum Igel gesellt: Du hast an beiden Tagen eines Wochenendes gelernt.",
+  "en": "Hoglets joined the hedgehog: you studied on both days of a weekend."
+ },
+ "visitor.hoglets_came": {
+  "text": "Junge haben sich zum Igel gesellt: Du hast an beiden Tagen eines Wochenendes gelernt",
+  "en": "Hoglets joined the hedgehog: you studied on both days of a weekend"
+ },
+ "visitor.hoglets_stayed": {
+  "text": "Zum Igel gekommen, als du an beiden Tagen eines Wochenendes gelernt hast.",
+  "en": "Joined the hedgehog when you studied on both days of a weekend."
  },
  "visitor.horse": {
   "text": "Wildpferde",
@@ -4332,8 +4472,8 @@
   "en": "Moved in when your forest reached 25 trees."
  },
  "visitor.moved_in_when_a_pond_formed": {
-  "text": "Eingezogen, als dort, wo du eine Pause gemacht hast, ein Teich entstand.",
-  "en": "Moved in when a pond formed where you took a break."
+  "text": "Eingezogen, als ein Teich entstanden ist.",
+  "en": "Moved in when a pond formed."
  },
  "visitor.moved_in_when_you_kept_a": {
   "text": "Eingezogen, als du eine 30-Tage-Serie gehalten hast.",
@@ -4431,6 +4571,22 @@
   "text": "Eingezogen, als du eine 14-Tage-Serie gehalten hast.",
   "en": "Moved in when you kept a 14-day streak."
  },
+ "visitor.pine_marten": {
+  "text": "Ein Baummarder",
+  "en": "A pine marten"
+ },
+ "visitor.pine_marten_arrived": {
+  "text": "Ein Baummarder ist gekommen: Du hast an einem Tag alle fälligen Karten geschafft.",
+  "en": "A pine marten came: you finished every card due in a day."
+ },
+ "visitor.pine_marten_came": {
+  "text": "Ein Baummarder ist gekommen: Du hast an einem Tag alle fälligen Karten geschafft",
+  "en": "A pine marten came: you finished every card due in a day"
+ },
+ "visitor.pine_marten_stayed": {
+  "text": "Eingezogen, als du an einem Tag alle fälligen Karten geschafft hast.",
+  "en": "Moved in when you finished every card due in a day."
+ },
  "visitor.rabbit_kits": {
   "text": "Hasenjunge",
   "en": "Rabbit kits"
@@ -4452,32 +4608,32 @@
   "en": "A raccoon"
  },
  "visitor.raccoon_arrived": {
-  "text": "Ein Waschbär ist aufgetaucht: Dein Wald ist anderthalb Jahre alt geworden.",
-  "en": "A raccoon wandered in: your forest turned a year and a half old."
+  "text": "Ein Waschbär ist hergewandert: Du hast an 550 Tagen gelernt.",
+  "en": "A raccoon wandered in: you studied on 550 days."
  },
  "visitor.raccoon_came": {
-  "text": "Ein Waschbär ist aufgetaucht: Dein Wald ist anderthalb Jahre alt geworden",
-  "en": "A raccoon wandered in: your forest turned a year and a half old"
+  "text": "Ein Waschbär ist hergewandert: Du hast an 550 Tagen gelernt",
+  "en": "A raccoon wandered in: you studied on 550 days"
  },
  "visitor.raccoon_stayed": {
-  "text": "Eingezogen, als dein Wald anderthalb Jahre alt wurde.",
-  "en": "Moved in when your forest turned a year and a half old."
+  "text": "Eingezogen, als du an 550 Tagen gelernt hast.",
+  "en": "Moved in when you studied on 550 days."
  },
  "visitor.sea_otter": {
   "text": "Ein Seeotter",
   "en": "A sea otter"
  },
  "visitor.sea_otter_arrived": {
-  "text": "Ein Seeotter ist hergeschwommen: Du hast 20.000 Wiederholungen geschafft.",
-  "en": "A sea otter swam in: you passed 20,000 reviews."
+  "text": "Ein Seeotter ist hergeschwommen: Du hast 1.000 Wiederholungen geschafft.",
+  "en": "A sea otter swam in: you passed 1,000 reviews."
  },
  "visitor.sea_otter_came": {
-  "text": "Ein Seeotter ist hergeschwommen: Du hast 20.000 Wiederholungen geschafft",
-  "en": "A sea otter swam in: you passed 20,000 reviews"
+  "text": "Ein Seeotter ist hergeschwommen: Du hast 1.000 Wiederholungen geschafft",
+  "en": "A sea otter swam in: you passed 1,000 reviews"
  },
  "visitor.sea_otter_stayed": {
-  "text": "Eingezogen, als du 20.000 Wiederholungen geschafft hast.",
-  "en": "Moved in when you passed 20,000 reviews."
+  "text": "Eingezogen, als du 1.000 Wiederholungen geschafft hast.",
+  "en": "Moved in when you passed 1,000 reviews."
  },
  "visitor.snail": {
   "text": "Eine Schnecke",
@@ -4510,6 +4666,22 @@
  "visitor.snowy_owl_stayed": {
   "text": "Eingezogen, als du 500.000 Wiederholungen geschafft hast.",
   "en": "Moved in when you passed 500,000 reviews."
+ },
+ "visitor.stoat": {
+  "text": "Ein Hermelin",
+  "en": "A stoat in ermine"
+ },
+ "visitor.stoat_arrived": {
+  "text": "Ein Hermelin im weißen Winterfell ist gekommen: Du hast in der ersten Januarwoche gelernt.",
+  "en": "A stoat in its white winter coat came: you studied in the first week of January."
+ },
+ "visitor.stoat_came": {
+  "text": "Ein Hermelin im weißen Winterfell ist gekommen: Du hast in der ersten Januarwoche gelernt",
+  "en": "A stoat in its white winter coat came: you studied in the first week of January"
+ },
+ "visitor.stoat_stayed": {
+  "text": "Eingezogen, als du in der ersten Januarwoche gelernt hast.",
+  "en": "Moved in when you studied in the first week of January."
  },
  "visitor.swans": {
   "text": "Ein Schwanenpaar",
@@ -4564,12 +4736,12 @@
   "en": "Turtles"
  },
  "visitor.turtle_arrived": {
-  "text": "Schildkröten sind hergeschwommen: Du bist nach einem Monat Pause zurückgekommen.",
-  "en": "Turtles swam in: you came back after a month away."
+  "text": "An einem ruhigen Tag sind Schildkröten hergeschwommen.",
+  "en": "Turtles swam in on a quiet day."
  },
  "visitor.turtle_came": {
-  "text": "Schildkröten sind hergeschwommen: Du bist nach einem Monat Pause zurückgekommen",
-  "en": "Turtles swam in: you came back after a month away"
+  "text": "An einem ruhigen Tag sind Schildkröten hergeschwommen",
+  "en": "Turtles swam in on a quiet day"
  },
  "visitor.turtle_days_arrived": {
   "text": "Schildkröten sind hergeschwommen: Du hast an 365 Tagen gelernt.",
@@ -4584,8 +4756,8 @@
   "en": "Moved in when you studied on 365 days."
  },
  "visitor.turtle_stayed": {
-  "text": "Eingezogen, als du nach einem Monat Pause zurückgekommen bist.",
-  "en": "Moved in when you came back after a month away."
+  "text": "An einem ruhigen Tag eingezogen.",
+  "en": "Moved in on a quiet day."
  },
  "visitor.white_stag": {
   "text": "Der weiße Hirsch",

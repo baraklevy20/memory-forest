@@ -212,7 +212,7 @@ def _mark_cured(trees: list, cfg: dict, changed=None, dids: list | None = None) 
 
 
 def _animals(forest: dict, struck: int | None, did: int | None = None, start: str | None = None,
-             skip: frozenset = frozenset()) -> dict:
+             skip: frozenset = frozenset(), surprises: dict | None = None) -> dict:
     """The forest with every animal that has come to it, remembered per profile for each
     forest there has been (the whole of it, and the one that grew since each asteroid -
     `struck`, the day it began again - the same for each deck's own forest, `did`, and all of
@@ -238,12 +238,24 @@ def _animals(forest: dict, struck: int | None, did: int | None = None, start: st
     # (and what the milestones count besides: the streak as the heatmap has it, passing over `skip`)
     days = forest.get("milestone_days", forest.get("review_days")) or set()
     stats = forest_data.milestone_stats(
-        forest["stats"], days, skip, study_log.day_date(0, day_cutoff(mw.col)))
+        forest["stats"], days, skip, study_log.day_date(0, day_cutoff(mw.col)), surprises)
     arrived = milestones.arrivals(stats, known, None if first or settings_open() else today)
     if not settings_open() and arrived != every.get(key):
         state["animals"] = dict(every, **{key: arrived})
         save_state(state)
     return dict(forest, visitors=milestones.visitors(stats, arrived, today), milestone_stats=stats)
+
+
+def _surprise_days(cfg: dict, changed=None) -> dict:
+    """The days the surprise animals go by (study_log.load_surprise_days), from every deck the forest
+    grows from: the days before today read once a day (a sync, which may bring in old reviews,
+    forgets them), and today's afresh with each change."""
+    col, excluded, skip = mw.col, excluded_decks(cfg), phone_cards()
+    key = (day_cutoff(col), frozenset(excluded), frozenset(skip))
+    past = remembered("surprise_days", key, lambda: study_log.load_surprise_days(col.db, day_cutoff(col), excluded, skip))
+    now = remembered("surprise_today", changed and (changed, *key),
+                     lambda: study_log.load_surprise_days(col.db, day_cutoff(col), excluded, skip, today=True))
+    return {k: past[k] | now[k] for k in past}
 
 
 def _held(days: set, after: int = 1) -> frozenset:
@@ -351,7 +363,7 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
             # (the kept trees earn them from all that stands, since 1.6.0: remembered apart from the
             # ones earned from the start date alone, so the first look under it announces nothing)
             start += " kept"
-        forest = _animals(forest, struck, did, start, skip)
+        forest = _animals(forest, struck, did, start, skip, _surprise_days(cfg, changed))
     forest = dict(forest, trees=events.mark_big_days(forest["trees"]))
     extras["stagnation"] = events.stagnation(forest["trees"], reviewing, rules["grass_after"])
     if extras["stagnation"] and not test and not _new_cards_left(cfg, changed, dids):

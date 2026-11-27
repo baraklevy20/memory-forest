@@ -151,6 +151,12 @@ def phone_payload(page: dict, cfg: dict, now: _dt.datetime, script: str, real: d
         data["calendar"] = dict(data["calendar"], browse=False)
     # the layout's First alone: the phone stacks the two in that order, with no deck list to place
     # them round (web/core.js AF.arrange), so a layout changed on the computer uploads nothing
+    # the animals hidden from the field guide stay out of the phone's forest too (and its calendar's days)
+    hidden = set(data.get("hiddenVisitors") or ())
+    if hidden:
+        for key in ("visitors", "animalDays"):
+            if isinstance(data.get(key), list):
+                data[key] = [v for v in data[key] if not (isinstance(v, dict) and v.get("key") in hidden)]
     if isinstance(data.get("layout"), dict):
         data["layout"] = {"first": data["layout"].get("first", "forest")}
     data.update(

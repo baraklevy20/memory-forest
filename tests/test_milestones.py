@@ -153,5 +153,47 @@ class MoreMilestoneTests(unittest.TestCase):
         snail = rows["trees"][4]
         self.assertEqual((snail["left"], snail["more"]), (30, "30 more trees"))
         self.assertEqual({i["state"] for i in rows["surprises"]}, {"surprise"})  # nothing said of what brings them
-        self.assertEqual(g["next"][0], "frog")  # 100 reviews to go of 1,000: the nearest
+        self.assertEqual(g["next"][0], "sea_otter")  # 100 reviews to go of 1,000: the nearest
         self.assertEqual(sum(len(r["items"]) for r in g["rows"]), len(milestones.KEYS))  # every one, once
+
+
+class RoundFiveTests(unittest.TestCase):
+    def test_the_surprises_stats(self):
+        today = dt.date(2026, 3, 10)
+        ago = lambda d: (today - d).days  # noqa: E731
+        days = {ago(dt.date(2026, 1, 3)), ago(dt.date(2026, 2, 7)), ago(dt.date(2026, 2, 8)), 1}
+        s = fd.milestone_stats({}, days, frozenset(), today, {"morning": {1}, "evening": {999}, "clean": {1}, "cleared": set()})
+        self.assertEqual({k: s[k] for k in ("weekend", "january", "morning", "evening", "clean_day", "cleared_day")},
+                         {"weekend": True, "january": True, "morning": True, "evening": False, "clean_day": True, "cleared_day": False})
+        s = fd.milestone_stats({}, {ago(dt.date(2026, 2, 8)), ago(dt.date(2026, 2, 9))}, frozenset(), today)
+        self.assertFalse(s["weekend"] or s["january"])  # (a Sunday and a Monday)
+        keys = [k for k, _test in milestones.MILESTONES if _test(dict(STATS0, weekend=True, hedgehog=1, trees=100))]
+        self.assertIn("hoglets", keys)
+
+    def test_nothing_is_taken_away(self):
+        # a cabin that came by the forest's age, and bats by a streak, stay with fewer days studied
+        stats = dict(STATS0, forest_age=900, study_days=10, milestone_streak=10)
+        known = {"cabin": 5, "bats": 9}
+        out = milestones.arrivals(stats, known, 100)
+        self.assertEqual({k: out[k] for k in known}, known)
+        self.assertEqual({v["key"] for v in milestones.visitors(stats, out, 100)} >= {"cabin", "bats"}, True)
+        self.assertNotIn("cabin", milestones.arrivals(stats, {}, None))  # (newly, only by the days studied)
+
+    def test_the_cabin_and_time_rows(self):
+        stats = dict(STATS0, study_days=800, ancient=0, old=1, ponds=0)
+        have = [{"key": k, "new": False} for k in ("birdhouse", "cabin", "cabin_2", "heron", "nuthatch", "turtle", "raccoon")]
+        rows = {r["row"]: r["items"] for r in milestones.guide(stats, have)["rows"]}
+        self.assertEqual([i["key"] for i in rows["cabin"]], ["birdhouse", "cabin"] + [f"cabin_{n}" for n in range(2, 8)])
+        self.assertEqual(rows["cabin"][3]["state"], "next")
+        self.assertEqual(rows["cabin"][3]["left"], 1095 - 800)
+        time = {i["key"]: i["state"] for i in rows["time"]}
+        self.assertEqual(time, {"heron": "have", "owl": "next", "nuthatch": "have", "turtle": "have", "mushrooms": "later",
+                                "raccoon": "have", "deer_herd": "later"})
+        self.assertEqual(list(milestones.guide(stats, [])["labels"]), ["trees", "streak", "reviews", "mature", "cabin", "time", "surprises"])
+        self.assertNotIn("bats", [i["key"] for i in rows["streak"]])
+        self.assertTrue({"blackbird", "bats", "hoglets", "stoat", "hare", "pine_marten"} <= {i["key"] for i in rows["surprises"]})
+
+
+STATS0 = {"trees": 0, "reviews": 0, "longest_streak": 0, "streak": 0, "ancient": 0, "forest_age": 0, "today_reviews": 0,
+          "planted_today": False}
+

@@ -663,21 +663,13 @@
    "other": "{n} visitors"
   }
  },
- "guide.row_days_studied": {
-  "text": "学習日数",
-  "en": "Days studied"
- },
- "guide.row_forest_age": {
-  "text": "森の年齢",
-  "en": "Forest age"
+ "guide.row_cabin": {
+  "text": "小屋",
+  "en": "Cabin"
  },
  "guide.row_known_well": {
   "text": "覚えたカード",
   "en": "Known well"
- },
- "guide.row_old_trees": {
-  "text": "老木",
-  "en": "Old trees"
  },
  "guide.row_reviews": {
   "text": "復習",
@@ -690,6 +682,10 @@
  "guide.row_surprises": {
   "text": "サプライズ",
   "en": "Surprises"
+ },
+ "guide.row_time": {
+  "text": "時間",
+  "en": "Time"
  },
  "guide.row_trees": {
   "text": "木",
@@ -3630,8 +3626,8 @@
   "en": "A cabin"
  },
  "visitor.a_cabin_came_your_forest_turned": {
-  "text": "小屋ができました: 森が 1 歳に",
-  "en": "A cabin came: your forest turned one year old"
+  "text": "小屋ができました: 学習した日が 365 日",
+  "en": "A cabin came: you studied on 365 days"
  },
  "visitor.a_deer": {
   "text": "シカ",
@@ -3674,16 +3670,16 @@
   "en": "A heron"
  },
  "visitor.a_heron_came_a_pond_formed": {
-  "text": "サギが来ました: 休んだ場所に池ができました",
-  "en": "A heron came: a pond formed where you took a break"
+  "text": "サギが来ました: 池ができました",
+  "en": "A heron came: a pond formed"
  },
  "visitor.a_heron_wandered_in_a_pond": {
-  "text": "サギがやって来ました。休んだ場所に池ができました。",
-  "en": "A heron wandered in: a pond formed where you took a break."
+  "text": "サギがやって来ました。池ができました。",
+  "en": "A heron wandered in: a pond formed."
  },
  "visitor.a_little_cabin_now_stands_at": {
-  "text": "森のはずれに小さな小屋が建ちました。最初の木から 1 年です。",
-  "en": "A little cabin now stands at the edge of your forest: a year since your first tree."
+  "text": "森のはずれに小さな小屋が建ちました。学習した日が 365 日になりました。",
+  "en": "A little cabin now stands at the edge of your forest: you studied on 365 days."
  },
  "visitor.a_rabbit": {
   "text": "ウサギ",
@@ -3770,16 +3766,16 @@
   "en": "Bats"
  },
  "visitor.bats_arrived": {
-  "text": "コウモリが飛んで来ました。200 日連続の記録を達成しました。",
-  "en": "Bats flew in: you kept a 200-day streak."
+  "text": "コウモリが飛んで来ました。夜 8 時以降に学習しました。",
+  "en": "Bats flew in: you studied after 8 in the evening."
  },
  "visitor.bats_came": {
-  "text": "コウモリが飛んで来ました: 200 日連続の記録を達成",
-  "en": "Bats flew in: you kept a 200-day streak"
+  "text": "コウモリが飛んで来ました: 夜 8 時以降に学習しました",
+  "en": "Bats flew in: you studied after 8 in the evening"
  },
  "visitor.bats_stayed": {
-  "text": "200 日連続の記録を達成したときにやって来ました。",
-  "en": "Came when you kept a 200-day streak."
+  "text": "夜 8 時以降に学習したときに来ました。",
+  "en": "Came when you studied after 8 in the evening."
  },
  "visitor.bear_cubs": {
   "text": "子グマ",
@@ -3818,16 +3814,16 @@
   "en": "A birdhouse"
  },
  "visitor.birdhouse_arrived": {
-  "text": "巣箱が掛けられました。森が 生まれて 100 日になりました。",
-  "en": "A birdhouse went up: your forest turned 100 days old."
+  "text": "巣箱が掛けられました。学習した日が 100 日になりました。",
+  "en": "A birdhouse went up: you studied on 100 days."
  },
  "visitor.birdhouse_came": {
-  "text": "巣箱が掛けられました: 森が 生まれて 100 日に",
-  "en": "A birdhouse went up: your forest turned 100 days old"
+  "text": "巣箱が掛けられました: 学習した日が 100 日",
+  "en": "A birdhouse went up: you studied on 100 days"
  },
  "visitor.birdhouse_stayed": {
-  "text": "森が 生まれて 100 日になったときに掛けられました。",
-  "en": "Built when your forest turned 100 days old."
+  "text": "学習した日が 100 日になったときに掛けられました。",
+  "en": "Built when you studied on 100 days."
  },
  "visitor.bison": {
   "text": "バイソン",
@@ -3844,6 +3840,22 @@
  "visitor.bison_stayed": {
   "text": "森が 2,000 本になったときに住み着きました。",
   "en": "Moved in when your forest reached 2,000 trees."
+ },
+ "visitor.blackbird": {
+  "text": "クロウタドリ",
+  "en": "A blackbird"
+ },
+ "visitor.blackbird_arrived": {
+  "text": "クロウタドリが歌いながら来ました。朝 10 時前に学習しました。",
+  "en": "A blackbird sang in: you studied before 10 in the morning."
+ },
+ "visitor.blackbird_came": {
+  "text": "クロウタドリが歌いながら来ました: 朝 10 時前に学習しました",
+  "en": "A blackbird sang in: you studied before 10 in the morning"
+ },
+ "visitor.blackbird_stayed": {
+  "text": "朝 10 時前に学習したときに住み着きました。",
+  "en": "Moved in when you studied before 10 in the morning."
  },
  "visitor.boar": {
   "text": "イノシシ",
@@ -3878,8 +3890,8 @@
   "en": "Moved in when your forest reached 750 trees."
  },
  "visitor.built_when_your_forest_turned_one": {
-  "text": "森が 1 歳になったときに建ちました。",
-  "en": "Built when your forest turned one year old."
+  "text": "学習した日が 365 日になったときに建てられました。",
+  "en": "Built when you studied on 365 days."
  },
  "visitor.butterflies": {
   "text": "チョウ",
@@ -3896,6 +3908,102 @@
  "visitor.butterflies_stayed": {
   "text": "森が 10 本になったときにやって来ました。",
   "en": "Came when your forest reached 10 trees."
+ },
+ "visitor.cabin_2": {
+  "text": "ポーチ",
+  "en": "A porch"
+ },
+ "visitor.cabin_2_arrived": {
+  "text": "小屋にポーチができました。学習した日が 730 日になりました。",
+  "en": "The cabin got a porch: you studied on 730 days."
+ },
+ "visitor.cabin_2_came": {
+  "text": "小屋にポーチができました: 学習した日が 730 日",
+  "en": "The cabin got a porch: you studied on 730 days"
+ },
+ "visitor.cabin_2_stayed": {
+  "text": "学習した日が 730 日になったときにできました。",
+  "en": "Added when you studied on 730 days."
+ },
+ "visitor.cabin_3": {
+  "text": "石の煙突",
+  "en": "A stone chimney"
+ },
+ "visitor.cabin_3_arrived": {
+  "text": "小屋に石の煙突ができました。学習した日が 1,095 日になりました。",
+  "en": "The cabin got a stone chimney: you studied on 1,095 days."
+ },
+ "visitor.cabin_3_came": {
+  "text": "小屋に石の煙突ができました: 学習した日が 1,095 日",
+  "en": "The cabin got a stone chimney: you studied on 1,095 days"
+ },
+ "visitor.cabin_3_stayed": {
+  "text": "学習した日が 1,095 日になったときにできました。",
+  "en": "Added when you studied on 1,095 days."
+ },
+ "visitor.cabin_4": {
+  "text": "屋根の窓",
+  "en": "A window in the roof"
+ },
+ "visitor.cabin_4_arrived": {
+  "text": "小屋の屋根に窓ができました。学習した日が 1,460 日になりました。",
+  "en": "The cabin got a window in the roof: you studied on 1,460 days."
+ },
+ "visitor.cabin_4_came": {
+  "text": "小屋の屋根に窓ができました: 学習した日が 1,460 日",
+  "en": "The cabin got a window in the roof: you studied on 1,460 days"
+ },
+ "visitor.cabin_4_stayed": {
+  "text": "学習した日が 1,460 日になったときにできました。",
+  "en": "Added when you studied on 1,460 days."
+ },
+ "visitor.cabin_5": {
+  "text": "離れの部屋",
+  "en": "A side room"
+ },
+ "visitor.cabin_5_arrived": {
+  "text": "小屋に部屋が増えました。学習した日が 1,825 日になりました。",
+  "en": "The cabin got a side room: you studied on 1,825 days."
+ },
+ "visitor.cabin_5_came": {
+  "text": "小屋に部屋が増えました: 学習した日が 1,825 日",
+  "en": "The cabin got a side room: you studied on 1,825 days"
+ },
+ "visitor.cabin_5_stayed": {
+  "text": "学習した日が 1,825 日になったときにできました。",
+  "en": "Added when you studied on 1,825 days."
+ },
+ "visitor.cabin_6": {
+  "text": "小屋のバラ",
+  "en": "Roses on the cabin"
+ },
+ "visitor.cabin_6_arrived": {
+  "text": "小屋にバラが育ちました。学習した日が 2,190 日になりました。",
+  "en": "Roses grew over the cabin: you studied on 2,190 days."
+ },
+ "visitor.cabin_6_came": {
+  "text": "小屋にバラが育ちました: 学習した日が 2,190 日",
+  "en": "Roses grew over the cabin: you studied on 2,190 days"
+ },
+ "visitor.cabin_6_stayed": {
+  "text": "学習した日が 2,190 日になったときにできました。",
+  "en": "Added when you studied on 2,190 days."
+ },
+ "visitor.cabin_7": {
+  "text": "ぐるりと回るベランダ",
+  "en": "A veranda all round"
+ },
+ "visitor.cabin_7_arrived": {
+  "text": "小屋をぐるりとベランダが囲みました。学習した日が 2,555 日になりました。",
+  "en": "The cabin got a veranda all round: you studied on 2,555 days."
+ },
+ "visitor.cabin_7_came": {
+  "text": "小屋をぐるりとベランダが囲みました: 学習した日が 2,555 日",
+  "en": "The cabin got a veranda all round: you studied on 2,555 days"
+ },
+ "visitor.cabin_7_stayed": {
+  "text": "学習した日が 2,555 日になったときにできました。",
+  "en": "Added when you studied on 2,555 days."
  },
  "visitor.cranes": {
   "text": "ツルのつがい",
@@ -3998,16 +4106,16 @@
   "en": "A frog"
  },
  "visitor.frog_arrived": {
-  "text": "カエルが跳ねて来ました。復習 1,000 回を突破しました。",
-  "en": "A frog hopped in: you passed 1,000 reviews."
+  "text": "カエルが跳ねて来ました。復習 20,000 回を突破しました。",
+  "en": "A frog hopped in: you passed 20,000 reviews."
  },
  "visitor.frog_came": {
-  "text": "カエルが跳ねて来ました: 復習 1,000 回を突破",
-  "en": "A frog hopped in: you passed 1,000 reviews"
+  "text": "カエルが跳ねて来ました: 復習 20,000 回を突破",
+  "en": "A frog hopped in: you passed 20,000 reviews"
  },
  "visitor.frog_stayed": {
-  "text": "復習 1,000 回を突破したときに住み着きました。",
-  "en": "Moved in when you passed 1,000 reviews."
+  "text": "復習 20,000 回を突破したときに住み着きました。",
+  "en": "Moved in when you passed 20,000 reviews."
  },
  "visitor.geese": {
   "text": "ガン",
@@ -4057,6 +4165,22 @@
   "text": "森の誕生日に学習したときに住み着きました。",
   "en": "Moved in when you studied on your forest's birthday."
  },
+ "visitor.hare": {
+  "text": "ノウサギ",
+  "en": "A hare"
+ },
+ "visitor.hare_arrived": {
+  "text": "ノウサギが走って来ました。1 日に 20 回復習して 1 枚も忘れませんでした。",
+  "en": "A hare ran in: you did 20 reviews in a day and forgot none."
+ },
+ "visitor.hare_came": {
+  "text": "ノウサギが走って来ました: 1 日に 20 回復習して 1 枚も忘れませんでした",
+  "en": "A hare ran in: you did 20 reviews in a day and forgot none"
+ },
+ "visitor.hare_stayed": {
+  "text": "1 日に 20 回復習して 1 枚も忘れなかったときに住み着きました。",
+  "en": "Moved in when you did 20 reviews in a day and forgot none."
+ },
  "visitor.hedgehog": {
   "text": "ハリネズミ",
   "en": "A hedgehog"
@@ -4084,6 +4208,22 @@
  "visitor.heron_days_stayed": {
   "text": "学習した日が 100 日になったときに住み着きました。",
   "en": "Moved in when you studied on 100 days."
+ },
+ "visitor.hoglets": {
+  "text": "ハリネズミの子ども",
+  "en": "Hoglets"
+ },
+ "visitor.hoglets_arrived": {
+  "text": "子どもたちがハリネズミに加わりました。週末の 2 日とも学習しました。",
+  "en": "Hoglets joined the hedgehog: you studied on both days of a weekend."
+ },
+ "visitor.hoglets_came": {
+  "text": "子どもたちがハリネズミに加わりました: 週末の 2 日とも学習しました",
+  "en": "Hoglets joined the hedgehog: you studied on both days of a weekend"
+ },
+ "visitor.hoglets_stayed": {
+  "text": "週末の 2 日とも学習したときにハリネズミに加わりました。",
+  "en": "Joined the hedgehog when you studied on both days of a weekend."
  },
  "visitor.horse": {
   "text": "野生の馬",
@@ -4198,8 +4338,8 @@
   "en": "Moved in when your forest reached 25 trees."
  },
  "visitor.moved_in_when_a_pond_formed": {
-  "text": "休んだ場所に池ができたときに住み着きました。",
-  "en": "Moved in when a pond formed where you took a break."
+  "text": "池ができたときに住み着きました。",
+  "en": "Moved in when a pond formed."
  },
  "visitor.moved_in_when_you_kept_a": {
   "text": "30 日連続の記録を達成したときに住み着きました。",
@@ -4297,6 +4437,22 @@
   "text": "14 日連続の記録を達成したときに住み着きました。",
   "en": "Moved in when you kept a 14-day streak."
  },
+ "visitor.pine_marten": {
+  "text": "マツテン",
+  "en": "A pine marten"
+ },
+ "visitor.pine_marten_arrived": {
+  "text": "マツテンが来ました。1 日の期日のカードをすべて終えました。",
+  "en": "A pine marten came: you finished every card due in a day."
+ },
+ "visitor.pine_marten_came": {
+  "text": "マツテンが来ました: 1 日の期日のカードをすべて終えました",
+  "en": "A pine marten came: you finished every card due in a day"
+ },
+ "visitor.pine_marten_stayed": {
+  "text": "1 日の期日のカードをすべて終えたときに住み着きました。",
+  "en": "Moved in when you finished every card due in a day."
+ },
  "visitor.rabbit_kits": {
   "text": "子ウサギ",
   "en": "Rabbit kits"
@@ -4318,32 +4474,32 @@
   "en": "A raccoon"
  },
  "visitor.raccoon_arrived": {
-  "text": "アライグマがやって来ました。森が 1 歳半になりました。",
-  "en": "A raccoon wandered in: your forest turned a year and a half old."
+  "text": "アライグマがやって来ました。学習した日が 550 日になりました。",
+  "en": "A raccoon wandered in: you studied on 550 days."
  },
  "visitor.raccoon_came": {
-  "text": "アライグマがやって来ました: 森が 1 歳半に",
-  "en": "A raccoon wandered in: your forest turned a year and a half old"
+  "text": "アライグマがやって来ました: 学習した日が 550 日",
+  "en": "A raccoon wandered in: you studied on 550 days"
  },
  "visitor.raccoon_stayed": {
-  "text": "森が 1 歳半になったときに住み着きました。",
-  "en": "Moved in when your forest turned a year and a half old."
+  "text": "学習した日が 550 日になったときに住み着きました。",
+  "en": "Moved in when you studied on 550 days."
  },
  "visitor.sea_otter": {
   "text": "ラッコ",
   "en": "A sea otter"
  },
  "visitor.sea_otter_arrived": {
-  "text": "ラッコが泳いで来ました。復習 20,000 回を突破しました。",
-  "en": "A sea otter swam in: you passed 20,000 reviews."
+  "text": "ラッコが泳いで来ました。復習 1,000 回を突破しました。",
+  "en": "A sea otter swam in: you passed 1,000 reviews."
  },
  "visitor.sea_otter_came": {
-  "text": "ラッコが泳いで来ました: 復習 20,000 回を突破",
-  "en": "A sea otter swam in: you passed 20,000 reviews"
+  "text": "ラッコが泳いで来ました: 復習 1,000 回を突破",
+  "en": "A sea otter swam in: you passed 1,000 reviews"
  },
  "visitor.sea_otter_stayed": {
-  "text": "復習 20,000 回を突破したときに住み着きました。",
-  "en": "Moved in when you passed 20,000 reviews."
+  "text": "復習 1,000 回を突破したときに住み着きました。",
+  "en": "Moved in when you passed 1,000 reviews."
  },
  "visitor.snail": {
   "text": "カタツムリ",
@@ -4376,6 +4532,22 @@
  "visitor.snowy_owl_stayed": {
   "text": "復習 500,000 回を突破したときに住み着きました。",
   "en": "Moved in when you passed 500,000 reviews."
+ },
+ "visitor.stoat": {
+  "text": "冬毛のオコジョ",
+  "en": "A stoat in ermine"
+ },
+ "visitor.stoat_arrived": {
+  "text": "白い冬毛のオコジョが来ました。1 月の最初の週に学習しました。",
+  "en": "A stoat in its white winter coat came: you studied in the first week of January."
+ },
+ "visitor.stoat_came": {
+  "text": "白い冬毛のオコジョが来ました: 1 月の最初の週に学習しました",
+  "en": "A stoat in its white winter coat came: you studied in the first week of January"
+ },
+ "visitor.stoat_stayed": {
+  "text": "1 月の最初の週に学習したときに住み着きました。",
+  "en": "Moved in when you studied in the first week of January."
  },
  "visitor.swans": {
   "text": "ハクチョウのつがい",
@@ -4430,12 +4602,12 @@
   "en": "Turtles"
  },
  "visitor.turtle_arrived": {
-  "text": "カメが泳いで来ました。1 か月ぶりに戻ってきました。",
-  "en": "Turtles swam in: you came back after a month away."
+  "text": "静かな日に、カメが泳いで来ました。",
+  "en": "Turtles swam in on a quiet day."
  },
  "visitor.turtle_came": {
-  "text": "カメが泳いで来ました: 1 か月ぶりに復帰",
-  "en": "Turtles swam in: you came back after a month away"
+  "text": "静かな日に、カメが泳いで来ました",
+  "en": "Turtles swam in on a quiet day"
  },
  "visitor.turtle_days_arrived": {
   "text": "カメが泳いで来ました。学習した日が 365 日になりました。",
@@ -4450,8 +4622,8 @@
   "en": "Moved in when you studied on 365 days."
  },
  "visitor.turtle_stayed": {
-  "text": "1 か月ぶりに戻ってきたときに住み着きました。",
-  "en": "Moved in when you came back after a month away."
+  "text": "静かな日に住み着きました。",
+  "en": "Moved in on a quiet day."
  },
  "visitor.white_stag": {
   "text": "白い雄ジカ",

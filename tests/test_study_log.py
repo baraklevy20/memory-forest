@@ -309,6 +309,45 @@ class FreeDayTests(unittest.TestCase):
         self.assertEqual(self.free([(10, -600)], queue=1), [])
 
 
+class SurpriseDayTests(unittest.TestCase):
+    """The days the 1.8 surprises go by (study_log.load_surprise_days)."""
+
+    def surprises(self, reviews, today=False):
+        """`reviews`: (days ago, hour, ease, ivl) on card 1, due again ivl days on"""
+        import sqlite3
+        con = sqlite3.connect(":memory:")
+        self.addCleanup(con.close)
+        con.executescript("""
+            create table cards (id integer, nid integer, did integer, odid integer, type integer, queue integer, ivl integer, data text,
+                                due integer, odue integer);
+            create table revlog (id integer, cid integer, ease integer, type integer, ivl integer, lastIvl integer, factor integer default 2500, time integer default 0);
+            insert into cards values (1, 1, 10, 0, 2, 2, 30, '{}', 0, 0);
+        """)
+        for n, (days, hour, ease, ivl) in enumerate(reviews):
+            con.execute("insert into revlog (id, cid, ease, type, ivl, lastIvl) values (?, 1, ?, 1, ?, 0)", (ms(days, hour) + n, ease, ivl))
+
+        class DB:
+            def all(self, q, *a): return con.execute(q, a).fetchall()
+        return study_log.load_surprise_days(DB(), CUTOFF, today=today)
+
+    def test_by_the_clock(self):
+        got = self.surprises([(5, 8, 3, 30), (4, 21, 3, 30), (3, 2, 3, 30), (2, 12, 3, 30), (0, 9, 3, 30)])
+        self.assertEqual(got["morning"], {5})  # (today's is read on its own)
+        self.assertEqual(got["evening"], {4})  # (21:00, and 2:00 the night after: still that day)
+        self.assertEqual(self.surprises([(0, 9, 3, 30), (0, 22, 3, 30)], today=True)["morning"], {0})
+
+    def test_a_day_with_no_again_and_twenty_reviews(self):
+        got = self.surprises([(6, 12, 3, 1)] * 20 + [(5, 12, 3, 1)] * 19 + [(4, 12, 1, 1)] + [(4, 12, 3, 1)] * 20)
+        self.assertEqual(got["clean"], {6})
+
+    def test_a_day_that_finished_everything_due(self):
+        # due 6 days ago and answered then (due in 2), answered late 3 days ago: 4 days ago it was left due
+        got = self.surprises([(8, 12, 3, 2), (6, 12, 3, 2), (3, 12, 3, 30)])
+        self.assertEqual(got["cleared"], {6, 3})
+        # a day of a card answered before it fell due is no day of all done
+        self.assertEqual(self.surprises([(8, 12, 3, 30), (6, 12, 3, 30)])["cleared"], set())
+
+
 class DayTimeTests(unittest.TestCase):
     """The time each day's reviews took (study_log.load_day_time)."""
 

@@ -243,6 +243,24 @@ def load_free_days(db, day_cutoff: int, dids: list | None, excluded: Iterable | 
     then until the next day you studied anything: suspending an overdue card, or a deck deleted
     and left behind, never makes days away look like days with nothing due."""
     _in_decks, only = _filters(dids, excluded, skip)
+    found = _due_levels(db, day_cutoff, only)
+    if found is None:
+        return []
+    oldest, studied, due = found
+    runs, level = [], 0
+    for d in range(0, oldest + 1):
+        level += due[d]
+        if d not in studied and level <= 0:
+            if runs and runs[-1][0] == d - 1:
+                runs[-1][0] = d
+            else:
+                runs.append([d, d])
+    return runs[::-1]
+
+
+def _spans(day_cutoff: int, only: str) -> tuple:
+    """SQL for each answer (as days ago): its day, the day it set the card due on, and the card's
+    next answer's day; and the SQL for a review's day."""
     # each answer's day, the day it set the card due on, and the card's next answer's day (all as
     # days ago), worked out by the database: a big collection has hundreds of thousands
     day = f"(({int(day_cutoff)} - 1 - id / 1000) / {DAY_SECS})"
@@ -252,9 +270,17 @@ def load_free_days(db, day_cutoff: int, dids: list | None, excluded: Iterable | 
     spans = (f"select cid, {day} as d, case when ivl > 0 then {day} - ivl "
              f"when ivl < 0 then ({int(day_cutoff)} - 1 - id / 1000 + ivl) / {DAY_SECS} end as due_on, "
              f"lead({day}) over (partition by cid order by id) as next from revlog not indexed where id < {int(day_cutoff) * 1000} and not {PREVIEW}{only}")
+    return day, spans
+
+
+def _due_levels(db, day_cutoff: int, only: str):
+    """(the oldest day, the days studied, and for each day as days ago the change in how many cards
+    are due from it: summed from today back, how many are due on each) - see load_free_days - or
+    None with no review log."""
+    day, spans = _spans(day_cutoff, only)
     oldest = db.all(f"select max({day}) from revlog where id < ? and not {PREVIEW}{only}", day_cutoff * 1000)[0][0]
     if oldest is None:
-        return []
+        return None
     studied = {d for (d,) in db.all(f"select distinct {day} from revlog where {ANSWERED} and id < ?{only}",
                                     day_cutoff * 1000)}
     # due from due_on back to the day after the next answer, or (its last answer) to today while
@@ -274,15 +300,50 @@ def load_free_days(db, day_cutoff: int, dids: list | None, excluded: Iterable | 
                 continue
         due[newer] += n
         due[older + 1] -= n
-    runs, level = [], 0
-    for d in range(0, oldest + 1):
-        level += due[d]
-        if d not in studied and level <= 0:
-            if runs and runs[-1][0] == d - 1:
-                runs[-1][0] = d
-            else:
-                runs.append([d, d])
-    return runs[::-1]
+    return oldest, studied, due
+
+
+def load_surprise_days(db, day_cutoff: int, excluded: Iterable | None = None, skip: Iterable | None = None,
+                       today: bool = False) -> dict:
+    """The days (as days ago) the 1.8 surprises go by, for the whole collection but the `excluded`
+    decks and the `skip` cards, by the clock (local time, not Anki's day, which starts at 4:00):
+      morning  a review from 4:00 to before 10:00
+      evening  a review at 20:00 or later (or before 4:00: still the night)
+      clean    20 reviews or more and not one answered Again (today left out: it isn't over)
+      cleared  a day that finished everything due: some card due that day was reviewed, and at the
+               day's end none was left due (load_free_days's count of what was due, read for a day
+               studied rather than one away; today left out)
+    The days before today, or with `today` today's alone (its morning and evening: read from the
+    day's own reviews, so a redraw after a review never reads the whole log again)."""
+    _in_decks, only = _filters(None, excluded, skip)
+    day = f"(({int(day_cutoff)} - 1 - id / 1000) / {DAY_SECS})"
+    hour = "cast(strftime('%H', id / 1000, 'unixepoch', 'localtime') as integer)"
+    rows = db.all(f"select {day}, sum({hour} between 4 and 9), sum({hour} >= 20 or {hour} < 4), count(), sum(ease = 1), "
+                  f"sum(type = 1) from revlog where {ANSWERED} and id >= ? and id < ?{only} group by 1",
+                  *(((int(day_cutoff) - DAY_SECS) * 1000, int(day_cutoff) * 1000) if today else (0, (int(day_cutoff) - DAY_SECS) * 1000)))
+    out = {"morning": set(), "evening": set(), "clean": set(), "cleared": set()}
+    reviewed = set()
+    for d, morning, evening, n, again, reviews in rows:
+        if morning:
+            out["morning"].add(d)
+        if evening:
+            out["evening"].add(d)
+        if d and n >= 20 and not again:
+            out["clean"].add(d)
+        if reviews:
+            reviewed.add(d)
+    found = None if today else _due_levels(db, day_cutoff, only)
+    if found is not None:
+        # (and the days a card was answered on or after the day it fell due: something was due)
+        _day, spans = _spans(day_cutoff, only)
+        reviewed &= {d for (d,) in db.all(f"select distinct next from ({spans}) where next is not null and due_on >= next")}
+        oldest, _studied, due = found
+        level = 0
+        for d in range(0, oldest + 1):
+            level += due[d]
+            if d and d in reviewed and level <= 0:
+                out["cleared"].add(d)
+    return out
 
 
 def load_deleted_cards(db, day_cutoff: int, excluded: Iterable | None = None, skip: Iterable | None = None) -> dict:

@@ -156,10 +156,12 @@ function todays(env) {
   const families = {};
   for (const v of list) { const s = VISITORS[v.key]; if (s && s.place === 'family' && have.has(s.family_of)) families[s.family_of] = v.key; }
   const fresh = v => !!v.new || (typeof v.since === 'number' && v.since >= 0 && v.since < FRESH_DAYS);
+  // (the cabin's stages are the cabin's look, not animals of their own: the highest one stands)
+  env.cabinStage = Math.max(1, ...list.map(v => /^cabin_(\d)$/.exec(v.key)).filter(Boolean).map(m => +m[1]));
   const by = {};
   for (const v of list) {
     const place = placeOf(v.key);
-    if (place === 'family') continue;
+    if (place === 'family' || place === 'stage') continue;
     if (place === 'night' && !NIGHT_TIMES.includes(env.mood.time)) continue;
     (by[place] = by[place] || []).push(v);
   }
@@ -184,9 +186,19 @@ const drawnSprite = (env, key) => {
   const own = AF.envOf(env).visitorSprites;
   if (own && own[key]) return own[key];
   const fam = env.families && env.families[key];
+  if (env.ashore && env.ashore.has(key)) return ashoreOf(VISITORS[key]);
   return (fam && VISITORS[fam]) || VISITORS[key];
 };
 AF.drawnVisitorSprite = drawnSprite;
+/* A water animal in a scene with no water to be on (no lake, no pond) comes ashore, `ashore`: it lives
+ * on the front line among the walkers, with what `ashore` changes (the otter's frames on its back,
+ * staying put; the turtles walking slowly). Made once for each. */
+const ASHORE = new WeakMap();
+const ashoreOf = spr => { let a = ASHORE.get(spr); if (!a) ASHORE.set(spr, a = Object.assign({}, spr, { place: 'front', kind: null, where: null, stays: true, walk: 0 }, spr.ashore)); return a; };
+// (where each animal lives is chosen before the land is drawn, which is when the lake says where its
+// water is: so by the landscape, a scenery's own lake (`ownLake`), and the ponds)
+const WET_LANDS = new Set(['lake']);
+AF.sceneHasWater = env => WET_LANDS.has(env.mood.landscape) || !!AF.envOf(env).ownLake || (env.placed || []).some(p => p.it.pond && p.it.first);
 
 // which tree (or pond) each animal living in the forest took in the whole forest's view, by
 // forest: zoomed in (web/visit.js) it stays there, rather than choosing again among the trees
@@ -196,6 +208,8 @@ const hostId = it => it.pond ? 'pond' + it.group : 'tree' + it.index;
 // the perched birds and the small animals at a tree's foot that move (drawn over the land each
 // frame, not painted into it) sit on trees of the front rows only, so nothing stands before them
 const OVER_LAND_ROWS = 1;
+// a grazer stands GRAZE_AT px right of its tree (its middle), and wants GRAZE_SEEN px clear before it
+const GRAZE_AT = 9, GRAZE_SEEN = 10;
 
 /* Which tree (or pond) each animal living in the forest takes, of `trees` in sight: the
  * same all day. `out`: today's animals in each place. */
@@ -221,11 +235,15 @@ function chooseHosts(env, out, trees, open) {
     if (pool.length) inForest[key] = { host: any(pool), over: true };
   }
   // (the snowy owl, the newest of the tree birds, on an old tree too when there is one free)
+  // the grazers just behind the front row, where a gap between its trunks lets them be seen: by a
+  // tree with no nearer tree standing before the stretch they graze (GRAZE_SEEN px either side)
   const band = (lo, hi) => trees.filter(p => p.it.fromFront >= lo && p.it.fromFront <= hi);
-  for (const [key, lo, hi] of [['deer', 2, 4], ['stag', 4, 6], ['white_stag', 3, 5]]) {
+  const seen = h => !trees.some(p => p.it.fromFront < h.it.fromFront && Math.abs(p.x - (h.x + GRAZE_AT)) < GRAZE_SEEN * Math.max(0.6, p.s || 1));
+  for (const [key, lo, hi] of [['deer', 1, 2], ['stag', 1, 3], ['white_stag', 1, 2]]) {
     if (!keysIn('grazing').includes(key)) continue;
     // never on a tree another animal already took
-    const pool = free(band(lo, hi)).length ? free(band(lo, hi)) : free(band(0, 2));
+    const near = free(band(lo, hi)).length ? free(band(lo, hi)) : free(band(0, 2)), open = near.filter(seen);
+    const pool = open.length ? open : near;
     if (pool.length) inForest[key] = { host: any(pool), graze: true };
   }
   return inForest;
@@ -251,10 +269,13 @@ AF.placeVisitors = function (env) {
   else inForest = chooseHosts(env, out, trees, open);
   if (!env.layout.cam) hostsOf.set(env.data, Object.fromEntries(Object.entries(inForest).map(([k, s]) => [k, { id: hostId(s.host.it), graze: s.graze, over: s.over }])));
   for (const k of Object.keys(inForest)) if (!inForest[k]) delete inForest[k];
-  // at the front: those that live there (and the first ten's that found no tree, as they always did)
+  env.ashore = new Set();
+  if (!AF.sceneHasWater(env)) for (const v of out.water || []) if ((VISITORS[v.key] || {}).ashore) env.ashore.add(v.key);
+  // at the front: those that live there (and the first ten's that found no tree, as they always did;
+  // and the water's come ashore)
   const hosted = new Set(Object.keys(inForest));
   const front = (out.front || []).slice();
-  for (const v of (out.trees || []).concat(out.feet || [], out.grazing || [], out.water || [])) if (!hosted.has(v.key) && PLACE[v.key]) front.push(v);
+  for (const v of (out.trees || []).concat(out.feet || [], out.grazing || [], out.water || [])) if (!hosted.has(v.key) && (PLACE[v.key] || env.ashore.has(v.key))) front.push(v);
   env.inForest = inForest; env.frontVisitors = front;
   env.flyers = (out.sky || []).filter(v => !VISITORS[v.key].skein && (VISITORS[v.key] || {}).flies);
   env.skeins = (out.sky || []).filter(v => VISITORS[v.key].skein);
@@ -293,6 +314,8 @@ AF.placeVisitors = function (env) {
  * then its last frame (a glance, a nibble), as the first ten always did; still, its first. */
 function restFrame(spr, env, t, i) {
   if (env.still || AF.LOOP) return spr.frames[0];
+  // (a bird that sings in bursts, `singsAt`: only at those times of day; quiet otherwise)
+  if (spr.singsAt && !spr.singsAt.includes(env.mood.time)) return spr.frames[0];
   if (spr.idle && spr.idle.length) {
     const total = spr.idle.reduce((n, [, s]) => n + s, 0);
     let q = ((t + i * 3.7) % total + total) % total;
@@ -312,6 +335,8 @@ function drawOverLand(g, env, t) {
     let x0, y0;
     if (spr.place === 'trees' && spr.perch === 'trunk') { x0 = Math.round(p.x) - fw + 1; y0 = Math.round(p.y - h * 0.32 - fh / 2); }
     else if (spr.place === 'trees') { x0 = Math.round(p.x + 0.5 - fw / 2); y0 = Math.round(p.y - h - fh + 3); }
+    // (a wide one, the fairy ring, round the trunk itself: beside it, it reached the next tree)
+    else if (fw > FEET_WIDE) { x0 = Math.round(p.x + 0.5 - fw / 2); y0 = Math.round(p.y - fh + 2); }
     else { x0 = Math.round(p.x) + (AF.trunkRight ? AF.trunkRight(p, env) : 1) + 1; y0 = Math.round(p.y - fh + 1); }
     const fy = y0 + fh;
     AF.scaledAt(g, k, x0, fy, () => {
@@ -323,6 +348,7 @@ function drawOverLand(g, env, t) {
 }
 /* the butterflies: their flower at the foot of the tree, and two of them about it (the second in
  * its own colours), settling on it now and then; at night, still on it */
+const FEET_WIDE = 14;
 const FLUTTER_EVERY = 18, FLUTTER_REST = 6;
 function flutter(g, env, spr, x0, fy, t, color) {
   const fl = spr.flower || [];
@@ -394,8 +420,8 @@ function waterOf(env) {
 const WATER_HOME = [0.3, 0.68], WATER_REACH = 0.07, WATER_REST = 7, WATER_REFLECT = 0.28;
 function waterOut(env) {
   if (env.waterOut) return env.waterOut;
-  const spots = waterOf(env), cap = env.data.allVisitors ? Infinity : CAPS.water - (env.inForest.heron ? 1 : 0);
-  const out = (env.visitorsOut.water || []).filter(v => v.key !== 'heron' && VISITORS[v.key].where).slice(0, spots.length ? cap : 0);
+  const spots = waterOf(env), cap = spots.length && !spots[0].lake ? 1 : env.data.allVisitors ? Infinity : CAPS.water - (env.inForest.heron ? 1 : 0);
+  const out = (env.visitorsOut.water || []).filter(v => v.key !== 'heron' && VISITORS[v.key].where && !env.ashore.has(v.key)).slice(0, spots.length ? cap : 0);
   return (env.waterOut = out.map((v, i) => ({ v, at: spots[0].lake ? spots[0] : spots[i % spots.length], i })));
 }
 function toAndFro(t, a, b, speed) {
@@ -405,6 +431,137 @@ function toAndFro(t, a, b, speed) {
   if (q < 2 * leg + WATER_REST) { const k = (q - leg - WATER_REST) / leg; return { x: b + (a - b) * k, dist: len + k * len, dir: -1, moving: true }; }
   return { x: a, dist: 2 * len, dir: -1, moving: false };
 }
+/* ---- the turtles that wade in (kind 'wade') and the frog on its pads (kind 'pads') ---- */
+// a few bottom rows of a frame under the water: the rows above it, and a waterline (v at its ends,
+// V under the body) where it meets the water; swimming, a short wake (v . v) trails behind it.
+// Made once per frame, sink and wake (paintSprite keeps its canvases by the rows' own array).
+const SUNK = new WeakMap(), WAKE_PAD = 5;
+function sunkRows(rows, sink, wake) {
+  let m = SUNK.get(rows); if (!m) SUNK.set(rows, m = new Map());
+  const key = sink + (wake ? 'w' + wake : ''); let out = m.get(key);
+  if (out) return out;
+  const w = Math.max(...rows.map(r => r.length)), keep = rows.slice(0, rows.length - sink).map(r => '.'.repeat(WAKE_PAD) + r.padEnd(w, '.'));
+  const last = keep[keep.length - 1], cols = [...last].map((c, i) => c === '.' ? -1 : i).filter(i => i >= 0);
+  const a = cols[0], b = cols[cols.length - 1];
+  const line = [...last].map((_, i) => i === a - 1 || i === b + 1 ? 'v' : i >= a && i <= b ? 'V' : '.');
+  if (wake) { line[a - 3] = 'v'; if (wake === 2) line[a - 5] = 'v'; }
+  out = keep.concat([line.join('')]); m.set(key, out); return out;
+}
+// one drawn piece, where the camera sees (x, feet y): as drawWaterAnimals does
+function drawPiece(g, env, rows, pal, color, x, y, flip, reflect) {
+  const at = AF.visitProject(env, x, y); if (!at) return null;
+  const k = AF.visitK(null, at.k), fw = rows[0].length, x0 = Math.round(at.x - fw / 2), fy = Math.round(at.y), y0 = fy - rows.length;
+  AF.scaledAt(g, k, at.x, fy, () => {
+    if (reflect) { g.globalAlpha = WATER_REFLECT; paintSprite(g, rows.slice(0, -1).reverse().map(r => r.replace(/[vV]/g, '.')), x0, fy, pal, color, flip); g.globalAlpha = 1; }
+    paintSprite(g, rows, x0, y0, pal, color, flip);
+  });
+  return { x0: Math.round(at.x - fw * k / 2), y0: fy - rows.length * k, x1: Math.round(at.x + fw * k / 2), y1: fy };
+}
+/* along a looped route of points {x, y, sink, rest}: where it is at `t`, how far it has gone, which
+ * way it faces; land legs at `walk`, water legs (both ends sunk) at `swim` pixels a second */
+function alongRoute(pts, t, walk, swim) {
+  const legs = pts.map((p, j) => { const q = pts[(j + 1) % pts.length], len = Math.hypot(q.x - p.x, q.y - p.y);
+    return { p, q, len, dur: len / (p.sink && q.sink ? swim : walk) }; });
+  const total = legs.reduce((n, l) => n + l.dur + (l.q.rest || 0), 0);
+  let r = ((t % total) + total) % total, gone = 0, dir = 1;
+  for (const l of legs) {
+    if (Math.abs(l.q.x - l.p.x) > 0.5) dir = l.q.x > l.p.x ? 1 : -1;
+    if (r < l.dur) { const k = r / l.dur; return { x: l.p.x + (l.q.x - l.p.x) * k, y: l.p.y + (l.q.y - l.p.y) * k, sink: l.p.sink + (l.q.sink - l.p.sink) * k, dist: gone + l.len * k, dir, moving: true }; }
+    r -= l.dur; gone += l.len;
+    if (r < (l.q.rest || 0)) return { x: l.q.x, y: l.q.y, sink: l.q.sink, dist: gone, dir: l.q.face || dir, moving: false, rested: r };
+    r -= l.q.rest || 0;
+  }
+  return { x: pts[0].x, y: pts[0].y, sink: pts[0].sink, dist: 0, dir: 1, moving: false, rested: 0 };
+}
+const pondHalf = (at, y) => { const ry = (at.y1 - at.y0) / 2, dy = (y - (at.y0 + ry)) / ry; return (at.x1 - at.x0) / 2 * Math.sqrt(Math.max(0, 1 - dy * dy)); };
+/* the turtle's route on this water: `v` A in and back at one spot, B across to another bank (and
+ * back next time), C out to its log to bask (a pond has no room for a log: as A) */
+// its home on the lake's bank: its usual spot, or the first free one along the lake, never in a
+// stretch the scenery keeps clear (its whole round, from 30 px left to 60 px right of home)
+const WADER_HOMES = [0.68, 0.3, 0.45, 0.15, 0.82];
+function waderHome(env, i) {
+  const tries = [WATER_HOME[i % WATER_HOME.length]].concat(WADER_HOMES);
+  for (const f of tries) { const x = Math.round(env.W * f); if (!inClear(env, x - 30, x + 60) && x + 60 < env.W) return x; }
+  return Math.round(env.W * tries[0]);
+}
+function wadeRoute(env, at, spr, v, i) {
+  const S = spr.wade.sink, busyK = busy(env) ? 0.25 : 1, R = n => n * busyK;
+  if (at.lake) {
+    const land = frontY(env), y0 = at.y0, hx = waderHome(env, i);
+    const bank = (x, rest, face) => ({ x, y: land, sink: 0, rest, face }), edge = x => ({ x, y: y0 + 1, sink: 0 }), wet = (x, dy = 5, rest) => ({ x, y: y0 + dy, sink: S, rest });
+    if (v === 'B') return [bank(hx - 28, R(40)), edge(hx - 22), wet(hx - 16), wet(hx, 9), wet(hx + 16), edge(hx + 22), bank(hx + 28, R(40), -1), edge(hx + 22), wet(hx + 16), wet(hx, 9), wet(hx - 16), edge(hx - 22)];
+    if (v === 'C') { const lx = hx + 36, ly = y0 + 10;
+      return [bank(hx, R(30)), edge(hx + 6), wet(hx + 12), wet(lx - 22, 10), { x: lx - 12, y: ly - 4, sink: 0, rest: R(45) }, wet(lx - 22, 11), wet(hx + 14, 6), edge(hx + 8)]; }
+    return [bank(hx, R(40)), edge(hx + 6), wet(hx + 12), wet(hx + 34, 8), wet(hx + 50, 7, R(8)), wet(hx + 30, 10), wet(hx + 14, 5), edge(hx + 7)];
+  }
+  // a pond: on a bank row in its nearer half, from the side with room, or across it (B)
+  const y = Math.round(at.cy + (at.y1 - at.y0) * 0.2), half = pondHalf(at, y), side = at.x1 + 16 < env.W ? 1 : -1;
+  const e = s => at.cx + s * half, bank = (s, rest) => ({ x: e(s) + s * 9, y, sink: 0, rest, face: -s }), edge = s => ({ x: e(s) + s * 3, y, sink: 0 }), wet = (s, d, rest) => ({ x: e(s) - s * d, y, sink: S, rest });
+  if (v === 'B') return [bank(side, R(40)), edge(side), wet(side, 4), wet(-side, 4), edge(-side), bank(-side, R(40)), edge(-side), wet(-side, 4), wet(side, 4), edge(side)];
+  return [bank(side, R(40)), edge(side), wet(side, 4), wet(side, Math.max(5, half), R(6)), wet(side, 4)];
+}
+function drawWader(g, env, t, spr, v, at, i, color) {
+  const vari = spr.wade.variant || 'A', pts = wadeRoute(env, at, spr, vari, i), u = env.u;
+  if (vari === 'C' && at.lake && spr.wade.log) drawPiece(g, env, spr.wade.log, spr.pal, color, waderHome(env, i) + 36 + 4, at.y0 + 10, false, true);
+  const m = env.still || AF.LOOP ? Object.assign({}, pts[0], { dist: 0, dir: 1, moving: false, rested: 0 }) : alongRoute(pts, t + i * 13, (spr.wade.walk || 1.6) * u, (spr.wade.swim || 2) * u);
+  const sink = Math.round(m.sink), S = spr.wade.sink, swimming = sink >= S, step = Math.floor(m.dist / ((spr.stride || 4) * u));
+  let rows;
+  if (m.moving) rows = swimming ? spr.frames[spr.wade.frames[step % 2]] : spr.frames[step % 2];
+  else rows = swimming ? spr.frames[spr.wade.frames[0]] : restFrame(spr, env, m.rested || 0, i);
+  if (sink > 0) rows = sunkRows(rows, swimming ? S : sink, swimming && m.moving ? 1 + (Math.floor(m.dist / 3) % 2) : 0);
+  // (the wake pads the tail side: centred on the body, not on the padding)
+  const pad = sink > 0 ? WAKE_PAD : 0, flip = m.dir < 0, x = m.x + (flip ? 1 : -1) * pad / 2;
+  const box = drawPiece(g, env, rows, spr.pal, color, x, m.y + (sink > 0 ? 1 : 0), flip, at.lake && sink > 0);
+  if (box) env.visitorBoxes.push(Object.assign({ v }, box));
+}
+/* the frog: its pads stay put; it sits (its throat going), now and then a fly comes round and its
+ * tongue takes it, now and then it hops to another pad (an arc, a ring of ripples where it lands).
+ * Its acts loop: `v` A home on the flower pad and out to another and back, B two pads to and fro,
+ * C round all three in turn */
+const FROG_ACTS = {
+  A: [['sit', 14], ['fly', 6], ['sit', 10], ['hop', 1], ['sit', 16], ['fly', 6], ['sit', 8], ['hop', 0], ['sit', 12], ['hop', 2], ['sit', 14], ['hop', 0]],
+  B: [['sit', 14], ['fly', 6], ['sit', 10], ['hop', 1], ['sit', 14], ['fly', 6], ['sit', 8], ['hop', 0]],
+  C: [['sit', 14], ['hop', 1], ['sit', 12], ['fly', 6], ['sit', 8], ['hop', 2], ['sit', 14], ['hop', 1], ['sit', 10], ['fly', 6], ['hop', 0]],
+};
+const HOP_T = 0.7, CROUCH_T = 0.35, RING_T = 1.4, FLICK_T = 0.3;
+function frogPads(env, at, i, n) {
+  if (at.lake) { const cx = Math.round(env.W * WATER_HOME[i % WATER_HOME.length]), by = at.y0 + 11; return [[cx, by], [cx + 15, by - 2], [cx - 14, by + 3]].slice(0, n); }
+  const by = Math.round(at.cy + (at.y1 - at.y0) * 0.25), reach = Math.max(4, pondHalf(at, by) - 5);
+  return [[at.cx - reach * 0.1, by], [at.cx + reach * 0.75, by - 1], [at.cx - reach * 0.8, by + 1]].slice(0, n).map(([x, y]) => [Math.round(x), y]);
+}
+function drawPadFrog(g, env, t, spr, v, at, i, color) {
+  const vari = !at.lake ? 'B' : spr.pads.variant || 'A', acts = FROG_ACTS[vari] || FROG_ACTS.A;
+  const pads = frogPads(env, at, i, vari === 'B' ? 2 : 3), F = spr.pads.frames, k = busy(env) ? 0.3 : 1;
+  pads.forEach(([x, y], n) => drawPiece(g, env, n ? spr.pads.pad : spr.pads.flower, spr.pal, color, x + (n ? 0 : 2), y + 1, n === 2));
+  // where in its loop: the pad it is on, the act, the time into it
+  const len = ([a, s]) => a === 'sit' ? s * k : a === 'fly' ? s * k + FLICK_T + 1 : CROUCH_T + HOP_T + RING_T;
+  const total = acts.reduce((n, a) => n + len(a), 0);
+  let r = env.still || AF.LOOP ? 0 : ((t + i * 7) % total + total) % total, pad = acts[acts.length - 1][0] === 'hop' ? acts[acts.length - 1][1] : 0, act = acts[0];
+  for (const a of acts) { if (r < len(a)) { act = a; break; } r -= len(a); if (a[0] === 'hop') pad = a[1]; }
+  const [px, py] = pads[pad % pads.length]; let x = px, y = py - 1, rows = spr.frames[F.sit[Math.floor(t / 0.3) % 9 === 0 ? 1 : 0]], flip = false;
+  if (act[0] === 'hop') {
+    const [tx, ty] = pads[act[1] % pads.length]; flip = tx < px;
+    if (r < CROUCH_T) rows = spr.frames[F.crouch];
+    else if (r < CROUCH_T + HOP_T) { const q = (r - CROUCH_T) / HOP_T; x = px + (tx - px) * q; y = py - 1 + (ty - py) * q - Math.round(Math.sin(q * Math.PI) * spr.pads.hop); rows = spr.frames[F.leap]; }
+    else { x = tx; y = ty - 1; if (r < CROUCH_T * 2 + HOP_T) rows = spr.frames[F.crouch]; }
+    // ripples where it lands, spreading and gone
+    const since = r - CROUCH_T - HOP_T;
+    if (since >= 0 && since < RING_T) drawPiece(g, env, drawRing(Math.floor(5 + since * 4)), {}, color, tx + 1, ty + 2, false);
+  } else if (act[0] === 'fly') {
+    // the fly circles in front of it, comes to its mouth, the tongue: gone
+    const flyT = act[1] * k, mouthX = x + (flip ? -1 : 1) * 7, mouthY = y - 3;
+    if (r < flyT) { const a = r * 2.4, fx = mouthX + 2 + Math.cos(a) * 4 * (1 - r / flyT * 0.6), fy = mouthY - 3 + Math.sin(a * 1.6) * 2 * (1 - r / flyT);
+      drawPiece(g, env, spr.pads.fly[Math.floor(t * 8) % 2], spr.pal, color, Math.round(fx), Math.round(fy), false); }
+    else if (r < flyT + FLICK_T) rows = spr.frames[F.tongue];
+    else rows = spr.frames[F.sit[1]];  // (a gulp)
+  }
+  const box = drawPiece(g, env, rows, spr.pal, color, Math.round(x) + 1, Math.round(y), flip);
+  if (box) env.visitorBoxes.push(Object.assign({ v }, box));
+}
+// a ring of ripples `r` across (half): light water letters at its ends and a broken line between
+const RINGS = new Map();
+function drawRing(r) { let s = RINGS.get(r); if (!s) { const w = 2 * r + 1; s = [[...Array(w)].map((_, j) => j === 0 || j === w - 1 ? 'v' : j % 3 === 0 ? 'v' : '.').join('')]; RINGS.set(r, s); } return s; }
+
 /* each on the water: swimming to and fro (its frame from the way swum), or still (from a clock);
  * letters v and V are the water's own colour, and a swimmer has a faint reflection under it */
 function drawWaterAnimals(g, env, t) {
@@ -414,6 +571,8 @@ function drawWaterAnimals(g, env, t) {
   const color = (col, ch) => wet[ch] || base(col);
   for (const { v, at, i } of list) {
     const spr = spriteOf(env, v.key), fw = spr.frames[0][0].length, fh = spr.frames[0].length, u = env.u;
+    if (spr.kind === 'wade' && spr.wade) { drawWader(g, env, t, spr, v, at, i, color); continue; }
+    if (spr.kind === 'pads' && spr.pads) { drawPadFrog(g, env, t, spr, v, at, i, color); continue; }
     let cx, by, reflect = false;
     if (at.lake) {
       cx = env.W * WATER_HOME[i % WATER_HOME.length];
@@ -446,7 +605,7 @@ function drawWaterAnimals(g, env, t) {
  * has said where the front is. With it, the homestead: its pieces beside it, going inwards. */
 function frontWay(env, baseY) {
   if (env.frontWay) return env.frontWay;
-  const cw = VISITORS.cabin.frames[0][0].length, ch = VISITORS.cabin.frames[0].length;
+  const cf = cabinSprite(env).spr.frames[0], cw = cf[0].length, ch = cf.length;
   const ponds = env.placed.filter(p => p.it.pond && p.it.first).map(p => AF.pondBox(env, p)).filter(b => b.y1 > baseY - FRONT_TALLEST);
   const pondAt = (x0, w = cw) => ponds.some(b => x0 + w + FRONT_CLEAR > b.x0 && x0 - FRONT_CLEAR < b.x1 && baseY > b.y0 && baseY - ch < b.y1);
   // (and off a landscape's water across the front)
@@ -472,7 +631,7 @@ function frontWay(env, baseY) {
     edge = inward > 0 ? x + w : x;
   }
   const span = spots.length || hasCabin ? [Math.min(cabinX, ...spots.map(s => s.x)), Math.max(hasCabin ? cabinX + cw : 0, ...spots.map(s => s.x + VISITORS[s.v.key].frames[0][0].length))] : null;
-  return (env.frontWay = { ponds, cabinX, spots, span });
+  return (env.frontWay = { ponds, cabinX, cabinW: cw, spots, span });
 }
 // along the homestead from the cabin: the order its pieces say (the right-hand ones first)
 const homeOrder = key => { const s = VISITORS[key] || {}; return (s.side === 'left' ? 10 : 0) + (s.order || 0); };
@@ -486,7 +645,7 @@ function drawHome(g, env, t, baseY, way, color) {
     if (!at) return null;
     const k = AF.visitK(null, at.k), x0 = Math.round(at.x - fw / 2), fy = Math.round(at.y), y0 = fy - frame.length;
     AF.scaledAt(g, k, at.x, fy, () => {
-      paintSprite(g, frame, x0, y0, spr.pal, (col, ch) => ch === 'n' && lit && v.key === 'cabin' ? '#ffd27a' : color(col));
+      paintSprite(g, frame, x0, y0, spr.pal, (col, ch) => lit && v.key === 'cabin' && (ch === 'n' || ch === 'l') ? (ch === 'n' ? '#ffd27a' : '#ffb84a') : color(col));
       if (extra) extra(x0, y0);
     });
     env.visitorBoxes.push({ v, x0: Math.round(at.x - fw * k / 2), y0: fy - frame.length * k, x1: Math.round(at.x + fw * k / 2), y1: fy });
@@ -494,12 +653,13 @@ function drawHome(g, env, t, baseY, way, color) {
   };
   for (const s of way.spots) { const spr = spriteOf(env, s.v.key); stand(s.v, restFrame(spr, env, t, 3), s.x, spr); }
   if (!cabin) return;
-  const spr = spriteOf(env, 'cabin'), frame = spr.frames[0];
+  const st = cabinSprite(env), spr = st.spr, frame = spr.frames[0];
   stand(cabin, frame, way.cabinX, spr, (x0, y0) => {
-    if (lit) { g.fillStyle = 'rgba(255,210,122,.18)'; g.fillRect(x0 + 6, y0 + 6, 4, 4); }
+    if (lit) { g.fillStyle = 'rgba(255,210,122,.18)'; for (const [gx, gy, gw, gh] of st.glow) g.fillRect(x0 + gx, y0 + gy, gw, gh);
+      if (st.pool) { g.fillStyle = 'rgba(255,200,110,.14)'; g.fillRect(x0 + 2, y0 + frame.length, frame[0].length - 4, 2); } }
     // (an environment may send up something else from the chimney: bubbles under water)
-    else if (AF.envOf(env).cabinSmoke) AF.envOf(env).cabinSmoke(g, env, { x0, y0, t });
-    else if (!env.theme.rain) for (let s = 0; s < CABIN_SMOKE_PUFFS; s++) { const q = ((AF.LOOP ? t / AF.u.per(4) : t * 0.25) + s / CABIN_SMOKE_PUFFS) % 1, sx = x0 + 6 + Math.round(Math.sin(q * 6 + s) * 1.5 + q * 4), sy = y0 - Math.round(q * 12); g.fillStyle = `rgba(220,220,225,${0.55 * (1 - q)})`; g.fillRect(sx, sy, q > 0.5 ? 2 : 1, 1); }
+    if (AF.envOf(env).cabinSmoke) AF.envOf(env).cabinSmoke(g, env, { x0, y0, t });
+    else if (!env.theme.rain) for (const [cx, cy] of st.smoke) cabinSmoke(g, env, t, x0 + cx, y0 + cy);
     // on it (a piece with `on`): at `at`, its cabin pixels
     for (const v of env.homeVisitors) {
       const piece = VISITORS[v.key]; if (!piece || !piece.on) continue;
@@ -508,6 +668,46 @@ function drawHome(g, env, t, baseY, way, color) {
       env.visitorBoxes.push({ v, x0: x0 + ax, y0: y0 + ay, x1: x0 + ax + piece.frames[0][0].length, y1: y0 + ay + piece.frames[0].length });
     }
   });
+}
+/* thin slow puffs: 1px growing to 2x2, rising CABIN_SMOKE_RISE px over CABIN_SMOKE_SECS, leaning with the wind */
+// (a little stronger and higher than the first cabin's: seen over the crowns behind it)
+const CABIN_SMOKE_SECS = 8, CABIN_SMOKE_RISE = 20, CABIN_SMOKE_ALPHA = 0.7;
+function cabinSmoke(g, env, t, x, y) {
+  const lean = env.theme.wind ? 7 : 3;
+  for (let s = 0; s < CABIN_SMOKE_PUFFS; s++) {
+    const q = ((AF.LOOP ? t / AF.u.per(CABIN_SMOKE_SECS) : t / CABIN_SMOKE_SECS) + s / CABIN_SMOKE_PUFFS) % 1, n = q > 0.45 ? 2 : 1;
+    g.fillStyle = `rgba(206,206,212,${(CABIN_SMOKE_ALPHA * (1 - q)).toFixed(3)})`;
+    g.fillRect(x + Math.round(Math.sin(q * 5 + s) * 1 + q * lean), y - 1 - Math.round(q * CABIN_SMOKE_RISE), n, n);
+  }
+}
+/* which stage of the cabin stands: the highest the forest has (env.cabinStage: its cabin_2 .. cabin_7,
+ * see todays), as its sprite, with its glows worked out from its windows ('n') and lanterns ('l'). A
+ * scenery's own cabin (visitorSprites) stays as it is. */
+const CABIN_SPR = new Map();
+function cabinSprite(env) {
+  const S = AF.CABIN_STAGES, own = AF.envOf(env).visitorSprites;
+  if (!S || (own && own.cabin)) return { spr: spriteOf(env, 'cabin'), glow: [[6, 6, 4, 4]], smoke: [[6, 0]], stage: 1 };
+  const stage = Math.max(1, Math.min(AF.CABIN_LAST_STAGE, env.cabinStage || 1));
+  if (CABIN_SPR.has(stage)) return CABIN_SPR.get(stage);
+  const d = S[stage], glow = [];
+  d.rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === 'n' || ch === 'l') glow.push([x - 1, y - 1, 3, 3]); }));
+  const out = { spr: stage === 1 ? VISITORS.cabin : { pal: AF.CABIN_PAL, frames: [d.rows] }, glow: stage === 1 ? [[6, 6, 4, 4]] : glow, smoke: d.smoke, stage };
+  CABIN_SPR.set(stage, out); return out;
+}
+AF.cabinSprite = cabinSprite;
+
+/* the snail's trail (`trail`): a faint wet line on the ground behind it, a glint running slowly along
+ * it now and then; at night only the line, dimmer */
+const TRAIL_LEN = 12, TRAIL_GLINT_EVERY = 7;
+function slimeTrail(g, env, t, x0, fy, fw, flip, i) {
+  const night = NIGHT_TIMES.includes(env.mood.time), dir = flip ? 1 : -1, start = flip ? x0 + fw : x0 - 1;
+  for (let n = 0; n < TRAIL_LEN; n++) {
+    const a = (night ? 0.12 : 0.22) * (1 - n / TRAIL_LEN);
+    g.fillStyle = `rgba(230,236,242,${a.toFixed(3)})`; g.fillRect(start + dir * n, fy - 1, 1, 1);
+  }
+  if (night || env.still || AF.LOOP) return;
+  const q = ((t + i * 3) % TRAIL_GLINT_EVERY) / 2;  // (two seconds along it, then a rest)
+  if (q < 1) { g.fillStyle = `rgba(255,255,255,${(0.75 * Math.sin(q * Math.PI)).toFixed(3)})`; g.fillRect(start + dir * Math.floor(q * TRAIL_LEN), fy - 1, 1, 1); }
 }
 
 /* the rest stand at the edge of the forest, with the homestead in its corner */
@@ -529,9 +729,13 @@ AF.drawVisitors = function (g, env, t) {
     const spr = drawnSprite(env, v.key); if (!spr || i >= slots.length) return;
     const W = env.W, roam = spr.stays ? 0 : W * ROAM_REACH, period = busy(env) ? BUSY.roam + i * BUSY.roamStagger : ROAM_EVERY + i * ROAM_STAGGER, k = Math.floor((t + i * ROAM_OFFSET) / period), ph = (t + i * ROAM_OFFSET) - k * period;
     // a landscape with water across the front keeps each animal to its own bank
-    const home = W * slots[i], land = AF.landOf(env);
+    const land = AF.landOf(env);
     // ...and off any pond at the front, and the homestead: stepped aside to its nearer edge
     const half = spr.frames[0][0].length / 2 + FRONT_CLEAR, lo = half, hi = W - half;
+    // (one that lives on the shore, `shore`: beside a pond at the front, its back to the water; the
+    // lake's front line is its shore already, and with no water at all its own stretch of the front)
+    const pond = spr.shore && way.ponds.find(b => b.x1 + 2 * half < W);
+    const home = pond ? pond.x1 + half : W * slots[i];
     const blocks = way.ponds.map(b => [b.x0 - half, b.x1 + half]);
     if (way.span) blocks.push([way.span[0] - half, way.span[1] + half]);
     for (const [a, b] of clearSpans(env)) blocks.push([a - half, b + half]);
@@ -564,6 +768,7 @@ AF.drawVisitors = function (g, env, t) {
     if (!at) return;  // walked past
     const big = AF.visitK(null, at.k), fy = Math.round(at.y), x0 = Math.round(at.x - frame[0].length / 2), y0 = fy - frame.length + dy;
     AF.scaledAt(g, big, at.x, fy, () => {
+      if (spr.trail) slimeTrail(g, env, t, x0, fy, frame[0].length, flip, i);
       paintSprite(g, frame, x0, y0, spr.pal, color, flip);
       // an environment may dress the animal up (it gets the frame as drawn, and which way it faces)
       const dress = AF.envOf(env).dressVisitor;

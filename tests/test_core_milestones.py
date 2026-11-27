@@ -36,10 +36,10 @@ class ArrivedTodayTests(unittest.TestCase):
         self.assertTrue(new_ones(streak=730, longest_streak=730)["bear"])
         self.assertFalse(new_ones(streak=731, longest_streak=731)["bear"])
 
-    def test_the_cabin_is_new_on_the_first_birthday_only(self):
-        self.assertTrue(new_ones(forest_age=365)["cabin"])
-        self.assertFalse(new_ones(forest_age=366)["cabin"])
-        self.assertNotIn("cabin", new_ones(forest_age=364))
+    def test_the_cabin_is_new_on_the_365th_day_studied_only(self):
+        self.assertTrue(new_ones(study_days=365, today_reviews=1)["cabin"])
+        self.assertFalse(new_ones(study_days=366, today_reviews=1)["cabin"])
+        self.assertNotIn("cabin", new_ones(study_days=364, forest_age=900))  # (no longer by the forest's age)
 
     def test_the_rabbit_is_new_the_day_the_50th_tree_is_planted(self):
         self.assertTrue(new_ones(trees=50, planted_today=True)["rabbit"])
@@ -61,9 +61,10 @@ class AnimalDayEdgeTests(unittest.TestCase):
         got = milestones.animal_days([self.visitor("rabbit")], trees, {}, TODAY)
         self.assertEqual([a["ago"] for a in got], [200 - 3 * 49])
 
-    def test_the_cabin_came_a_year_after_the_first_tree(self):
-        got = milestones.animal_days([self.visitor("cabin")], [{"ago": 400}], {}, TODAY)
-        self.assertEqual([a["ago"] for a in got], [400 - milestones.CABIN_AGE_DAYS])
+    def test_the_cabin_came_on_the_365th_day_studied(self):
+        reviews = dict.fromkeys(range(0, 800, 2), 1)  # every other day: the 365th was 70 days ago
+        got = milestones.animal_days([self.visitor("cabin"), self.visitor("cabin_2")], [{"ago": 900}], reviews, TODAY)
+        self.assertEqual([a["ago"] for a in got], [798 - 2 * 364])
 
     def test_one_seen_coming_later_than_its_history_says_goes_by_its_history(self):
         reviews = dict.fromkeys(range(40), 3)  # 40 days running: the 30th was 10 days ago
@@ -101,7 +102,7 @@ class JournalEdgeTests(unittest.TestCase):
     def test_the_cabin_has_its_own_line(self):
         cabin = {"key": "cabin", "label": "a cabin", "why": "", "new": True}
         self.assertEqual(self.say(visitors=[cabin]),
-                         "A little cabin now stands at the edge of your forest: a year since your first tree.")
+                         "A little cabin now stands at the edge of your forest: you studied on 365 days.")
 
     def test_the_first_tree_and_the_tenth_count_their_cards(self):
         self.assertEqual(self.say(trees=1, planted_today=True, today_cards=1), "Your first tree. It holds 1 card. Another grows each day you learn new cards.")

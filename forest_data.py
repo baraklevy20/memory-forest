@@ -160,12 +160,16 @@ def _streaks(review_days: set, free: frozenset = frozenset()) -> tuple:
     return current, longest
 
 
-def milestone_stats(stats: dict, review_days: set, skip: frozenset, today: _dt.date) -> dict:
+def milestone_stats(stats: dict, review_days: set, skip: frozenset, today: _dt.date, surprise_days: dict | None = None) -> dict:
     """`stats` with what the milestones count besides (milestones.TRACKS), from the days studied
     (`review_days`, as days ago) and the days a streak passes over (`skip`: days off, days with
     nothing due): the longest streak as the heatmap counts it, the days studied, the longest time
     away you came back from, and whether you studied every day of some calendar month (or passed
-    over it as a streak does), on one of your forest's birthdays, and in every month of some year."""
+    over it as a streak does), on one of your forest's birthdays, and in every month of some year; and
+    the surprises added in 1.8: both days of a weekend, a day in the first week of January, and from
+    `surprise_days` (study_log.load_surprise_days: sets of days ago, of which only the days studied
+    here count) a review before 10:00, one at 20:00 or later, a day of 20 reviews or more with no
+    Again, and a day that finished everything due."""
     days = set(review_days)
     if not days:
         return dict(stats, milestone_streak=0, milestone_streak_now=0, study_days=0, longest_away=0)
@@ -208,7 +212,14 @@ def milestone_stats(stats: dict, review_days: set, skip: frozenset, today: _dt.d
         except ValueError:
             return _dt.date(y, 2, 28)
     birthday = any(birthday_in(y) in studied for y in range(born.year + 1, today.year + 1))
-    return dict(stats, milestone_streak=longest, milestone_streak_now=current, study_days=len(days), longest_away=away, full_month=full,
+    extra = surprise_days or {}
+    weekend = any(day.weekday() == 5 and day + _dt.timedelta(days=1) in studied for day in studied)
+    january = any(day.month == 1 and day.day <= 7 for day in studied)
+
+    def any_of(name):
+        return bool(set(extra.get(name) or ()) & days)
+    return dict(stats, weekend=weekend, january=january, morning=any_of("morning"), evening=any_of("evening"),
+                clean_day=any_of("clean"), cleared_day=any_of("cleared"), milestone_streak=longest, milestone_streak_now=current, study_days=len(days), longest_away=away, full_month=full,
                 birthday_studied=birthday, all_months=any(len(ms) == 12 for ms in years.values()))
 
 

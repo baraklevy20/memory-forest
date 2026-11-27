@@ -663,21 +663,13 @@
    "other": "{n} visitors"
   }
  },
- "guide.row_days_studied": {
-  "text": "学习天数",
-  "en": "Days studied"
- },
- "guide.row_forest_age": {
-  "text": "森林年龄",
-  "en": "Forest age"
+ "guide.row_cabin": {
+  "text": "小屋",
+  "en": "Cabin"
  },
  "guide.row_known_well": {
   "text": "熟练掌握",
   "en": "Known well"
- },
- "guide.row_old_trees": {
-  "text": "老树",
-  "en": "Old trees"
  },
  "guide.row_reviews": {
   "text": "复习",
@@ -690,6 +682,10 @@
  "guide.row_surprises": {
   "text": "惊喜",
   "en": "Surprises"
+ },
+ "guide.row_time": {
+  "text": "时间",
+  "en": "Time"
  },
  "guide.row_trees": {
   "text": "树木",
@@ -3630,8 +3626,8 @@
   "en": "A cabin"
  },
  "visitor.a_cabin_came_your_forest_turned": {
-  "text": "一座小屋建成了：您的森林满一岁了",
-  "en": "A cabin came: your forest turned one year old"
+  "text": "小屋建起来了：您累计学习满 365 天",
+  "en": "A cabin came: you studied on 365 days"
  },
  "visitor.a_deer": {
   "text": "一只小鹿",
@@ -3674,16 +3670,16 @@
   "en": "A heron"
  },
  "visitor.a_heron_came_a_pond_formed": {
-  "text": "一只苍鹭来了：您休息过的地方形成了一个池塘",
-  "en": "A heron came: a pond formed where you took a break"
+  "text": "苍鹭来了：这里形成了一个池塘",
+  "en": "A heron came: a pond formed"
  },
  "visitor.a_heron_wandered_in_a_pond": {
-  "text": "一只苍鹭漫步而来：您休息过的地方形成了一个池塘。",
-  "en": "A heron wandered in: a pond formed where you took a break."
+  "text": "一只苍鹭漫步而来：这里形成了一个池塘。",
+  "en": "A heron wandered in: a pond formed."
  },
  "visitor.a_little_cabin_now_stands_at": {
-  "text": "森林边上立起了一座小屋：距您的第一棵树已满一年。",
-  "en": "A little cabin now stands at the edge of your forest: a year since your first tree."
+  "text": "森林边上立起了一座小屋：您累计学习满 365 天。",
+  "en": "A little cabin now stands at the edge of your forest: you studied on 365 days."
  },
  "visitor.a_rabbit": {
   "text": "一只兔子",
@@ -3766,20 +3762,20 @@
   "en": "Moved in when your forest reached 300 trees."
  },
  "visitor.bats": {
-  "text": "一群蝙蝠",
+  "text": "蝙蝠",
   "en": "Bats"
  },
  "visitor.bats_arrived": {
-  "text": "一群蝙蝠飞来了：您连续学习了 200 天。",
-  "en": "Bats flew in: you kept a 200-day streak."
+  "text": "蝙蝠飞来了：您在晚上 8 点后学习了。",
+  "en": "Bats flew in: you studied after 8 in the evening."
  },
  "visitor.bats_came": {
-  "text": "一群蝙蝠飞来了：您连续学习了 200 天",
-  "en": "Bats flew in: you kept a 200-day streak"
+  "text": "蝙蝠飞来了：您在晚上 8 点后学习了",
+  "en": "Bats flew in: you studied after 8 in the evening"
  },
  "visitor.bats_stayed": {
-  "text": "在您连续学习 200 天时飞来。",
-  "en": "Came when you kept a 200-day streak."
+  "text": "在您晚上 8 点后学习时飞来。",
+  "en": "Came when you studied after 8 in the evening."
  },
  "visitor.bear_cubs": {
   "text": "小熊",
@@ -3818,16 +3814,16 @@
   "en": "A birdhouse"
  },
  "visitor.birdhouse_arrived": {
-  "text": "一个鸟屋挂了起来：您的森林满 100 天了。",
-  "en": "A birdhouse went up: your forest turned 100 days old."
+  "text": "挂起了一个鸟屋：您累计学习满 100 天。",
+  "en": "A birdhouse went up: you studied on 100 days."
  },
  "visitor.birdhouse_came": {
-  "text": "一个鸟屋挂了起来：您的森林满 100 天了",
-  "en": "A birdhouse went up: your forest turned 100 days old"
+  "text": "挂起了一个鸟屋：您累计学习满 100 天",
+  "en": "A birdhouse went up: you studied on 100 days"
  },
  "visitor.birdhouse_stayed": {
-  "text": "在您的森林满 100 天时挂起。",
-  "en": "Built when your forest turned 100 days old."
+  "text": "在您累计学习满 100 天时挂起。",
+  "en": "Built when you studied on 100 days."
  },
  "visitor.bison": {
   "text": "一群野牛",
@@ -3844,6 +3840,22 @@
  "visitor.bison_stayed": {
   "text": "在您的森林达到 2,000 棵树时搬来。",
   "en": "Moved in when your forest reached 2,000 trees."
+ },
+ "visitor.blackbird": {
+  "text": "乌鸫",
+  "en": "A blackbird"
+ },
+ "visitor.blackbird_arrived": {
+  "text": "一只乌鸫唱着歌飞来：您在早上 10 点前学习了。",
+  "en": "A blackbird sang in: you studied before 10 in the morning."
+ },
+ "visitor.blackbird_came": {
+  "text": "一只乌鸫唱着歌飞来：您在早上 10 点前学习了",
+  "en": "A blackbird sang in: you studied before 10 in the morning"
+ },
+ "visitor.blackbird_stayed": {
+  "text": "在您早上 10 点前学习时搬来。",
+  "en": "Moved in when you studied before 10 in the morning."
  },
  "visitor.boar": {
   "text": "一头野猪",
@@ -3878,8 +3890,8 @@
   "en": "Moved in when your forest reached 750 trees."
  },
  "visitor.built_when_your_forest_turned_one": {
-  "text": "在您的森林满一岁时建成。",
-  "en": "Built when your forest turned one year old."
+  "text": "在您累计学习满 365 天时建成。",
+  "en": "Built when you studied on 365 days."
  },
  "visitor.butterflies": {
   "text": "一群蝴蝶",
@@ -3896,6 +3908,102 @@
  "visitor.butterflies_stayed": {
   "text": "在您的森林达到 10 棵树时飞来。",
   "en": "Came when your forest reached 10 trees."
+ },
+ "visitor.cabin_2": {
+  "text": "门廊",
+  "en": "A porch"
+ },
+ "visitor.cabin_2_arrived": {
+  "text": "小屋多了一个门廊：您累计学习满 730 天。",
+  "en": "The cabin got a porch: you studied on 730 days."
+ },
+ "visitor.cabin_2_came": {
+  "text": "小屋多了一个门廊：您累计学习满 730 天",
+  "en": "The cabin got a porch: you studied on 730 days"
+ },
+ "visitor.cabin_2_stayed": {
+  "text": "在您累计学习满 730 天时出现。",
+  "en": "Added when you studied on 730 days."
+ },
+ "visitor.cabin_3": {
+  "text": "石砌烟囱",
+  "en": "A stone chimney"
+ },
+ "visitor.cabin_3_arrived": {
+  "text": "小屋砌了一座石烟囱：您累计学习满 1,095 天。",
+  "en": "The cabin got a stone chimney: you studied on 1,095 days."
+ },
+ "visitor.cabin_3_came": {
+  "text": "小屋砌了一座石烟囱：您累计学习满 1,095 天",
+  "en": "The cabin got a stone chimney: you studied on 1,095 days"
+ },
+ "visitor.cabin_3_stayed": {
+  "text": "在您累计学习满 1,095 天时出现。",
+  "en": "Added when you studied on 1,095 days."
+ },
+ "visitor.cabin_4": {
+  "text": "屋顶天窗",
+  "en": "A window in the roof"
+ },
+ "visitor.cabin_4_arrived": {
+  "text": "小屋开了一扇天窗：您累计学习满 1,460 天。",
+  "en": "The cabin got a window in the roof: you studied on 1,460 days."
+ },
+ "visitor.cabin_4_came": {
+  "text": "小屋开了一扇天窗：您累计学习满 1,460 天",
+  "en": "The cabin got a window in the roof: you studied on 1,460 days"
+ },
+ "visitor.cabin_4_stayed": {
+  "text": "在您累计学习满 1,460 天时出现。",
+  "en": "Added when you studied on 1,460 days."
+ },
+ "visitor.cabin_5": {
+  "text": "侧屋",
+  "en": "A side room"
+ },
+ "visitor.cabin_5_arrived": {
+  "text": "小屋加盖了一间侧屋：您累计学习满 1,825 天。",
+  "en": "The cabin got a side room: you studied on 1,825 days."
+ },
+ "visitor.cabin_5_came": {
+  "text": "小屋加盖了一间侧屋：您累计学习满 1,825 天",
+  "en": "The cabin got a side room: you studied on 1,825 days"
+ },
+ "visitor.cabin_5_stayed": {
+  "text": "在您累计学习满 1,825 天时出现。",
+  "en": "Added when you studied on 1,825 days."
+ },
+ "visitor.cabin_6": {
+  "text": "小屋上的玫瑰",
+  "en": "Roses on the cabin"
+ },
+ "visitor.cabin_6_arrived": {
+  "text": "玫瑰爬满了小屋：您累计学习满 2,190 天。",
+  "en": "Roses grew over the cabin: you studied on 2,190 days."
+ },
+ "visitor.cabin_6_came": {
+  "text": "玫瑰爬满了小屋：您累计学习满 2,190 天",
+  "en": "Roses grew over the cabin: you studied on 2,190 days"
+ },
+ "visitor.cabin_6_stayed": {
+  "text": "在您累计学习满 2,190 天时出现。",
+  "en": "Added when you studied on 2,190 days."
+ },
+ "visitor.cabin_7": {
+  "text": "环绕的回廊",
+  "en": "A veranda all round"
+ },
+ "visitor.cabin_7_arrived": {
+  "text": "小屋四周建起了回廊：您累计学习满 2,555 天。",
+  "en": "The cabin got a veranda all round: you studied on 2,555 days."
+ },
+ "visitor.cabin_7_came": {
+  "text": "小屋四周建起了回廊：您累计学习满 2,555 天",
+  "en": "The cabin got a veranda all round: you studied on 2,555 days"
+ },
+ "visitor.cabin_7_stayed": {
+  "text": "在您累计学习满 2,555 天时出现。",
+  "en": "Added when you studied on 2,555 days."
  },
  "visitor.cranes": {
   "text": "一对鹤",
@@ -3998,16 +4106,16 @@
   "en": "A frog"
  },
  "visitor.frog_arrived": {
-  "text": "一只青蛙跳来了：您的复习已超过 1,000 次。",
-  "en": "A frog hopped in: you passed 1,000 reviews."
+  "text": "一只青蛙跳来了：您的复习已超过 20,000 次。",
+  "en": "A frog hopped in: you passed 20,000 reviews."
  },
  "visitor.frog_came": {
-  "text": "一只青蛙跳来了：您的复习已超过 1,000 次",
-  "en": "A frog hopped in: you passed 1,000 reviews"
+  "text": "一只青蛙跳来了：您的复习已超过 20,000 次",
+  "en": "A frog hopped in: you passed 20,000 reviews"
  },
  "visitor.frog_stayed": {
-  "text": "在您的复习超过 1,000 次时搬来。",
-  "en": "Moved in when you passed 1,000 reviews."
+  "text": "在您的复习超过 20,000 次时搬来。",
+  "en": "Moved in when you passed 20,000 reviews."
  },
  "visitor.geese": {
   "text": "一群大雁",
@@ -4057,6 +4165,22 @@
   "text": "在您在森林生日那天学习时搬来。",
   "en": "Moved in when you studied on your forest's birthday."
  },
+ "visitor.hare": {
+  "text": "野兔",
+  "en": "A hare"
+ },
+ "visitor.hare_arrived": {
+  "text": "一只野兔跑来了：您一天复习了 20 次，一张也没有忘记。",
+  "en": "A hare ran in: you did 20 reviews in a day and forgot none."
+ },
+ "visitor.hare_came": {
+  "text": "一只野兔跑来了：您一天复习了 20 次，一张也没有忘记",
+  "en": "A hare ran in: you did 20 reviews in a day and forgot none"
+ },
+ "visitor.hare_stayed": {
+  "text": "在您一天复习 20 次、一张也没忘时搬来。",
+  "en": "Moved in when you did 20 reviews in a day and forgot none."
+ },
  "visitor.hedgehog": {
   "text": "一只刺猬",
   "en": "A hedgehog"
@@ -4084,6 +4208,22 @@
  "visitor.heron_days_stayed": {
   "text": "在您累计学习满 100 天时搬来。",
   "en": "Moved in when you studied on 100 days."
+ },
+ "visitor.hoglets": {
+  "text": "小刺猬",
+  "en": "Hoglets"
+ },
+ "visitor.hoglets_arrived": {
+  "text": "小刺猬来到了刺猬身边：您在一个周末的两天都学习了。",
+  "en": "Hoglets joined the hedgehog: you studied on both days of a weekend."
+ },
+ "visitor.hoglets_came": {
+  "text": "小刺猬来到了刺猬身边：您在一个周末的两天都学习了",
+  "en": "Hoglets joined the hedgehog: you studied on both days of a weekend"
+ },
+ "visitor.hoglets_stayed": {
+  "text": "在您一个周末两天都学习时来到刺猬身边。",
+  "en": "Joined the hedgehog when you studied on both days of a weekend."
  },
  "visitor.horse": {
   "text": "一群野马",
@@ -4198,8 +4338,8 @@
   "en": "Moved in when your forest reached 25 trees."
  },
  "visitor.moved_in_when_a_pond_formed": {
-  "text": "在您休息过的地方形成池塘时搬来。",
-  "en": "Moved in when a pond formed where you took a break."
+  "text": "在这里形成池塘时搬来。",
+  "en": "Moved in when a pond formed."
  },
  "visitor.moved_in_when_you_kept_a": {
   "text": "在您连续学习 30 天时搬来。",
@@ -4297,6 +4437,22 @@
   "text": "在您连续学习 14 天时搬来。",
   "en": "Moved in when you kept a 14-day streak."
  },
+ "visitor.pine_marten": {
+  "text": "松貂",
+  "en": "A pine marten"
+ },
+ "visitor.pine_marten_arrived": {
+  "text": "一只松貂来了：您完成了一天所有到期的卡片。",
+  "en": "A pine marten came: you finished every card due in a day."
+ },
+ "visitor.pine_marten_came": {
+  "text": "一只松貂来了：您完成了一天所有到期的卡片",
+  "en": "A pine marten came: you finished every card due in a day"
+ },
+ "visitor.pine_marten_stayed": {
+  "text": "在您完成一天所有到期卡片时搬来。",
+  "en": "Moved in when you finished every card due in a day."
+ },
  "visitor.rabbit_kits": {
   "text": "小兔子",
   "en": "Rabbit kits"
@@ -4318,32 +4474,32 @@
   "en": "A raccoon"
  },
  "visitor.raccoon_arrived": {
-  "text": "一只浣熊漫步而来：您的森林满一岁半了。",
-  "en": "A raccoon wandered in: your forest turned a year and a half old."
+  "text": "一只浣熊溜达进来：您累计学习满 550 天。",
+  "en": "A raccoon wandered in: you studied on 550 days."
  },
  "visitor.raccoon_came": {
-  "text": "一只浣熊漫步而来：您的森林满一岁半了",
-  "en": "A raccoon wandered in: your forest turned a year and a half old"
+  "text": "一只浣熊溜达进来：您累计学习满 550 天",
+  "en": "A raccoon wandered in: you studied on 550 days"
  },
  "visitor.raccoon_stayed": {
-  "text": "在您的森林满一岁半时搬来。",
-  "en": "Moved in when your forest turned a year and a half old."
+  "text": "在您累计学习满 550 天时搬来。",
+  "en": "Moved in when you studied on 550 days."
  },
  "visitor.sea_otter": {
   "text": "一只海獭",
   "en": "A sea otter"
  },
  "visitor.sea_otter_arrived": {
-  "text": "一只海獭游来了：您的复习已超过 20,000 次。",
-  "en": "A sea otter swam in: you passed 20,000 reviews."
+  "text": "一只海獭游来了：您的复习已超过 1,000 次。",
+  "en": "A sea otter swam in: you passed 1,000 reviews."
  },
  "visitor.sea_otter_came": {
-  "text": "一只海獭游来了：您的复习已超过 20,000 次",
-  "en": "A sea otter swam in: you passed 20,000 reviews"
+  "text": "一只海獭游来了：您的复习已超过 1,000 次",
+  "en": "A sea otter swam in: you passed 1,000 reviews"
  },
  "visitor.sea_otter_stayed": {
-  "text": "在您的复习超过 20,000 次时搬来。",
-  "en": "Moved in when you passed 20,000 reviews."
+  "text": "在您的复习超过 1,000 次时搬来。",
+  "en": "Moved in when you passed 1,000 reviews."
  },
  "visitor.snail": {
   "text": "一只蜗牛",
@@ -4376,6 +4532,22 @@
  "visitor.snowy_owl_stayed": {
   "text": "在您的复习超过 500,000 次时搬来。",
   "en": "Moved in when you passed 500,000 reviews."
+ },
+ "visitor.stoat": {
+  "text": "冬装白鼬",
+  "en": "A stoat in ermine"
+ },
+ "visitor.stoat_arrived": {
+  "text": "一只披着白色冬毛的白鼬来了：您在一月的第一周学习了。",
+  "en": "A stoat in its white winter coat came: you studied in the first week of January."
+ },
+ "visitor.stoat_came": {
+  "text": "一只披着白色冬毛的白鼬来了：您在一月的第一周学习了",
+  "en": "A stoat in its white winter coat came: you studied in the first week of January"
+ },
+ "visitor.stoat_stayed": {
+  "text": "在您一月第一周学习时搬来。",
+  "en": "Moved in when you studied in the first week of January."
  },
  "visitor.swans": {
   "text": "一对天鹅",
@@ -4430,12 +4602,12 @@
   "en": "Turtles"
  },
  "visitor.turtle_arrived": {
-  "text": "几只乌龟游来了：您离开一个月后回来了。",
-  "en": "Turtles swam in: you came back after a month away."
+  "text": "在一个安静的日子里，乌龟游来了。",
+  "en": "Turtles swam in on a quiet day."
  },
  "visitor.turtle_came": {
-  "text": "几只乌龟游来了：您离开一个月后回来了",
-  "en": "Turtles swam in: you came back after a month away"
+  "text": "在一个安静的日子里，乌龟游来了",
+  "en": "Turtles swam in on a quiet day"
  },
  "visitor.turtle_days_arrived": {
   "text": "几只乌龟游来了：您累计学习了 365 天。",
@@ -4450,8 +4622,8 @@
   "en": "Moved in when you studied on 365 days."
  },
  "visitor.turtle_stayed": {
-  "text": "在您离开一个月后回来时搬来。",
-  "en": "Moved in when you came back after a month away."
+  "text": "在一个安静的日子里搬来。",
+  "en": "Moved in on a quiet day."
  },
  "visitor.white_stag": {
   "text": "那头白鹿",

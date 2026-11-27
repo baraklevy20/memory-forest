@@ -843,21 +843,13 @@
    "other": "{n} visitors"
   }
  },
- "guide.row_days_studied": {
-  "text": "أيام الدراسة",
-  "en": "Days studied"
- },
- "guide.row_forest_age": {
-  "text": "عمر الغابة",
-  "en": "Forest age"
+ "guide.row_cabin": {
+  "text": "الكوخ",
+  "en": "Cabin"
  },
  "guide.row_known_well": {
   "text": "معروفة جيدًا",
   "en": "Known well"
- },
- "guide.row_old_trees": {
-  "text": "أشجار مُسنّة",
-  "en": "Old trees"
  },
  "guide.row_reviews": {
   "text": "المراجعات",
@@ -870,6 +862,10 @@
  "guide.row_surprises": {
   "text": "مفاجآت",
   "en": "Surprises"
+ },
+ "guide.row_time": {
+  "text": "الوقت",
+  "en": "Time"
  },
  "guide.row_trees": {
   "text": "الأشجار",
@@ -4300,8 +4296,8 @@
   "en": "A cabin"
  },
  "visitor.a_cabin_came_your_forest_turned": {
-  "text": "ظهر كوخ: أتمّت غابتك عامها الأول",
-  "en": "A cabin came: your forest turned one year old"
+  "text": "جاء كوخ: درست في 365 يوم",
+  "en": "A cabin came: you studied on 365 days"
  },
  "visitor.a_deer": {
   "text": "غزال",
@@ -4344,16 +4340,16 @@
   "en": "A heron"
  },
  "visitor.a_heron_came_a_pond_formed": {
-  "text": "جاء مالك الحزين: تكوّنت بركة حيث أخذت استراحة",
-  "en": "A heron came: a pond formed where you took a break"
+  "text": "جاء مالك حزين: تكوّنت بركة",
+  "en": "A heron came: a pond formed"
  },
  "visitor.a_heron_wandered_in_a_pond": {
-  "text": "تجوّل مالك الحزين حتى وصل إلى هنا: تكوّنت بركة حيث أخذت استراحة.",
-  "en": "A heron wandered in: a pond formed where you took a break."
+  "text": "تجوّل مالك حزين إلى هنا: تكوّنت بركة.",
+  "en": "A heron wandered in: a pond formed."
  },
  "visitor.a_little_cabin_now_stands_at": {
-  "text": "يقف الآن كوخ صغير على طرف غابتك: مرّ عام على شجرتك الأولى.",
-  "en": "A little cabin now stands at the edge of your forest: a year since your first tree."
+  "text": "يقف الآن كوخ صغير عند طرف غابتك: درست في 365 يوم.",
+  "en": "A little cabin now stands at the edge of your forest: you studied on 365 days."
  },
  "visitor.a_rabbit": {
   "text": "أرنب",
@@ -4440,16 +4436,16 @@
   "en": "Bats"
  },
  "visitor.bats_arrived": {
-  "text": "طارت خفافيش إلى هنا: حافظت على سلسلة دامت 200 يوم.",
-  "en": "Bats flew in: you kept a 200-day streak."
+  "text": "طارت خفافيش إلى هنا: درست بعد الثامنة مساءً.",
+  "en": "Bats flew in: you studied after 8 in the evening."
  },
  "visitor.bats_came": {
-  "text": "طارت خفافيش إلى هنا: حافظت على سلسلة دامت 200 يوم",
-  "en": "Bats flew in: you kept a 200-day streak"
+  "text": "طارت خفافيش إلى هنا: درست بعد الثامنة مساءً",
+  "en": "Bats flew in: you studied after 8 in the evening"
  },
  "visitor.bats_stayed": {
-  "text": "جاءت حين حافظت على سلسلة دامت 200 يوم.",
-  "en": "Came when you kept a 200-day streak."
+  "text": "جاءت حين درست بعد الثامنة مساءً.",
+  "en": "Came when you studied after 8 in the evening."
  },
  "visitor.bear_cubs": {
   "text": "صغار الدب",
@@ -4488,16 +4484,16 @@
   "en": "A birdhouse"
  },
  "visitor.birdhouse_arrived": {
-  "text": "عُلّق بيت للطيور: أتمّت غابتك يومها المئة.",
-  "en": "A birdhouse went up: your forest turned 100 days old."
+  "text": "عُلّق بيت للطيور: درست في 100 يوم.",
+  "en": "A birdhouse went up: you studied on 100 days."
  },
  "visitor.birdhouse_came": {
-  "text": "عُلّق بيت للطيور: أتمّت غابتك يومها المئة",
-  "en": "A birdhouse went up: your forest turned 100 days old"
+  "text": "عُلّق بيت للطيور: درست في 100 يوم",
+  "en": "A birdhouse went up: you studied on 100 days"
  },
  "visitor.birdhouse_stayed": {
-  "text": "عُلّق حين أتمّت غابتك يومها المئة.",
-  "en": "Built when your forest turned 100 days old."
+  "text": "عُلّق حين درست في 100 يوم.",
+  "en": "Built when you studied on 100 days."
  },
  "visitor.bison": {
   "text": "ثيران البيسون",
@@ -4514,6 +4510,22 @@
  "visitor.bison_stayed": {
   "text": "هنا منذ أن بلغت غابتك 2,000 شجرة.",
   "en": "Moved in when your forest reached 2,000 trees."
+ },
+ "visitor.blackbird": {
+  "text": "شحرور",
+  "en": "A blackbird"
+ },
+ "visitor.blackbird_arrived": {
+  "text": "جاء شحرور يغرّد: درست قبل العاشرة صباحًا.",
+  "en": "A blackbird sang in: you studied before 10 in the morning."
+ },
+ "visitor.blackbird_came": {
+  "text": "جاء شحرور يغرّد: درست قبل العاشرة صباحًا",
+  "en": "A blackbird sang in: you studied before 10 in the morning"
+ },
+ "visitor.blackbird_stayed": {
+  "text": "هنا منذ أن درست قبل العاشرة صباحًا.",
+  "en": "Moved in when you studied before 10 in the morning."
  },
  "visitor.boar": {
   "text": "خنزير بري",
@@ -4548,8 +4560,8 @@
   "en": "Moved in when your forest reached 750 trees."
  },
  "visitor.built_when_your_forest_turned_one": {
-  "text": "بُني حين أتمّت غابتك عامها الأول.",
-  "en": "Built when your forest turned one year old."
+  "text": "بُني حين درست في 365 يومًا.",
+  "en": "Built when you studied on 365 days."
  },
  "visitor.butterflies": {
   "text": "فراشات",
@@ -4566,6 +4578,102 @@
  "visitor.butterflies_stayed": {
   "text": "جاءت حين بلغت غابتك 10 أشجار.",
   "en": "Came when your forest reached 10 trees."
+ },
+ "visitor.cabin_2": {
+  "text": "شرفة",
+  "en": "A porch"
+ },
+ "visitor.cabin_2_arrived": {
+  "text": "صار للكوخ شرفة: درست في 730 يوم.",
+  "en": "The cabin got a porch: you studied on 730 days."
+ },
+ "visitor.cabin_2_came": {
+  "text": "صار للكوخ شرفة: درست في 730 يوم",
+  "en": "The cabin got a porch: you studied on 730 days"
+ },
+ "visitor.cabin_2_stayed": {
+  "text": "هنا منذ أن درست في 730 يوم.",
+  "en": "Added when you studied on 730 days."
+ },
+ "visitor.cabin_3": {
+  "text": "مدخنة حجرية",
+  "en": "A stone chimney"
+ },
+ "visitor.cabin_3_arrived": {
+  "text": "صار للكوخ مدخنة حجرية: درست في 1,095 يوم.",
+  "en": "The cabin got a stone chimney: you studied on 1,095 days."
+ },
+ "visitor.cabin_3_came": {
+  "text": "صار للكوخ مدخنة حجرية: درست في 1,095 يوم",
+  "en": "The cabin got a stone chimney: you studied on 1,095 days"
+ },
+ "visitor.cabin_3_stayed": {
+  "text": "هنا منذ أن درست في 1,095 يوم.",
+  "en": "Added when you studied on 1,095 days."
+ },
+ "visitor.cabin_4": {
+  "text": "نافذة في السقف",
+  "en": "A window in the roof"
+ },
+ "visitor.cabin_4_arrived": {
+  "text": "صار للكوخ نافذة في السقف: درست في 1,460 يوم.",
+  "en": "The cabin got a window in the roof: you studied on 1,460 days."
+ },
+ "visitor.cabin_4_came": {
+  "text": "صار للكوخ نافذة في السقف: درست في 1,460 يوم",
+  "en": "The cabin got a window in the roof: you studied on 1,460 days"
+ },
+ "visitor.cabin_4_stayed": {
+  "text": "هنا منذ أن درست في 1,460 يوم.",
+  "en": "Added when you studied on 1,460 days."
+ },
+ "visitor.cabin_5": {
+  "text": "غرفة جانبية",
+  "en": "A side room"
+ },
+ "visitor.cabin_5_arrived": {
+  "text": "صار للكوخ غرفة جانبية: درست في 1,825 يوم.",
+  "en": "The cabin got a side room: you studied on 1,825 days."
+ },
+ "visitor.cabin_5_came": {
+  "text": "صار للكوخ غرفة جانبية: درست في 1,825 يوم",
+  "en": "The cabin got a side room: you studied on 1,825 days"
+ },
+ "visitor.cabin_5_stayed": {
+  "text": "هنا منذ أن درست في 1,825 يوم.",
+  "en": "Added when you studied on 1,825 days."
+ },
+ "visitor.cabin_6": {
+  "text": "ورود على الكوخ",
+  "en": "Roses on the cabin"
+ },
+ "visitor.cabin_6_arrived": {
+  "text": "نمت الورود على الكوخ: درست في 2,190 يوم.",
+  "en": "Roses grew over the cabin: you studied on 2,190 days."
+ },
+ "visitor.cabin_6_came": {
+  "text": "نمت الورود على الكوخ: درست في 2,190 يوم",
+  "en": "Roses grew over the cabin: you studied on 2,190 days"
+ },
+ "visitor.cabin_6_stayed": {
+  "text": "هنا منذ أن درست في 2,190 يوم.",
+  "en": "Added when you studied on 2,190 days."
+ },
+ "visitor.cabin_7": {
+  "text": "شرفة تحيط بالكوخ",
+  "en": "A veranda all round"
+ },
+ "visitor.cabin_7_arrived": {
+  "text": "صار للكوخ شرفة تحيط به: درست في 2,555 يوم.",
+  "en": "The cabin got a veranda all round: you studied on 2,555 days."
+ },
+ "visitor.cabin_7_came": {
+  "text": "صار للكوخ شرفة تحيط به: درست في 2,555 يوم",
+  "en": "The cabin got a veranda all round: you studied on 2,555 days"
+ },
+ "visitor.cabin_7_stayed": {
+  "text": "هنا منذ أن درست في 2,555 يوم.",
+  "en": "Added when you studied on 2,555 days."
  },
  "visitor.cranes": {
   "text": "زوج من طيور الكركي",
@@ -4668,16 +4776,16 @@
   "en": "A frog"
  },
  "visitor.frog_arrived": {
-  "text": "قفز ضفدع إلى هنا: تجاوزت 1,000 مراجعة.",
-  "en": "A frog hopped in: you passed 1,000 reviews."
+  "text": "قفز ضفدع إلى هنا: تجاوزت 20,000 مراجعة.",
+  "en": "A frog hopped in: you passed 20,000 reviews."
  },
  "visitor.frog_came": {
-  "text": "قفز ضفدع إلى هنا: تجاوزت 1,000 مراجعة",
-  "en": "A frog hopped in: you passed 1,000 reviews"
+  "text": "قفز ضفدع إلى هنا: تجاوزت 20,000 مراجعة",
+  "en": "A frog hopped in: you passed 20,000 reviews"
  },
  "visitor.frog_stayed": {
-  "text": "هنا منذ أن تجاوزت 1,000 مراجعة.",
-  "en": "Moved in when you passed 1,000 reviews."
+  "text": "هنا منذ أن تجاوزت 20,000 مراجعة.",
+  "en": "Moved in when you passed 20,000 reviews."
  },
  "visitor.geese": {
   "text": "إوز بري",
@@ -4727,6 +4835,22 @@
   "text": "هنا منذ أن درست في عيد ميلاد غابتك.",
   "en": "Moved in when you studied on your forest's birthday."
  },
+ "visitor.hare": {
+  "text": "أرنب بري",
+  "en": "A hare"
+ },
+ "visitor.hare_arrived": {
+  "text": "جاء أرنب بري يركض: أجريت 20 مراجعة في يوم واحد دون أن تنسى أيًّا منها.",
+  "en": "A hare ran in: you did 20 reviews in a day and forgot none."
+ },
+ "visitor.hare_came": {
+  "text": "جاء أرنب بري يركض: أجريت 20 مراجعة في يوم واحد دون أن تنسى أيًّا منها",
+  "en": "A hare ran in: you did 20 reviews in a day and forgot none"
+ },
+ "visitor.hare_stayed": {
+  "text": "هنا منذ أن أجريت 20 مراجعة في يوم واحد دون أن تنسى أيًّا منها.",
+  "en": "Moved in when you did 20 reviews in a day and forgot none."
+ },
  "visitor.hedgehog": {
   "text": "قنفذ",
   "en": "A hedgehog"
@@ -4754,6 +4878,22 @@
  "visitor.heron_days_stayed": {
   "text": "هنا منذ أن درست في 100 يوم.",
   "en": "Moved in when you studied on 100 days."
+ },
+ "visitor.hoglets": {
+  "text": "صغار القنفذ",
+  "en": "Hoglets"
+ },
+ "visitor.hoglets_arrived": {
+  "text": "انضمّت صغار إلى القنفذ: درست في يومَي عطلة نهاية أسبوع.",
+  "en": "Hoglets joined the hedgehog: you studied on both days of a weekend."
+ },
+ "visitor.hoglets_came": {
+  "text": "انضمّت صغار إلى القنفذ: درست في يومَي عطلة نهاية أسبوع",
+  "en": "Hoglets joined the hedgehog: you studied on both days of a weekend"
+ },
+ "visitor.hoglets_stayed": {
+  "text": "انضمّت إلى القنفذ حين درست في يومَي عطلة نهاية أسبوع.",
+  "en": "Joined the hedgehog when you studied on both days of a weekend."
  },
  "visitor.horse": {
   "text": "خيول برية",
@@ -4868,8 +5008,8 @@
   "en": "Moved in when your forest reached 25 trees."
  },
  "visitor.moved_in_when_a_pond_formed": {
-  "text": "هنا منذ أن تكوّنت بركة حيث أخذت استراحة.",
-  "en": "Moved in when a pond formed where you took a break."
+  "text": "هنا منذ أن تكوّنت بركة.",
+  "en": "Moved in when a pond formed."
  },
  "visitor.moved_in_when_you_kept_a": {
   "text": "هنا منذ أن حافظت على سلسلة دامت 30 يومًا.",
@@ -4967,6 +5107,22 @@
   "text": "هنا منذ أن حافظت على سلسلة دامت 14 يومًا.",
   "en": "Moved in when you kept a 14-day streak."
  },
+ "visitor.pine_marten": {
+  "text": "دلق الصنوبر",
+  "en": "A pine marten"
+ },
+ "visitor.pine_marten_arrived": {
+  "text": "جاء دلق الصنوبر: أنهيت كل البطاقات المستحقة في يوم واحد.",
+  "en": "A pine marten came: you finished every card due in a day."
+ },
+ "visitor.pine_marten_came": {
+  "text": "جاء دلق الصنوبر: أنهيت كل البطاقات المستحقة في يوم واحد",
+  "en": "A pine marten came: you finished every card due in a day"
+ },
+ "visitor.pine_marten_stayed": {
+  "text": "هنا منذ أن أنهيت كل البطاقات المستحقة في يوم واحد.",
+  "en": "Moved in when you finished every card due in a day."
+ },
  "visitor.rabbit_kits": {
   "text": "صغار الأرنب",
   "en": "Rabbit kits"
@@ -4988,32 +5144,32 @@
   "en": "A raccoon"
  },
  "visitor.raccoon_arrived": {
-  "text": "تجوّل راكون حتى وصل إلى هنا: أتمّت غابتك عامًا ونصف العام.",
-  "en": "A raccoon wandered in: your forest turned a year and a half old."
+  "text": "تجوّل راكون إلى هنا: درست في 550 يوم.",
+  "en": "A raccoon wandered in: you studied on 550 days."
  },
  "visitor.raccoon_came": {
-  "text": "تجوّل راكون حتى وصل إلى هنا: أتمّت غابتك عامًا ونصف العام",
-  "en": "A raccoon wandered in: your forest turned a year and a half old"
+  "text": "تجوّل راكون إلى هنا: درست في 550 يوم",
+  "en": "A raccoon wandered in: you studied on 550 days"
  },
  "visitor.raccoon_stayed": {
-  "text": "هنا منذ أن أتمّت غابتك عامًا ونصف العام.",
-  "en": "Moved in when your forest turned a year and a half old."
+  "text": "هنا منذ أن درست في 550 يوم.",
+  "en": "Moved in when you studied on 550 days."
  },
  "visitor.sea_otter": {
   "text": "قضاعة بحرية",
   "en": "A sea otter"
  },
  "visitor.sea_otter_arrived": {
-  "text": "سبحت قضاعة بحرية إلى هنا: تجاوزت 20,000 مراجعة.",
-  "en": "A sea otter swam in: you passed 20,000 reviews."
+  "text": "سبحت قضاعة بحرية إلى هنا: تجاوزت 1,000 مراجعة.",
+  "en": "A sea otter swam in: you passed 1,000 reviews."
  },
  "visitor.sea_otter_came": {
-  "text": "سبحت قضاعة بحرية إلى هنا: تجاوزت 20,000 مراجعة",
-  "en": "A sea otter swam in: you passed 20,000 reviews"
+  "text": "سبحت قضاعة بحرية إلى هنا: تجاوزت 1,000 مراجعة",
+  "en": "A sea otter swam in: you passed 1,000 reviews"
  },
  "visitor.sea_otter_stayed": {
-  "text": "هنا منذ أن تجاوزت 20,000 مراجعة.",
-  "en": "Moved in when you passed 20,000 reviews."
+  "text": "هنا منذ أن تجاوزت 1,000 مراجعة.",
+  "en": "Moved in when you passed 1,000 reviews."
  },
  "visitor.snail": {
   "text": "حلزون",
@@ -5046,6 +5202,22 @@
  "visitor.snowy_owl_stayed": {
   "text": "هنا منذ أن تجاوزت 500,000 مراجعة.",
   "en": "Moved in when you passed 500,000 reviews."
+ },
+ "visitor.stoat": {
+  "text": "قاقُم بفرائه الشتوي",
+  "en": "A stoat in ermine"
+ },
+ "visitor.stoat_arrived": {
+  "text": "جاء قاقُم بفرائه الأبيض الشتوي: درست في الأسبوع الأول من يناير.",
+  "en": "A stoat in its white winter coat came: you studied in the first week of January."
+ },
+ "visitor.stoat_came": {
+  "text": "جاء قاقُم بفرائه الأبيض الشتوي: درست في الأسبوع الأول من يناير",
+  "en": "A stoat in its white winter coat came: you studied in the first week of January"
+ },
+ "visitor.stoat_stayed": {
+  "text": "هنا منذ أن درست في الأسبوع الأول من يناير.",
+  "en": "Moved in when you studied in the first week of January."
  },
  "visitor.swans": {
   "text": "زوج من البجع",
@@ -5100,12 +5272,12 @@
   "en": "Turtles"
  },
  "visitor.turtle_arrived": {
-  "text": "سبحت سلاحف إلى هنا: عدت بعد غياب شهر.",
-  "en": "Turtles swam in: you came back after a month away."
+  "text": "سبحت سلاحف إلى هنا في يوم هادئ.",
+  "en": "Turtles swam in on a quiet day."
  },
  "visitor.turtle_came": {
-  "text": "سبحت سلاحف إلى هنا: عدت بعد غياب شهر",
-  "en": "Turtles swam in: you came back after a month away"
+  "text": "سبحت سلاحف إلى هنا في يوم هادئ",
+  "en": "Turtles swam in on a quiet day"
  },
  "visitor.turtle_days_arrived": {
   "text": "سبحت سلاحف إلى هنا: درست في 365 يومًا.",
@@ -5120,8 +5292,8 @@
   "en": "Moved in when you studied on 365 days."
  },
  "visitor.turtle_stayed": {
-  "text": "هنا منذ أن عدت بعد غياب شهر.",
-  "en": "Moved in when you came back after a month away."
+  "text": "جاءت في يوم هادئ.",
+  "en": "Moved in on a quiet day."
  },
  "visitor.white_stag": {
   "text": "الأيّل الأبيض",

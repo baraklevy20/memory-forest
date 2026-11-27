@@ -735,21 +735,13 @@
    "other": "{n} visitors"
   }
  },
- "guide.row_days_studied": {
-  "text": "ימי לימוד",
-  "en": "Days studied"
- },
- "guide.row_forest_age": {
-  "text": "גיל היער",
-  "en": "Forest age"
+ "guide.row_cabin": {
+  "text": "בקתה",
+  "en": "Cabin"
  },
  "guide.row_known_well": {
   "text": "מוכרים היטב",
   "en": "Known well"
- },
- "guide.row_old_trees": {
-  "text": "עצים ותיקים",
-  "en": "Old trees"
  },
  "guide.row_reviews": {
   "text": "חזרות",
@@ -762,6 +754,10 @@
  "guide.row_surprises": {
   "text": "הפתעות",
   "en": "Surprises"
+ },
+ "guide.row_time": {
+  "text": "זמן",
+  "en": "Time"
  },
  "guide.row_trees": {
   "text": "עצים",
@@ -3898,8 +3894,8 @@
   "en": "A cabin"
  },
  "visitor.a_cabin_came_your_forest_turned": {
-  "text": "הגיעה בקתה: היער שלך חגג שנה",
-  "en": "A cabin came: your forest turned one year old"
+  "text": "בקתה הגיעה: צברת 365 ימי לימוד",
+  "en": "A cabin came: you studied on 365 days"
  },
  "visitor.a_deer": {
   "text": "צבי",
@@ -3942,16 +3938,16 @@
   "en": "A heron"
  },
  "visitor.a_heron_came_a_pond_formed": {
-  "text": "הגיעה אנפה: נוצרה בריכה במקום שבו לקחת הפסקה",
-  "en": "A heron came: a pond formed where you took a break"
+  "text": "אנפה הגיעה: נוצרה בריכה",
+  "en": "A heron came: a pond formed"
  },
  "visitor.a_heron_wandered_in_a_pond": {
-  "text": "אנפה נדדה לכאן: נוצרה בריכה במקום שבו לקחת הפסקה.",
-  "en": "A heron wandered in: a pond formed where you took a break."
+  "text": "אנפה שוטטה לכאן: נוצרה בריכה.",
+  "en": "A heron wandered in: a pond formed."
  },
  "visitor.a_little_cabin_now_stands_at": {
-  "text": "בקתה קטנה עומדת עכשיו בקצה היער שלך: עברה שנה מאז העץ הראשון שלך.",
-  "en": "A little cabin now stands at the edge of your forest: a year since your first tree."
+  "text": "בקתה קטנה עומדת עכשיו בקצה היער שלך: צברת 365 ימי לימוד.",
+  "en": "A little cabin now stands at the edge of your forest: you studied on 365 days."
  },
  "visitor.a_rabbit": {
   "text": "ארנב",
@@ -4038,16 +4034,16 @@
   "en": "Bats"
  },
  "visitor.bats_arrived": {
-  "text": "עטלפים עפו לכאן: שמרת על רצף של 200 יום.",
-  "en": "Bats flew in: you kept a 200-day streak."
+  "text": "עטלפים עפו לכאן: למדת אחרי 8 בערב.",
+  "en": "Bats flew in: you studied after 8 in the evening."
  },
  "visitor.bats_came": {
-  "text": "עטלפים עפו לכאן: שמרת על רצף של 200 יום",
-  "en": "Bats flew in: you kept a 200-day streak"
+  "text": "עטלפים עפו לכאן: למדת אחרי 8 בערב",
+  "en": "Bats flew in: you studied after 8 in the evening"
  },
  "visitor.bats_stayed": {
-  "text": "הגיעו כששמרת על רצף של 200 יום.",
-  "en": "Came when you kept a 200-day streak."
+  "text": "באו כשלמדת אחרי 8 בערב.",
+  "en": "Came when you studied after 8 in the evening."
  },
  "visitor.bear_cubs": {
   "text": "גורי דובים",
@@ -4086,16 +4082,16 @@
   "en": "A birdhouse"
  },
  "visitor.birdhouse_arrived": {
-  "text": "נתלתה תיבת קינון: היער שלך חגג 100 יום.",
-  "en": "A birdhouse went up: your forest turned 100 days old."
+  "text": "נתלתה תיבת קינון: צברת 100 ימי לימוד.",
+  "en": "A birdhouse went up: you studied on 100 days."
  },
  "visitor.birdhouse_came": {
-  "text": "נתלתה תיבת קינון: היער שלך חגג 100 יום",
-  "en": "A birdhouse went up: your forest turned 100 days old"
+  "text": "נתלתה תיבת קינון: צברת 100 ימי לימוד",
+  "en": "A birdhouse went up: you studied on 100 days"
  },
  "visitor.birdhouse_stayed": {
-  "text": "נתלתה כשהיער שלך חגג 100 יום.",
-  "en": "Built when your forest turned 100 days old."
+  "text": "נתלתה כשצברת 100 ימי לימוד.",
+  "en": "Built when you studied on 100 days."
  },
  "visitor.bison": {
   "text": "ביזונים",
@@ -4112,6 +4108,22 @@
  "visitor.bison_stayed": {
   "text": "כאן מאז שהיער שלך הגיע ל־ 2,000 עצים.",
   "en": "Moved in when your forest reached 2,000 trees."
+ },
+ "visitor.blackbird": {
+  "text": "שחרור",
+  "en": "A blackbird"
+ },
+ "visitor.blackbird_arrived": {
+  "text": "שחרור הגיע בשירה: למדת לפני 10 בבוקר.",
+  "en": "A blackbird sang in: you studied before 10 in the morning."
+ },
+ "visitor.blackbird_came": {
+  "text": "שחרור הגיע בשירה: למדת לפני 10 בבוקר",
+  "en": "A blackbird sang in: you studied before 10 in the morning"
+ },
+ "visitor.blackbird_stayed": {
+  "text": "כאן מאז שלמדת לפני 10 בבוקר.",
+  "en": "Moved in when you studied before 10 in the morning."
  },
  "visitor.boar": {
   "text": "חזיר בר",
@@ -4146,8 +4158,8 @@
   "en": "Moved in when your forest reached 750 trees."
  },
  "visitor.built_when_your_forest_turned_one": {
-  "text": "נבנתה כשהיער שלך חגג שנה.",
-  "en": "Built when your forest turned one year old."
+  "text": "נבנתה כשצברת 365 ימי לימוד.",
+  "en": "Built when you studied on 365 days."
  },
  "visitor.butterflies": {
   "text": "פרפרים",
@@ -4164,6 +4176,102 @@
  "visitor.butterflies_stayed": {
   "text": "הגיעו כשהיער שלך הגיע ל־ 10 עצים.",
   "en": "Came when your forest reached 10 trees."
+ },
+ "visitor.cabin_2": {
+  "text": "מרפסת",
+  "en": "A porch"
+ },
+ "visitor.cabin_2_arrived": {
+  "text": "לבקתה נוספה מרפסת: צברת 730 ימי לימוד.",
+  "en": "The cabin got a porch: you studied on 730 days."
+ },
+ "visitor.cabin_2_came": {
+  "text": "לבקתה נוספה מרפסת: צברת 730 ימי לימוד",
+  "en": "The cabin got a porch: you studied on 730 days"
+ },
+ "visitor.cabin_2_stayed": {
+  "text": "כאן מאז שצברת 730 ימי לימוד.",
+  "en": "Added when you studied on 730 days."
+ },
+ "visitor.cabin_3": {
+  "text": "ארובת אבן",
+  "en": "A stone chimney"
+ },
+ "visitor.cabin_3_arrived": {
+  "text": "לבקתה נוספה ארובת אבן: צברת 1,095 ימי לימוד.",
+  "en": "The cabin got a stone chimney: you studied on 1,095 days."
+ },
+ "visitor.cabin_3_came": {
+  "text": "לבקתה נוספה ארובת אבן: צברת 1,095 ימי לימוד",
+  "en": "The cabin got a stone chimney: you studied on 1,095 days"
+ },
+ "visitor.cabin_3_stayed": {
+  "text": "כאן מאז שצברת 1,095 ימי לימוד.",
+  "en": "Added when you studied on 1,095 days."
+ },
+ "visitor.cabin_4": {
+  "text": "חלון בגג",
+  "en": "A window in the roof"
+ },
+ "visitor.cabin_4_arrived": {
+  "text": "לבקתה נוסף חלון בגג: צברת 1,460 ימי לימוד.",
+  "en": "The cabin got a window in the roof: you studied on 1,460 days."
+ },
+ "visitor.cabin_4_came": {
+  "text": "לבקתה נוסף חלון בגג: צברת 1,460 ימי לימוד",
+  "en": "The cabin got a window in the roof: you studied on 1,460 days"
+ },
+ "visitor.cabin_4_stayed": {
+  "text": "כאן מאז שצברת 1,460 ימי לימוד.",
+  "en": "Added when you studied on 1,460 days."
+ },
+ "visitor.cabin_5": {
+  "text": "חדר צד",
+  "en": "A side room"
+ },
+ "visitor.cabin_5_arrived": {
+  "text": "לבקתה נוסף חדר צד: צברת 1,825 ימי לימוד.",
+  "en": "The cabin got a side room: you studied on 1,825 days."
+ },
+ "visitor.cabin_5_came": {
+  "text": "לבקתה נוסף חדר צד: צברת 1,825 ימי לימוד",
+  "en": "The cabin got a side room: you studied on 1,825 days"
+ },
+ "visitor.cabin_5_stayed": {
+  "text": "כאן מאז שצברת 1,825 ימי לימוד.",
+  "en": "Added when you studied on 1,825 days."
+ },
+ "visitor.cabin_6": {
+  "text": "ורדים על הבקתה",
+  "en": "Roses on the cabin"
+ },
+ "visitor.cabin_6_arrived": {
+  "text": "ורדים צמחו על הבקתה: צברת 2,190 ימי לימוד.",
+  "en": "Roses grew over the cabin: you studied on 2,190 days."
+ },
+ "visitor.cabin_6_came": {
+  "text": "ורדים צמחו על הבקתה: צברת 2,190 ימי לימוד",
+  "en": "Roses grew over the cabin: you studied on 2,190 days"
+ },
+ "visitor.cabin_6_stayed": {
+  "text": "כאן מאז שצברת 2,190 ימי לימוד.",
+  "en": "Added when you studied on 2,190 days."
+ },
+ "visitor.cabin_7": {
+  "text": "מרפסת מסביב",
+  "en": "A veranda all round"
+ },
+ "visitor.cabin_7_arrived": {
+  "text": "לבקתה נוספה מרפסת מסביב: צברת 2,555 ימי לימוד.",
+  "en": "The cabin got a veranda all round: you studied on 2,555 days."
+ },
+ "visitor.cabin_7_came": {
+  "text": "לבקתה נוספה מרפסת מסביב: צברת 2,555 ימי לימוד",
+  "en": "The cabin got a veranda all round: you studied on 2,555 days"
+ },
+ "visitor.cabin_7_stayed": {
+  "text": "כאן מאז שצברת 2,555 ימי לימוד.",
+  "en": "Added when you studied on 2,555 days."
  },
  "visitor.cranes": {
   "text": "זוג עגורים",
@@ -4266,16 +4374,16 @@
   "en": "A frog"
  },
  "visitor.frog_arrived": {
-  "text": "צפרדע קפצה לכאן: עברת 1,000 חזרות.",
-  "en": "A frog hopped in: you passed 1,000 reviews."
+  "text": "צפרדע קפצה לכאן: עברת 20,000 חזרות.",
+  "en": "A frog hopped in: you passed 20,000 reviews."
  },
  "visitor.frog_came": {
-  "text": "צפרדע קפצה לכאן: עברת 1,000 חזרות",
-  "en": "A frog hopped in: you passed 1,000 reviews"
+  "text": "צפרדע קפצה לכאן: עברת 20,000 חזרות",
+  "en": "A frog hopped in: you passed 20,000 reviews"
  },
  "visitor.frog_stayed": {
-  "text": "כאן מאז שעברת 1,000 חזרות.",
-  "en": "Moved in when you passed 1,000 reviews."
+  "text": "כאן מאז שעברת 20,000 חזרות.",
+  "en": "Moved in when you passed 20,000 reviews."
  },
  "visitor.geese": {
   "text": "אווזי בר",
@@ -4325,6 +4433,22 @@
   "text": "כאן מאז שלמדת ביום ההולדת של היער שלך.",
   "en": "Moved in when you studied on your forest's birthday."
  },
+ "visitor.hare": {
+  "text": "ארנבת",
+  "en": "A hare"
+ },
+ "visitor.hare_arrived": {
+  "text": "ארנבת רצה לכאן: עשית 20 חזרות ביום אחד בלי לשכוח אף אחת.",
+  "en": "A hare ran in: you did 20 reviews in a day and forgot none."
+ },
+ "visitor.hare_came": {
+  "text": "ארנבת רצה לכאן: עשית 20 חזרות ביום אחד בלי לשכוח אף אחת",
+  "en": "A hare ran in: you did 20 reviews in a day and forgot none"
+ },
+ "visitor.hare_stayed": {
+  "text": "כאן מאז שעשית 20 חזרות ביום אחד בלי לשכוח אף אחת.",
+  "en": "Moved in when you did 20 reviews in a day and forgot none."
+ },
  "visitor.hedgehog": {
   "text": "קיפוד",
   "en": "A hedgehog"
@@ -4352,6 +4476,22 @@
  "visitor.heron_days_stayed": {
   "text": "כאן מאז שצברת 100 ימי לימוד.",
   "en": "Moved in when you studied on 100 days."
+ },
+ "visitor.hoglets": {
+  "text": "גורי קיפוד",
+  "en": "Hoglets"
+ },
+ "visitor.hoglets_arrived": {
+  "text": "גורים הצטרפו לקיפוד: למדת בשני הימים של סוף שבוע.",
+  "en": "Hoglets joined the hedgehog: you studied on both days of a weekend."
+ },
+ "visitor.hoglets_came": {
+  "text": "גורים הצטרפו לקיפוד: למדת בשני הימים של סוף שבוע",
+  "en": "Hoglets joined the hedgehog: you studied on both days of a weekend"
+ },
+ "visitor.hoglets_stayed": {
+  "text": "הצטרפו לקיפוד כשלמדת בשני הימים של סוף שבוע.",
+  "en": "Joined the hedgehog when you studied on both days of a weekend."
  },
  "visitor.horse": {
   "text": "סוסי בר",
@@ -4466,8 +4606,8 @@
   "en": "Moved in when your forest reached 25 trees."
  },
  "visitor.moved_in_when_a_pond_formed": {
-  "text": "כאן מאז שנוצרה בריכה במקום שבו לקחת הפסקה.",
-  "en": "Moved in when a pond formed where you took a break."
+  "text": "כאן מאז שנוצרה בריכה.",
+  "en": "Moved in when a pond formed."
  },
  "visitor.moved_in_when_you_kept_a": {
   "text": "כאן מאז ששמרת על רצף של 30 יום.",
@@ -4565,6 +4705,22 @@
   "text": "כאן מאז ששמרת על רצף של 14 יום.",
   "en": "Moved in when you kept a 14-day streak."
  },
+ "visitor.pine_marten": {
+  "text": "דלק",
+  "en": "A pine marten"
+ },
+ "visitor.pine_marten_arrived": {
+  "text": "דלק הגיע: סיימת את כל הכרטיסים שהגיע זמנם ביום אחד.",
+  "en": "A pine marten came: you finished every card due in a day."
+ },
+ "visitor.pine_marten_came": {
+  "text": "דלק הגיע: סיימת את כל הכרטיסים שהגיע זמנם ביום אחד",
+  "en": "A pine marten came: you finished every card due in a day"
+ },
+ "visitor.pine_marten_stayed": {
+  "text": "כאן מאז שסיימת את כל הכרטיסים שהגיע זמנם ביום אחד.",
+  "en": "Moved in when you finished every card due in a day."
+ },
  "visitor.rabbit_kits": {
   "text": "גורי ארנבים",
   "en": "Rabbit kits"
@@ -4586,32 +4742,32 @@
   "en": "A raccoon"
  },
  "visitor.raccoon_arrived": {
-  "text": "דביבון נדד לכאן: היער שלך חגג שנה וחצי.",
-  "en": "A raccoon wandered in: your forest turned a year and a half old."
+  "text": "דביבון שוטט לכאן: צברת 550 ימי לימוד.",
+  "en": "A raccoon wandered in: you studied on 550 days."
  },
  "visitor.raccoon_came": {
-  "text": "דביבון נדד לכאן: היער שלך חגג שנה וחצי",
-  "en": "A raccoon wandered in: your forest turned a year and a half old"
+  "text": "דביבון שוטט לכאן: צברת 550 ימי לימוד",
+  "en": "A raccoon wandered in: you studied on 550 days"
  },
  "visitor.raccoon_stayed": {
-  "text": "כאן מאז שהיער שלך חגג שנה וחצי.",
-  "en": "Moved in when your forest turned a year and a half old."
+  "text": "כאן מאז שצברת 550 ימי לימוד.",
+  "en": "Moved in when you studied on 550 days."
  },
  "visitor.sea_otter": {
   "text": "לוטרת ים",
   "en": "A sea otter"
  },
  "visitor.sea_otter_arrived": {
-  "text": "לוטרת ים שחתה לכאן: עברת 20,000 חזרות.",
-  "en": "A sea otter swam in: you passed 20,000 reviews."
+  "text": "לוטרת ים שחתה לכאן: עברת 1,000 חזרות.",
+  "en": "A sea otter swam in: you passed 1,000 reviews."
  },
  "visitor.sea_otter_came": {
-  "text": "לוטרת ים שחתה לכאן: עברת 20,000 חזרות",
-  "en": "A sea otter swam in: you passed 20,000 reviews"
+  "text": "לוטרת ים שחתה לכאן: עברת 1,000 חזרות",
+  "en": "A sea otter swam in: you passed 1,000 reviews"
  },
  "visitor.sea_otter_stayed": {
-  "text": "כאן מאז שעברת 20,000 חזרות.",
-  "en": "Moved in when you passed 20,000 reviews."
+  "text": "כאן מאז שעברת 1,000 חזרות.",
+  "en": "Moved in when you passed 1,000 reviews."
  },
  "visitor.snail": {
   "text": "חילזון",
@@ -4644,6 +4800,22 @@
  "visitor.snowy_owl_stayed": {
   "text": "כאן מאז שעברת 500,000 חזרות.",
   "en": "Moved in when you passed 500,000 reviews."
+ },
+ "visitor.stoat": {
+  "text": "סמור בפרוות חורף",
+  "en": "A stoat in ermine"
+ },
+ "visitor.stoat_arrived": {
+  "text": "סמור בפרוות החורף הלבנה הגיע: למדת בשבוע הראשון של ינואר.",
+  "en": "A stoat in its white winter coat came: you studied in the first week of January."
+ },
+ "visitor.stoat_came": {
+  "text": "סמור בפרוות החורף הלבנה הגיע: למדת בשבוע הראשון של ינואר",
+  "en": "A stoat in its white winter coat came: you studied in the first week of January"
+ },
+ "visitor.stoat_stayed": {
+  "text": "כאן מאז שלמדת בשבוע הראשון של ינואר.",
+  "en": "Moved in when you studied in the first week of January."
  },
  "visitor.swans": {
   "text": "זוג ברבורים",
@@ -4698,12 +4870,12 @@
   "en": "Turtles"
  },
  "visitor.turtle_arrived": {
-  "text": "צבים שחו לכאן: חזרת אחרי חודש של היעדרות.",
-  "en": "Turtles swam in: you came back after a month away."
+  "text": "צבים שחו לכאן ביום שקט.",
+  "en": "Turtles swam in on a quiet day."
  },
  "visitor.turtle_came": {
-  "text": "צבים שחו לכאן: חזרת אחרי חודש של היעדרות",
-  "en": "Turtles swam in: you came back after a month away"
+  "text": "צבים שחו לכאן ביום שקט",
+  "en": "Turtles swam in on a quiet day"
  },
  "visitor.turtle_days_arrived": {
   "text": "צבים שחו לכאן: צברת 365 ימי לימוד.",
@@ -4718,8 +4890,8 @@
   "en": "Moved in when you studied on 365 days."
  },
  "visitor.turtle_stayed": {
-  "text": "כאן מאז שחזרת אחרי חודש של היעדרות.",
-  "en": "Moved in when you came back after a month away."
+  "text": "הגיעו ביום שקט.",
+  "en": "Moved in on a quiet day."
  },
  "visitor.white_stag": {
   "text": "האייל הלבן",
