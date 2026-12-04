@@ -101,8 +101,12 @@ def nature_note(level: str, rules: dict | None = None) -> str:
     (each sentence its own). The bad habits are spoken of only while one of them is on."""
     rules = rules or own_rules(level)
     if level == "wild":
-        parts = [tn("events.miss_n_days_in_a_row_smoke", rules["fire_from"] - 1),
-                 tn("events.miss_one_more_a_fire_spreads_until", rules["fire_heal"])]
+        if rules["fire_from"] == 1:  # (no days before it to warn after: smoke each day until you study)
+            parts = [t("events.smoke_rises_each_day_until_you"),
+                     tn("events.miss_a_day_a_fire_spreads_until", rules["fire_heal"])]
+        else:
+            parts = [tn("events.miss_n_days_in_a_row_smoke", rules["fire_from"] - 1),
+                     tn("events.miss_one_more_a_fire_spreads_until", rules["fire_heal"])]
     elif level == "merciless":
         parts = [tn("events.miss_n_days_of_reviews_an_asteroid", rules["strike_after"])]
     else:

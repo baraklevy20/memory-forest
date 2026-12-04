@@ -623,6 +623,20 @@
   "text": "بلا رحمة",
   "en": "Merciless"
  },
+ "events.miss_a_day_a_fire_spreads_until": {
+  "text": {
+   "zero": "تفويت يوم: ينتشر حريق حتى تُطفئه {n} يوم من الدراسة.",
+   "one": "تفويت يوم: ينتشر حريق حتى يُطفئه يوم دراسة واحد.",
+   "two": "تفويت يوم: ينتشر حريق حتى يُطفئه يوما دراسة.",
+   "few": "تفويت يوم: ينتشر حريق حتى تُطفئه {n} أيام من الدراسة.",
+   "many": "تفويت يوم: ينتشر حريق حتى تُطفئه {n} يومًا من الدراسة.",
+   "other": "تفويت يوم: ينتشر حريق حتى تُطفئه {n} يوم من الدراسة."
+  },
+  "en": {
+   "one": "Miss a day: a fire spreads until a day of study puts it out.",
+   "other": "Miss a day: a fire spreads until {n} days of study put it out."
+  }
+ },
  "events.miss_a_day_nothing_is_lost": {
   "text": "تفويت يوم: لا يضيع شيء. الغياب أسبوعًا أو أكثر يترك بركة في الغابة.",
   "en": "Miss a day: nothing is lost. A week or more away leaves a pond in the forest."
@@ -686,6 +700,14 @@
    "one": "Smoke is rising from your forest after a day without reviews. Study today, or it catches fire.",
    "other": "Smoke is rising from your forest after {n} days without reviews. Study today, or it catches fire."
   }
+ },
+ "events.smoke_is_rising_from_your_forest_study": {
+  "text": "يتصاعد الدخان من غابتك. إن لم تكن هناك دراسة اليوم، تشتعل فيها النار.",
+  "en": "Smoke is rising from your forest. Study today, or it catches fire."
+ },
+ "events.smoke_rises_each_day_until_you": {
+  "text": "كل يوم يتصاعد الدخان تحذيرًا حتى تدرس.",
+  "en": "Each day, smoke rises as a warning until you study."
  },
  "events.switch_back_any_time_and_every": {
   "text": "يمكن العودة في أي وقت، فتعود كل شجرة إلى مكانها.",

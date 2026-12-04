@@ -158,6 +158,10 @@
  },
  "events.bad_habits_leave_marks_too": "Bad habits leave marks too.",
  "events.merciless": "Merciless",
+ "events.miss_a_day_a_fire_spreads_until": {
+  "one": "Miss a day: a fire spreads until a day of study puts it out.",
+  "other": "Miss a day: a fire spreads until {n} days of study put it out."
+ },
  "events.miss_a_day_nothing_is_lost": "Miss a day: nothing is lost. A week or more away leaves a pond in the forest.",
  "events.miss_n_days_in_a_row_smoke": {
   "one": "Miss a day: smoke rises as a warning.",
@@ -176,6 +180,8 @@
   "one": "Smoke is rising from your forest after a day without reviews. Study today, or it catches fire.",
   "other": "Smoke is rising from your forest after {n} days without reviews. Study today, or it catches fire."
  },
+ "events.smoke_is_rising_from_your_forest_study": "Smoke is rising from your forest. Study today, or it catches fire.",
+ "events.smoke_rises_each_day_until_you": "Each day, smoke rises as a warning until you study.",
  "events.switch_back_any_time_and_every": "Switch back any time and every tree is there again.",
  "events.the_last_of_the_fire_is": "The last of the fire is out. Your forest is green again.",
  "events.wild": "Wild",

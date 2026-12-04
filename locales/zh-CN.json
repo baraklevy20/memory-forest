@@ -503,6 +503,15 @@
   "text": "无情",
   "en": "Merciless"
  },
+ "events.miss_a_day_a_fire_spreads_until": {
+  "text": {
+   "other": "错过一天：大火蔓延，直到学习满 {n} 天才会熄灭。"
+  },
+  "en": {
+   "one": "Miss a day: a fire spreads until a day of study puts it out.",
+   "other": "Miss a day: a fire spreads until {n} days of study put it out."
+  }
+ },
  "events.miss_a_day_nothing_is_lost": {
   "text": "错过一天：什么都不会失去。离开一周或更久，森林里会留下一个池塘。",
   "en": "Miss a day: nothing is lost. A week or more away leaves a pond in the forest."
@@ -546,6 +555,14 @@
    "one": "Smoke is rising from your forest after a day without reviews. Study today, or it catches fire.",
    "other": "Smoke is rising from your forest after {n} days without reviews. Study today, or it catches fire."
   }
+ },
+ "events.smoke_is_rising_from_your_forest_study": {
+  "text": "您的森林冒起了烟。今天去学习，否则它就会着火。",
+  "en": "Smoke is rising from your forest. Study today, or it catches fire."
+ },
+ "events.smoke_rises_each_day_until_you": {
+  "text": "每天在您学习之前，都会冒起烟雾以示警告。",
+  "en": "Each day, smoke rises as a warning until you study."
  },
  "events.switch_back_any_time_and_every": {
   "text": "随时切换回来，每一棵树都会重新出现。",

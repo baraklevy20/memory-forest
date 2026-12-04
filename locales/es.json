@@ -527,6 +527,16 @@
   "text": "Implacable",
   "en": "Merciless"
  },
+ "events.miss_a_day_a_fire_spreads_until": {
+  "text": {
+   "one": "Si faltas un día, se extiende un incendio hasta que un día de estudio lo apaga.",
+   "other": "Si faltas un día, se extiende un incendio hasta que {n} días de estudio lo apagan."
+  },
+  "en": {
+   "one": "Miss a day: a fire spreads until a day of study puts it out.",
+   "other": "Miss a day: a fire spreads until {n} days of study put it out."
+  }
+ },
  "events.miss_a_day_nothing_is_lost": {
   "text": "Si faltas un día, no se pierde nada. Una semana o más sin estudiar deja un estanque en el bosque.",
   "en": "Miss a day: nothing is lost. A week or more away leaves a pond in the forest."
@@ -574,6 +584,14 @@
    "one": "Smoke is rising from your forest after a day without reviews. Study today, or it catches fire.",
    "other": "Smoke is rising from your forest after {n} days without reviews. Study today, or it catches fire."
   }
+ },
+ "events.smoke_is_rising_from_your_forest_study": {
+  "text": "Sale humo de tu bosque. Estudia hoy, o se incendiará.",
+  "en": "Smoke is rising from your forest. Study today, or it catches fire."
+ },
+ "events.smoke_rises_each_day_until_you": {
+  "text": "Cada día sale humo como aviso hasta que estudias.",
+  "en": "Each day, smoke rises as a warning until you study."
  },
  "events.switch_back_any_time_and_every": {
   "text": "Vuelve cuando quieras y todos los árboles estarán de nuevo en su sitio.",

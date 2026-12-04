@@ -5,6 +5,9 @@
       "version": "1.8.0",
       "new": [
         "Your year in the forest: a look back at your year of study, available now until mid-January."
+      ],
+      "fixed": [
+        "On Wild, the fire can now be set to break out after a single day without reviews (Forest tab, Nature, Customize)."
       ]
     },
     {

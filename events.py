@@ -104,7 +104,7 @@ MARKS = ("crows", "grass", "tumbleweeds")
 # key: (the level it belongs to, or None for every level's, its own value, lowest, highest)
 NUMBERS = {
     "strike_after": ("merciless", 1, 1, 14),       # days missed in a row before the asteroid strikes
-    "fire_from": ("wild", FIRE_FROM, 2, 14),       # the day missed in a row the fire breaks out on
+    "fire_from": ("wild", FIRE_FROM, 1, 14),       # the day missed in a row the fire breaks out on
     "fire_heal": ("wild", FIRE_HEAL_DAYS, 1, 30),  # days of study that put it out
     "grass_after": (None, STAGNANT_AFTER, 3, 60),  # days without new cards before the grass grows
 }

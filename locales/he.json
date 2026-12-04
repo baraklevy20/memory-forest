@@ -551,6 +551,17 @@
   "text": "אכזרי",
   "en": "Merciless"
  },
+ "events.miss_a_day_a_fire_spreads_until": {
+  "text": {
+   "one": "פספוס של יום: שריפה מתפשטת עד שיום לימוד אחד מכבה אותה.",
+   "two": "פספוס של יום: שריפה מתפשטת עד ששני ימי לימוד מכבים אותה.",
+   "other": "פספוס של יום: שריפה מתפשטת עד ש־ {n} ימי לימוד מכבים אותה."
+  },
+  "en": {
+   "one": "Miss a day: a fire spreads until a day of study puts it out.",
+   "other": "Miss a day: a fire spreads until {n} days of study put it out."
+  }
+ },
  "events.miss_a_day_nothing_is_lost": {
   "text": "פספוס של יום: שום דבר לא אובד. היעדרות של שבוע או יותר משאירה בריכה ביער.",
   "en": "Miss a day: nothing is lost. A week or more away leaves a pond in the forest."
@@ -602,6 +613,14 @@
    "one": "Smoke is rising from your forest after a day without reviews. Study today, or it catches fire.",
    "other": "Smoke is rising from your forest after {n} days without reviews. Study today, or it catches fire."
   }
+ },
+ "events.smoke_is_rising_from_your_forest_study": {
+  "text": "עשן עולה מהיער שלך. אם לא לומדים היום, הוא יעלה באש.",
+  "en": "Smoke is rising from your forest. Study today, or it catches fire."
+ },
+ "events.smoke_rises_each_day_until_you": {
+  "text": "בכל יום עשן עולה כאזהרה עד שלומדים.",
+  "en": "Each day, smoke rises as a warning until you study."
  },
  "events.switch_back_any_time_and_every": {
   "text": "אפשר לחזור בכל רגע, וכל העצים יחזרו למקומם.",

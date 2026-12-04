@@ -937,6 +937,16 @@ class NatureCustomizeTests(QtCase):
                          "until 3 days of study put it out. Bad habits leave marks too. Switch back any time and every tree is there again.")
         done_saves(self, d, {"nature": "wild", "nature_custom": {"fire_from": 5, "fire_heal": 3, "grass": False}})
 
+    def test_wilds_fire_can_break_out_after_a_single_day(self):
+        d, page = self.open_page({"nature": "wild"})
+        self.assertEqual(page.spins["fire_from"].minimum(), 1)
+        page.spins["fire_from"].setValue(1)
+        Q.settle()
+        self.assertEqual(page.spins["fire_from"].text(), "1 day")
+        self.assertTrue(d.forest.nature_note.text().startswith("Each day, smoke rises as a warning until you study. Miss a day: a fire "
+                                                               "spreads until 7 days of study put it out."))
+        done_saves(self, d, {"nature": "wild", "nature_custom": {"fire_from": 1}})
+
     def test_the_config_comes_back_as_it_was_saved(self):
         custom = {"tumbleweeds": False, "crows": False, "strike_after": 3, "grass_after": 14}
         d = self.open_dialog({"nature": "merciless", "nature_custom": custom})

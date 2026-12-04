@@ -503,6 +503,15 @@
   "text": "容赦なし",
   "en": "Merciless"
  },
+ "events.miss_a_day_a_fire_spreads_until": {
+  "text": {
+   "other": "1 日休むと火事が広がり、{n} 日学習するまで消えません。"
+  },
+  "en": {
+   "one": "Miss a day: a fire spreads until a day of study puts it out.",
+   "other": "Miss a day: a fire spreads until {n} days of study put it out."
+  }
+ },
  "events.miss_a_day_nothing_is_lost": {
   "text": "1 日休んでも何も失いません。1 週間以上離れると、森に池ができます。",
   "en": "Miss a day: nothing is lost. A week or more away leaves a pond in the forest."
@@ -546,6 +555,14 @@
    "one": "Smoke is rising from your forest after a day without reviews. Study today, or it catches fire.",
    "other": "Smoke is rising from your forest after {n} days without reviews. Study today, or it catches fire."
   }
+ },
+ "events.smoke_is_rising_from_your_forest_study": {
+  "text": "森から煙が上がっています。今日学習しないと燃え出します。",
+  "en": "Smoke is rising from your forest. Study today, or it catches fire."
+ },
+ "events.smoke_rises_each_day_until_you": {
+  "text": "毎日、学習するまで警告として煙が上がります。",
+  "en": "Each day, smoke rises as a warning until you study."
  },
  "events.switch_back_any_time_and_every": {
   "text": "いつでも元に戻せば、すべての木がまた現れます。",

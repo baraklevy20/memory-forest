@@ -577,6 +577,12 @@
    "events.py"
   ]
  },
+ "events.miss_a_day_a_fire_spreads_until": {
+  "web": false,
+  "where": [
+   "settings/forest_tab.py"
+  ]
+ },
  "events.miss_a_day_nothing_is_lost": {
   "web": false,
   "where": [
@@ -613,6 +619,18 @@
   "web": false,
   "where": [
    "events_state.py"
+  ]
+ },
+ "events.smoke_is_rising_from_your_forest_study": {
+  "web": false,
+  "where": [
+   "events_state.py"
+  ]
+ },
+ "events.smoke_rises_each_day_until_you": {
+  "web": false,
+  "where": [
+   "settings/forest_tab.py"
   ]
  },
  "events.switch_back_any_time_and_every": {

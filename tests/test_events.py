@@ -353,6 +353,17 @@ class CustomizeTests(unittest.TestCase):
         away5 = set(range(6, 200))
         self.assertEqual(events.fire_state(away5, fire_from=5)["share"], 0.05)
 
+    def test_the_fire_can_break_out_after_a_single_day(self):
+        self.assertEqual(events.custom_values("wild", {"fire_from": 1}), {"fire_from": 1})  # (a user asked for it)
+        today_only = set(range(1, 200))  # studied yesterday, nothing yet today: smoke, no fire
+        self.assertIsNone(events.fire_state(today_only, fire_from=1))
+        self.assertEqual(events.smoke_state(today_only, fire_from=1)["began"], 0)
+        _trees, info = events.set_fire(self.trees(today_only), today_only, fire_from=1)
+        self.assertEqual((info["smoke"] > 0, info["missed"]), (True, 0))
+        self.assertIsNone(events.smoke_state(set(range(0, 200)), fire_from=1))  # studied today: nothing
+        away1 = set(range(2, 200))  # yesterday missed: it burns
+        self.assertEqual(events.fire_state(away1, fire_from=1)["share"], 0.05)
+
     def test_it_goes_out_after_the_days_of_study_customize_says(self):
         days = set(range(0, 4)) | set(range(10, 200))  # away 4-9, studying the four days since
         self.assertEqual(events.fire_state(days)["healed"], 4)  # its own seven: still burning

@@ -144,6 +144,7 @@ class JournalLineTests(unittest.TestCase):
         line = events_state.fire_line
         self.assertEqual(line({}), "")
         self.assertIn("Smoke is rising", line({"fire": {"smoke": True}}))
+        self.assertEqual(line({"fire": {"smoke": True, "from": 1}}), "Smoke is rising from your forest. Study today, or it catches fire.")
         self.assertEqual(line({"fire": {"smoke": False, "out": True}}), "The last of the fire is out. Your forest is green again.")
         self.assertEqual(line({"fire": {"smoke": False, "out": False, "news": False, "trees": 4}}), "")
         self.assertIn("1 tree is burning", line({"fire": {"smoke": False, "out": False, "news": True, "trees": 1}}))

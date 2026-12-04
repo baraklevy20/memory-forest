@@ -527,6 +527,16 @@
   "text": "Gnadenlos",
   "en": "Merciless"
  },
+ "events.miss_a_day_a_fire_spreads_until": {
+  "text": {
+   "one": "Einen Tag verpasst: Ein Feuer breitet sich aus, bis ein Lerntag es löscht.",
+   "other": "Einen Tag verpasst: Ein Feuer breitet sich aus, bis {n} Lerntage es löschen."
+  },
+  "en": {
+   "one": "Miss a day: a fire spreads until a day of study puts it out.",
+   "other": "Miss a day: a fire spreads until {n} days of study put it out."
+  }
+ },
  "events.miss_a_day_nothing_is_lost": {
   "text": "Einen Tag verpasst: Nichts geht verloren. Bist du eine Woche oder länger weg, entsteht ein Teich im Wald.",
   "en": "Miss a day: nothing is lost. A week or more away leaves a pond in the forest."
@@ -574,6 +584,14 @@
    "one": "Smoke is rising from your forest after a day without reviews. Study today, or it catches fire.",
    "other": "Smoke is rising from your forest after {n} days without reviews. Study today, or it catches fire."
   }
+ },
+ "events.smoke_is_rising_from_your_forest_study": {
+  "text": "Rauch steigt aus deinem Wald auf. Lerne heute, sonst fängt er Feuer.",
+  "en": "Smoke is rising from your forest. Study today, or it catches fire."
+ },
+ "events.smoke_rises_each_day_until_you": {
+  "text": "Jeden Tag steigt als Warnung Rauch auf, bis du lernst.",
+  "en": "Each day, smoke rises as a warning until you study."
  },
  "events.switch_back_any_time_and_every": {
   "text": "Wechsle jederzeit zurück, und jeder Baum ist wieder da.",

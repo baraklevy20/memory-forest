@@ -401,7 +401,10 @@ def fire_line(extras: dict) -> str:
     if not fire:
         return ""
     if fire.get("smoke"):
-        return tn("events.smoke_is_rising_from_your_forest_n", fire.get("from", events.FIRE_FROM) - 1)
+        missed = fire.get("from", events.FIRE_FROM) - 1
+        if not missed:  # (the fire breaks out after a single day: smoke before today's study)
+            return t("events.smoke_is_rising_from_your_forest_study")
+        return tn("events.smoke_is_rising_from_your_forest_n", missed)
     if fire["out"]:
         return t("events.the_last_of_the_fire_is")
     if not fire["news"]:

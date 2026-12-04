@@ -527,6 +527,16 @@
   "text": "Impitoyable",
   "en": "Merciless"
  },
+ "events.miss_a_day_a_fire_spreads_until": {
+  "text": {
+   "one": "Un jour manqué : un incendie se propage jusqu’à ce qu’un jour d’étude l’éteigne.",
+   "other": "Un jour manqué : un incendie se propage jusqu’à ce que {n} jours d’étude l’éteignent."
+  },
+  "en": {
+   "one": "Miss a day: a fire spreads until a day of study puts it out.",
+   "other": "Miss a day: a fire spreads until {n} days of study put it out."
+  }
+ },
  "events.miss_a_day_nothing_is_lost": {
   "text": "Un jour manqué : rien n’est perdu. Une semaine d’absence ou plus laisse un étang dans la forêt.",
   "en": "Miss a day: nothing is lost. A week or more away leaves a pond in the forest."
@@ -574,6 +584,14 @@
    "one": "Smoke is rising from your forest after a day without reviews. Study today, or it catches fire.",
    "other": "Smoke is rising from your forest after {n} days without reviews. Study today, or it catches fire."
   }
+ },
+ "events.smoke_is_rising_from_your_forest_study": {
+  "text": "De la fumée s’élève de votre forêt. Étudiez aujourd’hui, sinon elle prendra feu.",
+  "en": "Smoke is rising from your forest. Study today, or it catches fire."
+ },
+ "events.smoke_rises_each_day_until_you": {
+  "text": "Chaque jour, de la fumée s’élève en guise d’avertissement jusqu’à ce que vous étudiiez.",
+  "en": "Each day, smoke rises as a warning until you study."
  },
  "events.switch_back_any_time_and_every": {
   "text": "Revenez en arrière quand vous voulez : tous les arbres seront de nouveau là.",

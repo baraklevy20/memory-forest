@@ -527,6 +527,16 @@
   "text": "Implacável",
   "en": "Merciless"
  },
+ "events.miss_a_day_a_fire_spreads_until": {
+  "text": {
+   "one": "Perdeu um dia: um incêndio se espalha até que um dia de estudo o apague.",
+   "other": "Perdeu um dia: um incêndio se espalha até que {n} dias de estudo o apaguem."
+  },
+  "en": {
+   "one": "Miss a day: a fire spreads until a day of study puts it out.",
+   "other": "Miss a day: a fire spreads until {n} days of study put it out."
+  }
+ },
  "events.miss_a_day_nothing_is_lost": {
   "text": "Perdeu um dia: nada se perde. Uma semana ou mais fora deixa uma lagoa na floresta.",
   "en": "Miss a day: nothing is lost. A week or more away leaves a pond in the forest."
@@ -574,6 +584,14 @@
    "one": "Smoke is rising from your forest after a day without reviews. Study today, or it catches fire.",
    "other": "Smoke is rising from your forest after {n} days without reviews. Study today, or it catches fire."
   }
+ },
+ "events.smoke_is_rising_from_your_forest_study": {
+  "text": "Está subindo fumaça da sua floresta. Estude hoje, ou ela pega fogo.",
+  "en": "Smoke is rising from your forest. Study today, or it catches fire."
+ },
+ "events.smoke_rises_each_day_until_you": {
+  "text": "Todo dia sobe fumaça como aviso até você estudar.",
+  "en": "Each day, smoke rises as a warning until you study."
  },
  "events.switch_back_any_time_and_every": {
   "text": "Volte quando quiser e todas as árvores estarão lá de novo.",
