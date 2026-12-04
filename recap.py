@@ -1,4 +1,4 @@
-"""Your year in the forest: a look back at a year of study, offered from Dec 7 (the year
+"""Your year in the forest: a look back at a year of study, offered from Dec 1 (the year
 so far) through Jan 15 (web/recap.js draws it, over the deck list).
 
 The numbers are the heatmap's own: its days and their reviews (the forest's, read with it), its
@@ -18,9 +18,9 @@ import datetime as _dt
 from . import milestones
 from .state import load_state, save_state
 
-# the year's recap is offered from Dec 7 (as the other apps' look backs come out: the year so far)
+# the year's recap is offered from Dec 1 (the year so far)
 # through Jan 15; answered in December, its card comes back once in January, for the whole year
-WINDOW_FROM, WINDOW_TO = 7, 15
+WINDOW_FROM, WINDOW_TO = 1, 15
 # fewer days studied than this: the short version, the title and the summary card alone, with no
 # claims of a streak or a best month
 SHORT_UNDER = 7
@@ -95,7 +95,7 @@ def finished(rows: list, names: dict, year: int, date_of_ms, excluded=frozenset(
 
 
 def year_for(day: _dt.date) -> int | None:
-    """The year whose recap is offered on `day`: Y from Dec 7 of Y through Jan 15 of Y+1, else None.
+    """The year whose recap is offered on `day`: Y from Dec 1 of Y through Jan 15 of Y+1, else None.
     In December it is the year so far."""
     if day.month == 12 and day.day >= WINDOW_FROM:
         return day.year

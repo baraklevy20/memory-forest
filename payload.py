@@ -262,7 +262,7 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
     _log_day(cfg, day, today, mood, forest, test, did)
     calendar = _calendar(forest, all_trees, cfg, test, changed, did, highlight)
 
-    # the year's look back, from Dec 7 to Jan 15 (recap.py, web/recap.js): on the deck list only (its
+    # the year's look back, from Dec 1 to Jan 15 (recap.py, web/recap.js): on the deck list only (its
     # forest's corner, or under its heatmap when the forest is off), never the test forest's. Before
     # what's new: while its card has the corner, a note waits behind it, uncounted
     look_back = None if did or test else _recap(dict(forest, trees=all_trees), cfg, day, mood, changed, planted)
@@ -312,7 +312,7 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
         # screen has the heatmap alone, web/news.js), and the cog's dot on every one
         "news": None if did or not show_forest else news.note(cfg, day, held=bool(look_back and look_back.get("entry") == "card")),
         "newDot": news.cog_dot(cfg),
-        # the year's look back, from Dec 7 to Jan 15 (recap.py, web/recap.js): on the deck list only (its forest's
+        # the year's look back, from Dec 1 to Jan 15 (recap.py, web/recap.js): on the deck list only (its forest's
         # corner, or under its heatmap when the forest is off), never the test forest's; worked out above
         "recap": look_back,
         # the forest itself may be switched off on this screen while the study calendar is on
@@ -579,7 +579,7 @@ def _recap(forest: dict, cfg: dict, day: _dt.date, mood: dict, changed, planted:
         off = _days_off(cfg, cutoff, set(forest.get("day_reviews") or ()), free)
         today = anki_today(cutoff)
         # (its window by Anki's day, as its numbers are: at 1 am on Jan 16 Anki's day is still Jan 15, and
-        # at 1 am on Dec 7 still Dec 6; the Debug tab's date, when one is set, as it is)
+        # at 1 am on Dec 1 still Nov 30; the Debug tab's date, when one is set, as it is)
         when = today if day == _dt.date.today() else day
         record = None
         if since(cfg) is not None and counts_since(cfg, cutoff) is None and shows_record(cfg):

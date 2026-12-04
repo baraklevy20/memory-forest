@@ -1,4 +1,4 @@
-/* Memory Forest — your year in the forest (recap.py): from Dec 7 to Jan 15, a
+/* Memory Forest — your year in the forest (recap.py): from Dec 1 to Jan 15, a
  * card on the deck list's forest (or, once answered, a link in its caption) opens a look back at the year,
  * a few cards over the deck list, one at a time: the year and its forest; the days studied, the year's
  * heatmap filling in day by day; the year's bests; the animals it brought walking in; a word for its

@@ -10,7 +10,7 @@ from aqt.qt import QHBoxLayout, QPushButton, QSpinBox, QVBoxLayout, QWidget
 from .. import recap
 from .widgets import group, hint
 
-NOTE = ("The year's look back (recap.py, web/recap.js) is offered from Dec 7 to Jan 15: in December the year so "
+NOTE = ("The year's look back (recap.py, web/recap.js) is offered from Dec 1 to Jan 15: in December the year so "
         "far, and answered then, its card comes back once in January. Move the Date below into that window to "
         "see it: a card on the deck list's forest, then a link under its caption. Show the card again forgets "
         "that the year chosen was opened or dismissed.")

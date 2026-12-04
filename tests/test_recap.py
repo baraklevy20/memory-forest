@@ -31,9 +31,9 @@ def days(first: D, last: D):
 
 
 class WindowTests(unittest.TestCase):
-    def test_the_year_is_offered_from_december_7_to_january_15(self):
-        self.assertIsNone(recap.year_for(D(2026, 12, 6)))
-        self.assertEqual(recap.year_for(D(2026, 12, 7)), 2026)
+    def test_the_year_is_offered_from_december_1_to_january_15(self):
+        self.assertIsNone(recap.year_for(D(2026, 11, 30)))
+        self.assertEqual(recap.year_for(D(2026, 12, 1)), 2026)
         self.assertEqual(recap.year_for(D(2026, 12, 31)), 2026)
         self.assertEqual(recap.year_for(D(2027, 1, 1)), 2026)
         self.assertEqual(recap.year_for(D(2027, 1, 15)), 2026)
