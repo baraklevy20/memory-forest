@@ -260,6 +260,7 @@ class AnimalTests(unittest.TestCase):
                                   [(ms(30, 12) + i,) for i in range(10_000)])
         payload.after_sync()  # reviews from a month back only ever come in with a sync
 
+    @mock.patch.object(addon.milestones, "ANIMALS_RELEASED", True)  # (the 1.8 animals: held back)
     def test_the_first_look_remembers_them_without_announcing_them(self):
         self.studied_every_day()
         self.fox_reviews()
@@ -283,6 +284,7 @@ class AnimalTests(unittest.TestCase):
         self.assertLess(p["stats"]["reviews"], 10_000)
         self.assertEqual([v["key"] for v in p["visitors"]], ["fox"])  # it stays
 
+    @mock.patch.object(addon.milestones, "ANIMALS_RELEASED", True)  # (the 1.8 animals: held back)
     def test_an_asteroid_sends_them_away_and_changing_back_brings_them_quietly(self):
         studied_every_day_but_the_break()
         self.fox_reviews()
@@ -299,6 +301,7 @@ class AnimalTests(unittest.TestCase):
         self.assertFalse(any(v["new"] for v in p["visitors"]))
         self.assertNotIn("wandered", p["journal"])
 
+    @mock.patch.object(addon.milestones, "ANIMALS_RELEASED", True)  # (the 1.8 animals: held back)
     def test_a_start_date_earns_them_again(self):
         self.studied_every_day()
         self.fox_reviews()
@@ -578,6 +581,7 @@ class DeckForestTests(unittest.TestCase):
         self.assertEqual(len(ponds(main)), 1)
         self.assertEqual(ponds(own), ponds(main))
 
+    @mock.patch.object(addon.milestones, "ANIMALS_RELEASED", True)  # (the 1.8 animals: held back)
     def test_a_decks_own_forest_earns_its_own_animals(self):
         AnimalTests().studied_every_day()
         AnimalTests().fox_reviews()  # the fox's reviews are on a card of no deck

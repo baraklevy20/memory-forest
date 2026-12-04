@@ -387,6 +387,7 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(p["stats"]["trees"], 61)
         self.assertIn("rabbit", [v["key"] for v in p["visitors"]])  # the kept trees bring their animals with them
 
+    @mock.patch.object(addon.milestones, "ANIMALS_RELEASED", True)  # (the 1.8 animals: held back)
     def test_with_a_start_date_the_heatmap_s_animals_come_on_the_forest_s_own_days(self):
         # a 40-day streak long ago, then the start date 50 days ago and a 32-day streak since
         days = list(range(160, 120, -1)) + list(range(31, -1, -1))

@@ -27,6 +27,7 @@ class ActionTests(unittest.TestCase):
     def setUp(self):
         reset()
 
+    @mock.patch.object(addon.milestones, "ANIMALS_RELEASED", True)  # (the 1.8 animals: held back)
     def test_the_field_guide_hides_an_animal_from_the_forest_and_shows_it_again(self):
         send = lambda key, on: actions.on_js_message((False, None), f"{addon.state.MODULE}:hide_visitor:{key}:{on}", actions.DeckBrowser())  # noqa: E731
         send("fox", 1); send("owl", 1); send("fox", 1)
