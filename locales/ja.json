@@ -3625,9 +3625,13 @@
   "text": "小屋",
   "en": "A cabin"
  },
- "visitor.a_cabin_came_your_forest_turned": {
+ "visitor.a_cabin_came_you_studied_on": {
   "text": "小屋ができました: 学習した日が 365 日",
   "en": "A cabin came: you studied on 365 days"
+ },
+ "visitor.a_cabin_came_your_forest_turned": {
+  "text": "小屋ができました: 森が 1 歳に",
+  "en": "A cabin came: your forest turned one year old"
  },
  "visitor.a_deer": {
   "text": "シカ",
@@ -3669,15 +3673,27 @@
   "text": "サギ",
   "en": "A heron"
  },
- "visitor.a_heron_came_a_pond_formed": {
+ "visitor.a_heron_came_a_pond": {
   "text": "サギが来ました: 池ができました",
   "en": "A heron came: a pond formed"
  },
+ "visitor.a_heron_came_a_pond_formed": {
+  "text": "サギが来ました: 休んだ場所に池ができました",
+  "en": "A heron came: a pond formed where you took a break"
+ },
  "visitor.a_heron_wandered_in_a_pond": {
+  "text": "サギがやって来ました。休んだ場所に池ができました。",
+  "en": "A heron wandered in: a pond formed where you took a break."
+ },
+ "visitor.a_heron_wandered_in_a_pond_formed": {
   "text": "サギがやって来ました。池ができました。",
   "en": "A heron wandered in: a pond formed."
  },
  "visitor.a_little_cabin_now_stands_at": {
+  "text": "森のはずれに小さな小屋が建ちました。最初の木から 1 年です。",
+  "en": "A little cabin now stands at the edge of your forest: a year since your first tree."
+ },
+ "visitor.a_little_cabin_now_stands_you": {
   "text": "森のはずれに小さな小屋が建ちました。学習した日が 365 日になりました。",
   "en": "A little cabin now stands at the edge of your forest: you studied on 365 days."
  },
@@ -3889,9 +3905,13 @@
   "text": "森が 750 本になったときに住み着きました。",
   "en": "Moved in when your forest reached 750 trees."
  },
- "visitor.built_when_your_forest_turned_one": {
+ "visitor.built_when_you_studied_on_365": {
   "text": "学習した日が 365 日になったときに建てられました。",
   "en": "Built when you studied on 365 days."
+ },
+ "visitor.built_when_your_forest_turned_one": {
+  "text": "森が 1 歳になったときに建ちました。",
+  "en": "Built when your forest turned one year old."
  },
  "visitor.butterflies": {
   "text": "チョウ",
@@ -4337,9 +4357,13 @@
   "text": "森が 25 本になったときに住み着きました。",
   "en": "Moved in when your forest reached 25 trees."
  },
- "visitor.moved_in_when_a_pond_formed": {
+ "visitor.moved_in_when_a_pond": {
   "text": "池ができたときに住み着きました。",
   "en": "Moved in when a pond formed."
+ },
+ "visitor.moved_in_when_a_pond_formed": {
+  "text": "休んだ場所に池ができたときに住み着きました。",
+  "en": "Moved in when a pond formed where you took a break."
  },
  "visitor.moved_in_when_you_kept_a": {
   "text": "30 日連続の記録を達成したときに住み着きました。",

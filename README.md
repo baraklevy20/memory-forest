@@ -21,15 +21,7 @@ when you only review don't plant a tree, but they keep the ones you have healthy
 
 So its size is how much you have learned, and its colour is how well you remember it. Point at a
 tree to see its day. Take a week off and a pond appears where the missing days would be; keep
-studying and animals move in, and after a year of study a little cabin appears at the edge of the woods.
-
-## Animals and the field guide
-
-Each animal comes for a milestone of its own: trees planted, a streak, reviews, cards you know
-well, the days you have studied. A few are surprises that turn up when you study in a certain way,
-and the cabin changes as the years go by. Click the visitors count under the forest to open the
-field guide: every animal you have, how close the next ones are, and a click on any of them hides
-it from your forest or shows it again.
+studying and animals move in, and after a year a little cabin appears at the edge of the woods.
 
 ## Your study heatmap
 

@@ -21,6 +21,19 @@ def new_ones(**stats) -> dict:
     return {v["key"]: v["new"] for v in milestones.visitors(dict(STATS, **stats))}
 
 
+# (these are the 1.8 animals' tests: with them out, milestones.ANIMALS_RELEASED; held back, every
+# forest has 1.7's ten, test_milestones_held.py)
+_RELEASED = milestones.ANIMALS_RELEASED
+
+
+def setUpModule():
+    milestones.ANIMALS_RELEASED = True
+
+
+def tearDownModule():
+    milestones.ANIMALS_RELEASED = _RELEASED
+
+
 class ArrivedTodayTests(unittest.TestCase):
     """The test forest has nothing remembered: an animal is new the day its numbers say it came."""
 

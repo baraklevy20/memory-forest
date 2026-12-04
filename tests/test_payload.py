@@ -220,6 +220,22 @@ class PayloadTests(unittest.TestCase):
         reset(CARDS, {"debug": True, "debug_edition": "base"})  # the Debug tab pretending to be a release
         self.assertEqual(payload.payload()["zoom"], payload.ZOOM_RELEASED)
 
+    def test_the_1_8_animals_wait_and_the_page_gets_nothing_of_them(self):
+        # (held back for 1.8.0, milestones.ANIMALS_RELEASED: no field guide, no 1.8 data, 1.7's ten;
+        # on while debugging as this copy itself, as zoom is)
+        milestones = payload.milestones
+        self.assertIs(milestones.ANIMALS_RELEASED, False)
+        extra = ("moreVisitors", "allVisitors", "busyVisitors", "hiddenVisitors", "guide")
+        for cfg in ({"debug": False}, {"debug": True, "debug_edition": "base"}, {"debug": True, "debug_edition": "plus"}):
+            reset(CARDS, cfg)
+            page = payload.payload()
+            self.assertFalse([k for k in extra if k in page], cfg)
+            self.assertFalse([v for v in page["visitors"] if v["key"] not in milestones._v17.NAMES], cfg)
+        import release_notes
+        v18 = next(v for v in release_notes.load() if v["version"] == "1.8.0")
+        lines = [e if isinstance(e, str) else e["text"] for e in release_notes.items(v18)] + [v18.get("summary", "")]
+        self.assertFalse([t for t in lines if "field guide" in t.lower() or "animal" in t.lower() or "cabin" in t.lower()])
+
     def test_zooming_waits_for_1_8_and_nothing_tells_of_it(self):
         # (held back for 1.8.0: off for everyone but while debugging, and no release note nor the
         # docs tell of it yet)

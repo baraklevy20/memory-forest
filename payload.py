@@ -70,6 +70,9 @@ PAGE_LEAVES_OUT = ("mature", "day")
 # this copy itself); True releases it, with its release note and the docs' zoom section (in git at
 # 2dd582a: release_notes.json "zoom-1.7", README.md and docs/ankiweb.html "Zoom into your forest")
 ZOOM_RELEASED = False
+# the 1.8 animals (milestones.ANIMALS_RELEASED, the switch): held back, they are on only while
+# debugging as this copy itself, as zoom is
+milestones.debugging = lambda: debug_available() and not debug_edition()
 # the study calendar shows the cards due this many days ahead (today first)
 CALENDAR_DUE_DAYS = 800  # (time enough for the next whole year)
 NEW_TREE_GLOW_DAYS = 7  # how long from its first tree a forest's new trees glow on their day
@@ -229,7 +232,7 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
     # Nature and the other study events, on every forest: a deck's screen acts as the main one
     own = did if did and not highlight else None
     planted = forest["trees"]  # (every tree the year's study planted, before Merciless takes any: the year's recap counts them)
-    forest, extras = events_state.apply(forest, cfg, test, changed, own, frozenset() if test else _streak_skips(forest, cfg, own, changed))
+    forest, extras = events_state.apply(forest, cfg, test, changed, own, frozenset() if test or not milestones.released() else _streak_skips(forest, cfg, own, changed))
     if tools:
         forest, extras = tools.debug_events.apply(forest, extras, cfg)
     now = _dt.datetime.now()
@@ -276,13 +279,8 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
         "trees": [_for_page(t) for t in forest["trees"]],
         "stats": _page_stats(forest, cfg, test, did, highlight, changed, calendar),
         "visitors": milestones.for_page(forest["visitors"], mw.col.sched.today),
-        # (a debug switch: every animal out at once, not only the day's few in each place)
-        "allVisitors": bool(tools) and bool(cfg.get("debug_animals_all_out")),
-        "busyVisitors": bool(tools) and bool(cfg.get("debug_animals_busy")),
-        # the animals you hid from the forest (a click on one in the field guide; actions.py hide_visitor)
-        "hiddenVisitors": hidden_visitors(cfg),
-        # the field guide (web/guide.js): every milestone, had or to come, and how far the next ones are
-        "guide": milestones.guide(forest.get("milestone_stats") or forest["stats"], forest["visitors"]),
+        # (and with the 1.8 animals, what goes with them: _more_visitors)
+        **_more_visitors(forest, cfg, tools),
         "anniversaries": ann,
         "mood": mood,
         "journal": events_state.news_line(extras) or journal.journal(dict(forest, trees=all_trees), mood, today, ann_all, evs,
@@ -430,6 +428,23 @@ def _page_stats(forest: dict, cfg: dict, test: bool, did: int | None, highlight:
     free = _free_days(cutoff, dids, excluded, skip, changed)
     streak, longest = forest_data._streaks(days, free | _days_off(cfg, cutoff, days, free))
     return dict(stats, streak=streak, longest_streak=longest, streak_week=streak_week(cfg))
+
+
+def _more_visitors(forest: dict, cfg: dict, tools) -> dict:
+    """What the page needs for the 1.8 animals, while they are out (milestones.released): nothing
+    while they are held back, and web/visitors.js then places 1.7's ten as 1.7 did."""
+    if not milestones.released():
+        return {}
+    return {
+        "moreVisitors": True,
+        # (a debug switch: every animal out at once, not only the day's few in each place)
+        "allVisitors": bool(tools) and bool(cfg.get("debug_animals_all_out")),
+        "busyVisitors": bool(tools) and bool(cfg.get("debug_animals_busy")),
+        # the animals you hid from the forest (a click on one in the field guide; actions.py hide_visitor)
+        "hiddenVisitors": hidden_visitors(cfg),
+        # the field guide (web/guide.js): every milestone, had or to come, and how far the next ones are
+        "guide": milestones.guide(forest.get("milestone_stats") or forest["stats"], forest["visitors"]),
+    }
 
 
 def _streak_skips(forest: dict, cfg: dict, did: int | None, changed) -> frozenset:

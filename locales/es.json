@@ -3759,9 +3759,13 @@
   "text": "Una cabaña",
   "en": "A cabin"
  },
- "visitor.a_cabin_came_your_forest_turned": {
+ "visitor.a_cabin_came_you_studied_on": {
   "text": "Llegó una cabaña: estudiaste 365 días",
   "en": "A cabin came: you studied on 365 days"
+ },
+ "visitor.a_cabin_came_your_forest_turned": {
+  "text": "Llegó una cabaña: tu bosque cumplió un año",
+  "en": "A cabin came: your forest turned one year old"
  },
  "visitor.a_deer": {
   "text": "Una cierva",
@@ -3803,15 +3807,27 @@
   "text": "Una garza",
   "en": "A heron"
  },
- "visitor.a_heron_came_a_pond_formed": {
+ "visitor.a_heron_came_a_pond": {
   "text": "Llegó una garza: se formó un estanque",
   "en": "A heron came: a pond formed"
  },
+ "visitor.a_heron_came_a_pond_formed": {
+  "text": "Llegó una garza: se formó un estanque donde hiciste una pausa",
+  "en": "A heron came: a pond formed where you took a break"
+ },
  "visitor.a_heron_wandered_in_a_pond": {
+  "text": "Una garza llegó paseando: se formó un estanque donde hiciste una pausa.",
+  "en": "A heron wandered in: a pond formed where you took a break."
+ },
+ "visitor.a_heron_wandered_in_a_pond_formed": {
   "text": "Llegó una garza: se formó un estanque.",
   "en": "A heron wandered in: a pond formed."
  },
  "visitor.a_little_cabin_now_stands_at": {
+  "text": "Ahora hay una cabañita al borde de tu bosque: ha pasado un año desde tu primer árbol.",
+  "en": "A little cabin now stands at the edge of your forest: a year since your first tree."
+ },
+ "visitor.a_little_cabin_now_stands_you": {
   "text": "Ahora hay una cabañita en el borde de tu bosque: estudiaste 365 días.",
   "en": "A little cabin now stands at the edge of your forest: you studied on 365 days."
  },
@@ -4023,9 +4039,13 @@
   "text": "Vive aquí desde que tu bosque alcanzó los 750 árboles.",
   "en": "Moved in when your forest reached 750 trees."
  },
- "visitor.built_when_your_forest_turned_one": {
+ "visitor.built_when_you_studied_on_365": {
   "text": "Construida cuando estudiaste 365 días.",
   "en": "Built when you studied on 365 days."
+ },
+ "visitor.built_when_your_forest_turned_one": {
+  "text": "Construida cuando tu bosque cumplió un año.",
+  "en": "Built when your forest turned one year old."
  },
  "visitor.butterflies": {
   "text": "Mariposas",
@@ -4471,9 +4491,13 @@
   "text": "Vive aquí desde que tu bosque alcanzó los 25 árboles.",
   "en": "Moved in when your forest reached 25 trees."
  },
- "visitor.moved_in_when_a_pond_formed": {
+ "visitor.moved_in_when_a_pond": {
   "text": "Vive aquí desde que se formó un estanque.",
   "en": "Moved in when a pond formed."
+ },
+ "visitor.moved_in_when_a_pond_formed": {
+  "text": "Vive aquí desde que se formó un estanque donde hiciste una pausa.",
+  "en": "Moved in when a pond formed where you took a break."
  },
  "visitor.moved_in_when_you_kept_a": {
   "text": "Vive aquí desde que mantuviste una racha de 30 días.",

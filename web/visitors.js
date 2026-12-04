@@ -250,7 +250,11 @@ function chooseHosts(env, out, trees, open) {
 }
 
 /* animals that live inside the forest are drawn into the land at the right depth */
+// (with the 1.8 animals held back, milestones.py ANIMALS_RELEASED, the page has no `moreVisitors`: 1.7's
+// ten are placed and drawn as 1.7 did, web/visitors_1_7.js)
+const held = env => !env.data.moreVisitors && !!AF.visitors17;
 AF.placeVisitors = function (env) {
+  if (held(env)) return AF.visitors17.placeVisitors(env);
   const list = env.data.visitors || [];
   const { out, families, fresh } = todays(env);
   env.families = families; env.visitorsOut = out; env.visitorFresh = fresh;
@@ -367,6 +371,7 @@ function flutter(g, env, spr, x0, fy, t, color) {
 /* the eagle circles high over the forest, behind the trees; a line of geese crosses now and then */
 const SKEIN_EVERY = 46, SKEIN_SPEED = 11, SKEIN_Y = 0.12;
 AF.drawFlyers = function (g, env, t) {
+  if (held(env)) return AF.visitors17.drawFlyers(g, env, t);
   const { W, H } = env, color = visitorColor(env, 0);
   env.skyBoxes = [];
   (env.flyers || []).forEach(v => {
@@ -712,6 +717,7 @@ function slimeTrail(g, env, t, x0, fy, fw, flip, i) {
 
 /* the rest stand at the edge of the forest, with the homestead in its corner */
 AF.drawVisitors = function (g, env, t) {
+  if (held(env)) return AF.visitors17.drawVisitors(g, env, t);
   const list = env.frontVisitors || [], color = visitorColor(env, 0);
   env.visitorBoxes = (env.staticBoxes || []).concat(env.skyBoxes || []);
   const baseY = frontY(env), way = frontWay(env, baseY);

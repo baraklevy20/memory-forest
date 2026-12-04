@@ -10,11 +10,11 @@ import datetime as _dt
 try:
     from . import i18n
     from .i18n import t, tn, tx
-    from .milestones import ARRIVED
+    from .milestones import arrived_line
 except ImportError:  # tests and dev scripts import this as a top-level module
     import i18n
     from i18n import t, tn, tx
-    from milestones import ARRIVED
+    from milestones import arrived_line
 
 
 def _fmt_date(iso: str) -> str:
@@ -43,8 +43,9 @@ def journal(forest: dict, mood: dict, today: _dt.date, anniversary_idx: list, ev
         return t("journal.study_some_new_cards_and_your")
 
     for v in forest.get("visitors", []):
-        if v.get("new") and v["key"] in ARRIVED:
-            return tx(ARRIVED[v["key"]])
+        line = arrived_line(v) if v.get("new") else None
+        if line:
+            return tx(line)
     # the night sky's events are only drawn on a clear night (theme.js): not behind clouds
     starry = mood["time"] == "night" and mood.get("weather") in CLEAR_SKIES
     if "harvest_moon" in evs and starry:

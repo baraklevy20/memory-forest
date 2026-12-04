@@ -236,9 +236,10 @@ def _animals(forest: dict, struck: int | None, did: int | None = None, start: st
     # (with the trees from before a start date kept, the whole of what stands earns them: forty old
     # trees and no rabbit, a four-year-old forest and no cabin, was the price of losing its ponds)
     # (and what the milestones count besides: the streak as the heatmap has it, passing over `skip`)
+    # (only with the 1.8 animals: 1.7's ten go by the forest's own stats, milestones.ANIMALS_RELEASED)
     days = forest.get("milestone_days", forest.get("review_days")) or set()
     stats = forest_data.milestone_stats(
-        forest["stats"], days, skip, study_log.day_date(0, day_cutoff(mw.col)), surprises)
+        forest["stats"], days, skip, study_log.day_date(0, day_cutoff(mw.col)), surprises) if milestones.released() else forest["stats"]
     arrived = milestones.arrivals(stats, known, None if first or settings_open() else today)
     if not settings_open() and arrived != every.get(key):
         state["animals"] = dict(every, **{key: arrived})
@@ -363,7 +364,7 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
             # (the kept trees earn them from all that stands, since 1.6.0: remembered apart from the
             # ones earned from the start date alone, so the first look under it announces nothing)
             start += " kept"
-        forest = _animals(forest, struck, did, start, skip, _surprise_days(cfg, changed))
+        forest = _animals(forest, struck, did, start, skip, _surprise_days(cfg, changed) if milestones.released() else None)
     forest = dict(forest, trees=events.mark_big_days(forest["trees"]))
     extras["stagnation"] = events.stagnation(forest["trees"], reviewing, rules["grass_after"])
     if extras["stagnation"] and not test and not _new_cards_left(cfg, changed, dids):

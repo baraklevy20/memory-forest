@@ -4439,22 +4439,32 @@
  "visitor.a_bear": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_bear_came_you_kept_a": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_bear_wandered_in_you_kept": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_cabin": {
+  "web": false,
+  "where": [
+   "milestones.py",
+   "milestones_1_7.py"
+  ]
+ },
+ "visitor.a_cabin_came_you_studied_on": {
   "web": false,
   "where": [
    "milestones.py"
@@ -4463,64 +4473,80 @@
  "visitor.a_cabin_came_your_forest_turned": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_deer": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_deer_came_you_kept_a": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_deer_wandered_in_you_kept": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_family_of_squirrels": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_family_of_squirrels_came_you": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_family_of_squirrels_wandered_in": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_fox": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_fox_came_you_passed_10": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_fox_wandered_in_you_passed": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_heron": {
+  "web": false,
+  "where": [
+   "milestones.py",
+   "milestones_1_7.py"
+  ]
+ },
+ "visitor.a_heron_came_a_pond": {
   "web": false,
   "where": [
    "milestones.py"
@@ -4529,10 +4555,16 @@
  "visitor.a_heron_came_a_pond_formed": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_heron_wandered_in_a_pond": {
+  "web": false,
+  "where": [
+   "milestones_1_7.py"
+  ]
+ },
+ "visitor.a_heron_wandered_in_a_pond_formed": {
   "web": false,
   "where": [
    "milestones.py"
@@ -4541,79 +4573,97 @@
  "visitor.a_little_cabin_now_stands_at": {
   "web": false,
   "where": [
+   "milestones_1_7.py"
+  ]
+ },
+ "visitor.a_little_cabin_now_stands_you": {
+  "web": false,
+  "where": [
    "milestones.py"
   ]
  },
  "visitor.a_rabbit": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_rabbit_came_your_forest_reached": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_rabbit_wandered_in_your_forest": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_stag": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_stag_came_you_kept_a": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.a_stag_wandered_in_you_kept": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.an_eagle": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.an_eagle_came_you_knew_25": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.an_eagle_wandered_in_you_knew": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.an_owl": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.an_owl_came_your_first_tree": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.an_owl_wandered_in_your_first": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.badger": {
@@ -4856,10 +4906,16 @@
    "milestones.py"
   ]
  },
- "visitor.built_when_your_forest_turned_one": {
+ "visitor.built_when_you_studied_on_365": {
   "web": false,
   "where": [
    "milestones.py"
+  ]
+ },
+ "visitor.built_when_your_forest_turned_one": {
+  "web": false,
+  "where": [
+   "milestones_1_7.py"
   ]
  },
  "visitor.butterflies": {
@@ -5528,58 +5584,72 @@
    "milestones.py"
   ]
  },
- "visitor.moved_in_when_a_pond_formed": {
+ "visitor.moved_in_when_a_pond": {
   "web": false,
   "where": [
    "milestones.py"
+  ]
+ },
+ "visitor.moved_in_when_a_pond_formed": {
+  "web": false,
+  "where": [
+   "milestones_1_7.py"
   ]
  },
  "visitor.moved_in_when_you_kept_a": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.moved_in_when_you_kept_a_2": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.moved_in_when_you_kept_a_3": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.moved_in_when_you_knew_10": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.moved_in_when_you_knew_25": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.moved_in_when_you_passed_10": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.moved_in_when_your_first_tree": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.moved_in_when_your_forest_reached": {
   "web": false,
   "where": [
-   "milestones.py"
+   "milestones.py",
+   "milestones_1_7.py"
   ]
  },
  "visitor.mushrooms": {

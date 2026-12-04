@@ -13,6 +13,18 @@ import i18n
 import journal
 import milestones
 
+# (these are the 1.8 animals' tests: with them out, milestones.ANIMALS_RELEASED; held back, every
+# forest has 1.7's ten, test_milestones_held.py)
+_RELEASED = milestones.ANIMALS_RELEASED
+
+
+def setUpModule():
+    milestones.ANIMALS_RELEASED = True
+
+
+def tearDownModule():
+    milestones.ANIMALS_RELEASED = _RELEASED
+
 
 class MilestoneTests(unittest.TestCase):
     def test_a_year_of_streak_and_cards_known_well_bring_the_bear_the_squirrels_and_the_eagle(self):

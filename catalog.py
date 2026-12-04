@@ -19,7 +19,7 @@ KINDS = ("envs", "landscapes", "landmarks")
 # landmark: util.js makes window.AnkiForest, i18n.js and strings_en.js its words, the rest add to it, and each part of the pixel
 # engine uses the parts before it. The panel, the render checks and the gallery all load these.
 SCRIPTS = (
-    "util.js", "i18n.js", "strings_en.js", "layout.js", "scenery.js", "theme.js", "animals.js", "visitors.js", "ponds.js", "tooltips.js",
+    "util.js", "i18n.js", "strings_en.js", "layout.js", "scenery.js", "theme.js", "animals.js", "visitors_1_7.js", "visitors.js", "ponds.js", "tooltips.js",
     "caption.js", "guide.js", "news.js", "recap.js", "hover.js", "visit.js", "core.js", "effects.js", "effects/weather.js", "effects/ambience.js",
     "engines/pixel/trees.js", "engines/pixel/sky.js", "engines/pixel/ground.js",
     "engines/pixel/water.js", "engines/pixel/engine.js",

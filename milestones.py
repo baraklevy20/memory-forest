@@ -11,9 +11,34 @@ import datetime as _dt
 from collections.abc import Iterable
 
 try:
+    from . import milestones_1_7 as _v17
     from .i18n import N_, t, tn, tx
 except ImportError:  # tests and dev scripts import this as a top-level module
+    import milestones_1_7 as _v17
     from i18n import N_, t, tn, tx
+
+# The animals added in 1.8 (MORE, their families, the cabin's stages, the surprises, the field guide),
+# with the first ten's new rules and words and one arrival a day: held back (False: every forest has
+# 1.7's ten, as 1.7 had them, milestones_1_7.py, but while debugging as this copy itself, see
+# `debugging`); True releases them, with their release notes and the docs' animal lines (in git at
+# c961f4a: release_notes.json 1.8.0, README.md and docs/ankiweb.html).
+ANIMALS_RELEASED = False
+# whether debug is on as this copy itself (payload.py sets it: this module never imports aqt)
+def debugging() -> bool:
+    return False
+
+
+def released() -> bool:
+    """Whether the forest has the 1.8 animals: released, or while debugging as this copy itself."""
+    return ANIMALS_RELEASED or bool(debugging())
+
+
+def arrived_line(v: dict) -> str | None:
+    """The journal's line (an id) for an animal on the day it comes: by what brought it (the heron's
+    and the turtles' days studied, `by`), or 1.7's line while the 1.8 animals are held back."""
+    if not released():
+        return _v17.ARRIVED.get(v["key"])
+    return ARRIVED.get(_why(v)) or ARRIVED.get(v["key"])
 
 # The milestones the animals come for. The forest remembers the day each animal came
 # (events_state.py), which is when the journal announces it.
@@ -57,9 +82,9 @@ ARRIVED = {
     "deer": N_("visitor.a_deer_wandered_in_you_kept"),
     "fox": N_("visitor.a_fox_wandered_in_you_passed"),
     "owl": N_("visitor.an_owl_wandered_in_your_first"),
-    "heron": N_("visitor.a_heron_wandered_in_a_pond"),
+    "heron": N_("visitor.a_heron_wandered_in_a_pond_formed"),
     "stag": N_("visitor.a_stag_wandered_in_you_kept"),
-    "cabin": N_("visitor.a_little_cabin_now_stands_at"),
+    "cabin": N_("visitor.a_little_cabin_now_stands_you"),
     "bear": N_("visitor.a_bear_wandered_in_you_kept"),
     "squirrel": N_("visitor.a_family_of_squirrels_wandered_in"),
     "eagle": N_("visitor.an_eagle_wandered_in_you_knew"),
@@ -77,6 +102,8 @@ def visitors(stats: dict, arrived: dict | None = None, today: int | None = None)
     Without `arrived` (the test forest) there is nothing remembered, so the animals are
     those today's numbers bring, and new when _arrived_today can tell.
     """
+    if not released():
+        return _v17.visitors(stats, arrived, today)
     out = []
     have, by = set(), reasons(stats)
     for key, test in MILESTONES:
@@ -113,9 +140,9 @@ STAYED = {
     "deer": N_("visitor.moved_in_when_you_kept_a"),
     "fox": N_("visitor.moved_in_when_you_passed_10"),
     "owl": N_("visitor.moved_in_when_your_first_tree"),
-    "heron": N_("visitor.moved_in_when_a_pond_formed"),
+    "heron": N_("visitor.moved_in_when_a_pond"),
     "stag": N_("visitor.moved_in_when_you_kept_a_2"),
-    "cabin": N_("visitor.built_when_your_forest_turned_one"),
+    "cabin": N_("visitor.built_when_you_studied_on_365"),
     "bear": N_("visitor.moved_in_when_you_kept_a_3"),
     "squirrel": N_("visitor.moved_in_when_you_knew_10"),
     "eagle": N_("visitor.moved_in_when_you_knew_25"),
@@ -126,9 +153,9 @@ CAME = {
     "deer": N_("visitor.a_deer_came_you_kept_a"),
     "fox": N_("visitor.a_fox_came_you_passed_10"),
     "owl": N_("visitor.an_owl_came_your_first_tree"),
-    "heron": N_("visitor.a_heron_came_a_pond_formed"),
+    "heron": N_("visitor.a_heron_came_a_pond"),
     "stag": N_("visitor.a_stag_came_you_kept_a"),
-    "cabin": N_("visitor.a_cabin_came_your_forest_turned"),
+    "cabin": N_("visitor.a_cabin_came_you_studied_on"),
     "bear": N_("visitor.a_bear_came_you_kept_a"),
     "squirrel": N_("visitor.a_family_of_squirrels_came_you"),
     "eagle": N_("visitor.an_eagle_came_you_knew_25"),
@@ -470,6 +497,8 @@ def for_page(animals: list, today: int | None = None) -> list:
     sentences, in the reader's language (rather than who and why, which only English can join),
     and with `today` (the scheduler's day number) how many days ago each came, if it is known
     (`since`: the scene keeps a newcomer out for its first week)."""
+    if not released():
+        return _v17.for_page(animals)
     out = []
     for a in animals:
         page = dict(a)
@@ -506,6 +535,8 @@ def arrivals(stats: dict, known: dict, today: int | None) -> dict:
     reached with others (a forest updated to new milestones it had long earned) waits its turn.
     With `today` None (the first look at a forest that already had them), all of them, quietly, on no day.
     A family comes once the animal it joins has."""
+    if not released():
+        return _v17.arrivals(stats, known, today)
     out = dict(known)
     due = [key for key, test in MILESTONES if key not in out and test(stats)]
     if today is None:
@@ -564,6 +595,8 @@ def animal_days(visitors: list, trees: list, day_reviews: dict, today: int, made
     the first pond, the forest's birthdays), so the animals a forest had before the add-on
     came still have their day; otherwise the day the forest saw it come, if it did. The test
     forest (`made_up`) saw none come, so it gives those a made-up day, to see them all."""
+    if not released():
+        return _v17.animal_days(visitors, trees, day_reviews, today, made_up)
     studied = sorted((ago for ago, n in day_reviews.items() if n), reverse=True)  # oldest first
     streak_at, run, last = {}, 0, None
     for ago in studied:

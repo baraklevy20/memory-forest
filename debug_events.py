@@ -160,7 +160,7 @@ def apply(forest: dict, extras: dict, cfg: dict) -> tuple:
     if days is not None:  # (the heatmap's made-up history, and the caption's streak with it)
         streak, longest = forest_data._streaks(days)
         forest = dict(forest, review_days=days, stats=dict(forest["stats"], streak=streak, longest_streak=longest))
-    if cfg.get("debug_animals"):
+    if cfg.get("debug_animals") and milestones.released():  # (only while the 1.8 animals are out)
         forest = dict(forest, visitors=unlocked(forest.get("visitors") or [], str(cfg.get("debug_animals"))))
     trees = [dict(t) for t in forest["trees"]]
     hell = clamp_int(cfg.get("debug_backlog"), 0, 0, DEBUG_BACKLOG_MAX) / DEBUG_BACKLOG_MAX

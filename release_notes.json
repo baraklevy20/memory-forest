@@ -2,18 +2,7 @@
   "_comment": "Every version's release notes, newest first: the one place they are written. dev/notes.py makes the AnkiWeb page's What's new from them (npm run notes), dev/release.py the GitHub release's, and the add-on reads them for the About tab and for what an update announces. See release_notes.py for what an item can hold. One short sentence each.",
   "versions": [
     {
-      "version": "1.8.0",
-      "summary": "This update is all about the animals: many more of them, and a field guide to collect them in.",
-      "new": [
-        "Many more animals now move into your forest as you study, each with a milestone of its own.",
-        "A field guide shows every animal you have and how close the next ones are: click the visitors count under the forest.",
-        "Click an animal in the field guide to hide it from your forest, or show it again.",
-        "Your cabin changes as the years go by.",
-        "A few animals are surprises: they come when you study in a certain way."
-      ],
-      "improved": [
-        "Grazing deer stand where the front trees don't hide them."
-      ]
+      "version": "1.8.0"
     },
     {
       "version": "1.7.0",
