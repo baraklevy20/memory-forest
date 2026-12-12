@@ -1,0 +1,16 @@
+{
+  "label": "Chalkboard",
+  "preset": {
+    "label": "Chalkboard",
+    "order": 760,
+    "landscape": "bay",
+    "landmark": "none",
+    "weather": "clear",
+    "time": "day",
+    "note": "The forest in coloured chalk on a green blackboard.",
+    "picture": [
+      0.9,
+      0.33
+    ]
+  }
+}
