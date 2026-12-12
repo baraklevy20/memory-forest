@@ -9,7 +9,11 @@
           "needs": "scenery:chalkboard edition:base",
           "announce": {
             "id": "chalkboard-free-1.9",
-            "kind": "dot"
+            "kind": "note",
+            "title": "Now free: Chalkboard and the Bay landscape",
+            "text": "Chalkboard, the forest in coloured chalk on a green blackboard, and the Bay landscape, a sandy shore on the open sea.",
+            "action": "Choose a scenery",
+            "opens": "scenery"
           }
         }
       ],

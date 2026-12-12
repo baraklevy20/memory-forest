@@ -182,7 +182,7 @@ class ShippedSeasonTests(unittest.TestCase):
     def test_two_years_of_days_bring_each_holiday_once_and_give_the_forest_back(self):
         for start in (presets.FOREST_PRESETS[0], presets.FOREST_PRESETS[3]):
             cfg, record, day, seen = start.values(), None, D(2026, 1, 1), []
-            while day < D(2028, 1, 1):
+            while day <= D(2028, 1, 1):  # (a day past the end: a week can run to Dec 31)
                 change, record = presets.follow_season(cfg, record, day)
                 cfg = dict(cfg, **change)
                 now = next((p for p in SEASONAL if in_week(p, day)), None)

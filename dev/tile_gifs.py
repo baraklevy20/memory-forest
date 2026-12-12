@@ -36,7 +36,7 @@ from render_page import CHROME
 import presets
 
 OUT = os.path.join(ADDON, "settings", "scenery_anim")
-# the still picture's piece, from the scene at the still picture's panel width
+# the still picture's piece, from the scene at the still picture's panel width (thumbnails.panel)
 WIDTH, HEIGHT, PANEL = 192, 108, 700
 SECONDS, FPS = 4, 15  # the engine draws ~15 frames a second (web/core.js FRAME_MS)
 
@@ -45,12 +45,12 @@ def record(key: str) -> tuple:
     """(whether it was drawn, the line to print)."""
     cfg = dict(presets.by_key()[key].values())
     frames = SECONDS * FPS
-    make_gif.PANEL_PX, make_gif.FPS = PANEL, FPS
+    width_px = make_gif.PANEL_PX  # (main sets it, one width at a time)
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "page.html")
         with open(path, "w", encoding="utf-8") as f:
             f.write(make_gif.page(cfg, thumbnails.trees(key), frames, make_gif.HIDE))
-        dom = subprocess.run([CHROME, "--headless=new", "--disable-gpu", f"--window-size={PANEL + 40},600",
+        dom = subprocess.run([CHROME, "--headless=new", "--disable-gpu", f"--window-size={width_px + 40},600",
                               "--virtual-time-budget=60000", "--dump-dom", "file://" + path],
                              capture_output=True, text=True, timeout=make_gif.CHROME_TIMEOUT_SECS).stdout
         m = re.search(r'<pre id="?o"?>(.*?)</pre>', dom, re.S)
@@ -77,12 +77,17 @@ def main() -> None:
     if unknown:
         raise SystemExit(f"no preset {', '.join(sorted(unknown))}")
     os.makedirs(OUT, exist_ok=True)
-    drawn = set()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        for key, (ok, line) in zip(chosen, pool.map(record, chosen)):
-            print(line)
-            if ok:
-                drawn.add(key)
+    drawn, widths = set(), {}
+    for key in chosen:  # (the page is drawn at one width at a time: the presets that ask for another after)
+        widths.setdefault(thumbnails.panel(key, PANEL), []).append(key)
+    make_gif.FPS = FPS
+    for width_px, group in widths.items():
+        make_gif.PANEL_PX = width_px
+        with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            for key, (ok, line) in zip(group, pool.map(record, group)):
+                print(line)
+                if ok:
+                    drawn.add(key)
     stale_tiles.note("gif", drawn)
     if len(drawn) < len(chosen):
         raise SystemExit(f"{len(chosen) - len(drawn)} failed")

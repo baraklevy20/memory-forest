@@ -78,6 +78,17 @@ def trees(key: str) -> int:
     return TREES
 
 
+def panel(key: str, usual: int) -> int:
+    """The panel width the preset's picture is cut from: `usual`, unless its JSON asks for a narrower
+    one as "picturePanel" (a scenery whose two halves are too far apart for one piece at the usual
+    size: drawn smaller, still a pixel a point, both fit)."""
+    for env, spec in catalog.entries("envs").items():
+        preset = spec.get("preset") or {}
+        if preset.get("key", env) == key and preset.get("picturePanel"):
+            return int(preset["picturePanel"])
+    return usual
+
+
 def thumbnail(png: bytes, key: str, width: int, height: int) -> Image.Image:
     scene = Image.open(io.BytesIO(png)).convert("RGB")
     if scene.width < width or scene.height < height:
@@ -95,18 +106,23 @@ def main() -> None:
         raise SystemExit(f"no preset {', '.join(sorted(unknown))}")
     cases = [(p.key, dict(p.values()), trees(p.key)) for p in chosen]
     failed = []
-    for out, width, height, panel in SIZES:
+    for out, width, height, usual in SIZES:
         os.makedirs(out, exist_ok=True)
-        render_page.PANEL_PX = panel  # (the page is drawn at this width; one size at a time)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
-            for key, r in pool.map(render, cases):
-                if r.get("errors") or not r.get("png"):
-                    failed.append(key)
-                    print(f"  {key} {width}x{height}: failed {r.get('errors')}")
-                    continue
-                picture = thumbnail(base64.b64decode(r["png"].split(",", 1)[1]), key, width, height)
-                picture.save(os.path.join(out, f"{key}.png"), optimize=True)
-                print(f"  {key} {width}x{height}")
+        # (the page is drawn at one width at a time: the presets that ask for another are drawn after)
+        widths = {}
+        for case in cases:
+            widths.setdefault(panel(case[0], usual), []).append(case)
+        for width_px, group in widths.items():
+            render_page.PANEL_PX = width_px
+            with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as pool:
+                for key, r in pool.map(render, group):
+                    if r.get("errors") or not r.get("png"):
+                        failed.append(key)
+                        print(f"  {key} {width}x{height}: failed {r.get('errors')}")
+                        continue
+                    picture = thumbnail(base64.b64decode(r["png"].split(",", 1)[1]), key, width, height)
+                    picture.save(os.path.join(out, f"{key}.png"), optimize=True)
+                    print(f"  {key} {width}x{height}")
     stale_tiles.note("png", {key for key, _cfg, _n in cases} - set(failed))
     if editions.available():
         with open(editions.PLUS_LIST, "w", encoding="utf-8") as f:
