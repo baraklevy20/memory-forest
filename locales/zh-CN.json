@@ -280,6 +280,10 @@
   "text": "雨中竹林",
   "en": "Rainy bamboo grove"
  },
+ "env.chalkboard": {
+  "text": "黑板",
+  "en": "Chalkboard"
+ },
  "env.frozen_market": {
   "text": "圣诞市集",
   "en": "Christmas market"
@@ -1793,6 +1797,10 @@
   "text": "山峰",
   "en": "Mountain peak"
  },
+ "landscape.bay": {
+  "text": "海湾",
+  "en": "Bay"
+ },
  "landscape.lake": {
   "text": "静湖",
   "en": "Still lake"
@@ -2103,6 +2111,14 @@
  "preset.lanterns.note": {
   "text": "纸灯从一座红色的拱月桥冉冉升向满月，倒影则沉向水底。",
   "en": "Paper lanterns drifting up from a red moon bridge towards a full moon, and their reflections going down."
+ },
+ "preset.midnight_fjord": {
+  "text": "午夜太阳峡湾",
+  "en": "Midnight sun fjord"
+ },
+ "preset.midnight_fjord.note": {
+  "text": "永不落下的太阳下，静谧峡湾边的一座红色船屋，一艘小帆船缓缓漂过。",
+  "en": "A red boathouse on a still fjord under a sun that never sets, a small sailboat drifting by."
  },
  "preset.misty_valley": {
   "text": "云雾山谷",

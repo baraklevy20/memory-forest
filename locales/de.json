@@ -289,6 +289,10 @@
   "text": "Bambushain im Regen",
   "en": "Rainy bamboo grove"
  },
+ "env.chalkboard": {
+  "text": "Kreidetafel",
+  "en": "Chalkboard"
+ },
  "env.frozen_market": {
   "text": "Weihnachtsmarkt",
   "en": "Christmas market"
@@ -1891,6 +1895,10 @@
   "text": "Berggipfel",
   "en": "Mountain peak"
  },
+ "landscape.bay": {
+  "text": "Bucht",
+  "en": "Bay"
+ },
  "landscape.lake": {
   "text": "Stiller See",
   "en": "Still lake"
@@ -2204,6 +2212,14 @@
  "preset.lanterns.note": {
   "text": "Papierlaternen steigen von einer roten Mondbrücke zum Vollmond auf, und ihre Spiegelbilder sinken hinab.",
   "en": "Paper lanterns drifting up from a red moon bridge towards a full moon, and their reflections going down."
+ },
+ "preset.midnight_fjord": {
+  "text": "Mitternachtssonne am Fjord",
+  "en": "Midnight sun fjord"
+ },
+ "preset.midnight_fjord.note": {
+  "text": "Ein rotes Bootshaus an einem stillen Fjord unter einer Sonne, die nie untergeht, und ein kleines Segelboot, das vorbeitreibt.",
+  "en": "A red boathouse on a still fjord under a sun that never sets, a small sailboat drifting by."
  },
  "preset.misty_valley": {
   "text": "Nebliges Bergtal",

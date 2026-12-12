@@ -355,6 +355,12 @@
    "web/envs/bamboo.json"
   ]
  },
+ "env.chalkboard": {
+  "web": false,
+  "where": [
+   "web/envs/chalkboard.json"
+  ]
+ },
  "env.frozen_market": {
   "web": false,
   "where": [
@@ -1970,6 +1976,12 @@
    "web/landmarks/peak.json"
   ]
  },
+ "landscape.bay": {
+  "web": false,
+  "where": [
+   "web/landscapes/bay.json"
+  ]
+ },
  "landscape.lake": {
   "web": false,
   "where": [
@@ -2412,6 +2424,18 @@
   ]
  },
  "preset.lanterns.note": {
+  "web": false,
+  "where": [
+   "presets"
+  ]
+ },
+ "preset.midnight_fjord": {
+  "web": false,
+  "where": [
+   "presets"
+  ]
+ },
+ "preset.midnight_fjord.note": {
   "web": false,
   "where": [
    "presets"

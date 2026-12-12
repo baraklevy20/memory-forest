@@ -229,7 +229,7 @@ class SceneryColourTests(unittest.TestCase):
     def test_chalkboard_s_colours_are_offered_where_chalkboard_is(self):
         if "chalkboard" not in addon.presets.by_key():
             self.skipTest("this copy has no Chalkboard (the public one)")
-        for edition, env in (("plus", "chalkboard"), ("base", None)):
+        for edition, env in (("plus", "chalkboard"), ("base", "chalkboard")):  # (in the free edition too since 1.9.0)
             pretend = {"debug": True, "debug_edition": edition}
             if addon.edition.debug_available(pretend) and HL.debug_edition(pretend):
                 self.assertEqual(HL.scenery_ready_env("chalkboard", pretend), env, edition)

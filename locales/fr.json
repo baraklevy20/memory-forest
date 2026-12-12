@@ -289,6 +289,10 @@
   "text": "Bambouseraie sous la pluie",
   "en": "Rainy bamboo grove"
  },
+ "env.chalkboard": {
+  "text": "Tableau noir",
+  "en": "Chalkboard"
+ },
  "env.frozen_market": {
   "text": "Marché de Noël",
   "en": "Christmas market"
@@ -1891,6 +1895,10 @@
   "text": "Sommet",
   "en": "Mountain peak"
  },
+ "landscape.bay": {
+  "text": "Baie",
+  "en": "Bay"
+ },
  "landscape.lake": {
   "text": "Lac tranquille",
   "en": "Still lake"
@@ -2204,6 +2212,14 @@
  "preset.lanterns.note": {
   "text": "Des lanternes en papier qui s’élèvent d’un pont de lune rouge vers la pleine lune, et leurs reflets qui descendent.",
   "en": "Paper lanterns drifting up from a red moon bridge towards a full moon, and their reflections going down."
+ },
+ "preset.midnight_fjord": {
+  "text": "Fjord du soleil de minuit",
+  "en": "Midnight sun fjord"
+ },
+ "preset.midnight_fjord.note": {
+  "text": "Un hangar à bateaux rouge sur un fjord immobile, sous un soleil qui ne se couche jamais, et un petit voilier qui dérive.",
+  "en": "A red boathouse on a still fjord under a sun that never sets, a small sailboat drifting by."
  },
  "preset.misty_valley": {
   "text": "Brume sur la vallée",

@@ -298,6 +298,10 @@
   "text": "חורשת במבוק בגשם",
   "en": "Rainy bamboo grove"
  },
+ "env.chalkboard": {
+  "text": "לוח גיר",
+  "en": "Chalkboard"
+ },
  "env.frozen_market": {
   "text": "שוק חג המולד",
   "en": "Christmas market"
@@ -1989,6 +1993,10 @@
   "text": "פסגת הר",
   "en": "Mountain peak"
  },
+ "landscape.bay": {
+  "text": "מפרץ",
+  "en": "Bay"
+ },
  "landscape.lake": {
   "text": "אגם שקט",
   "en": "Still lake"
@@ -2305,6 +2313,14 @@
  "preset.lanterns.note": {
   "text": "פנסי נייר עולים מגשר ירח אדום אל הירח המלא, וההשתקפויות שלהם יורדות מטה.",
   "en": "Paper lanterns drifting up from a red moon bridge towards a full moon, and their reflections going down."
+ },
+ "preset.midnight_fjord": {
+  "text": "פיורד שמש חצות",
+  "en": "Midnight sun fjord"
+ },
+ "preset.midnight_fjord.note": {
+  "text": "בית סירות אדום על פיורד שקט תחת שמש שאינה שוקעת, ומפרשית קטנה שנסחפת לאיטה.",
+  "en": "A red boathouse on a still fjord under a sun that never sets, a small sailboat drifting by."
  },
  "preset.misty_valley": {
   "text": "עמק הרים בערפל",

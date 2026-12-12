@@ -280,6 +280,10 @@
   "text": "雨の竹林",
   "en": "Rainy bamboo grove"
  },
+ "env.chalkboard": {
+  "text": "黒板",
+  "en": "Chalkboard"
+ },
  "env.frozen_market": {
   "text": "クリスマスマーケット",
   "en": "Christmas market"
@@ -1793,6 +1797,10 @@
   "text": "山頂",
   "en": "Mountain peak"
  },
+ "landscape.bay": {
+  "text": "入り江",
+  "en": "Bay"
+ },
  "landscape.lake": {
   "text": "静かな湖",
   "en": "Still lake"
@@ -2103,6 +2111,14 @@
  "preset.lanterns.note": {
   "text": "赤い太鼓橋から満月へと昇っていく紙のランタンと、水面を下っていくその映り込み。",
   "en": "Paper lanterns drifting up from a red moon bridge towards a full moon, and their reflections going down."
+ },
+ "preset.midnight_fjord": {
+  "text": "白夜のフィヨルド",
+  "en": "Midnight sun fjord"
+ },
+ "preset.midnight_fjord.note": {
+  "text": "沈まない太陽の下、静かなフィヨルドに赤いボートハウス。小さな帆船がゆっくりと流れていきます。",
+  "en": "A red boathouse on a still fjord under a sun that never sets, a small sailboat drifting by."
  },
  "preset.misty_valley": {
   "text": "霧の渓谷",

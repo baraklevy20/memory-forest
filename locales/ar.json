@@ -325,6 +325,10 @@
   "text": "خيزران تحت المطر",
   "en": "Rainy bamboo grove"
  },
+ "env.chalkboard": {
+  "text": "السبورة",
+  "en": "Chalkboard"
+ },
  "env.frozen_market": {
   "text": "سوق عيد الميلاد",
   "en": "Christmas market"
@@ -2283,6 +2287,10 @@
   "text": "قمة جبل",
   "en": "Mountain peak"
  },
+ "landscape.bay": {
+  "text": "خليج",
+  "en": "Bay"
+ },
  "landscape.lake": {
   "text": "بحيرة ساكنة",
   "en": "Still lake"
@@ -2608,6 +2616,14 @@
  "preset.lanterns.note": {
   "text": "فوانيس ورقية ترتفع من جسر قمر أحمر نحو البدر، وانعكاساتها تهبط إلى الأسفل.",
   "en": "Paper lanterns drifting up from a red moon bridge towards a full moon, and their reflections going down."
+ },
+ "preset.midnight_fjord": {
+  "text": "مضيق شمس منتصف الليل",
+  "en": "Midnight sun fjord"
+ },
+ "preset.midnight_fjord.note": {
+  "text": "مرفأ قوارب أحمر على مضيق هادئ تحت شمس لا تغيب، وقارب شراعي صغير ينجرف ببطء.",
+  "en": "A red boathouse on a still fjord under a sun that never sets, a small sailboat drifting by."
  },
  "preset.misty_valley": {
   "text": "وادٍ جبلي في الضباب",

@@ -289,6 +289,10 @@
   "text": "Bambuzal na chuva",
   "en": "Rainy bamboo grove"
  },
+ "env.chalkboard": {
+  "text": "Quadro-negro",
+  "en": "Chalkboard"
+ },
  "env.frozen_market": {
   "text": "Feira de Natal",
   "en": "Christmas market"
@@ -1891,6 +1895,10 @@
   "text": "Pico da montanha",
   "en": "Mountain peak"
  },
+ "landscape.bay": {
+  "text": "Baía",
+  "en": "Bay"
+ },
  "landscape.lake": {
   "text": "Lago sereno",
   "en": "Still lake"
@@ -2204,6 +2212,14 @@
  "preset.lanterns.note": {
   "text": "Lanternas de papel subindo de uma ponte vermelha em arco rumo à lua cheia, e seus reflexos descendo.",
   "en": "Paper lanterns drifting up from a red moon bridge towards a full moon, and their reflections going down."
+ },
+ "preset.midnight_fjord": {
+  "text": "Fiorde do sol da meia-noite",
+  "en": "Midnight sun fjord"
+ },
+ "preset.midnight_fjord.note": {
+  "text": "Uma casa de barcos vermelha num fiorde tranquilo sob um sol que nunca se põe, e um pequeno veleiro passando à deriva.",
+  "en": "A red boathouse on a still fjord under a sun that never sets, a small sailboat drifting by."
  },
  "preset.misty_valley": {
   "text": "Vale enevoado",

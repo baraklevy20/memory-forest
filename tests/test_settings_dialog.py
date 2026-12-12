@@ -86,11 +86,11 @@ class OpeningTests(QtCase):
 
     @needs_editions
     def test_the_debug_tabs_edition_changes_whats_new_at_once(self):
-        # (What's new lists the newest version only, and 1.8.0's, 1.7.0's, 1.6.0's and 1.5.0's notes are the same
-        # in both editions: 1.4.0's, four versions back, are the ones that differ)
+        # (What's new lists the newest version only; 1.9.0's notes differ by edition (Chalkboard comes to the
+        # free one), and 1.4.0's, five versions back, list Chalkboard as Plus's, as it was then)
         about = sys.modules[addon.s_dialog.AboutTab.__module__]
         was = about.NEWS_VERSIONS
-        about.NEWS_VERSIONS = 5
+        about.NEWS_VERSIONS = 6
         self.addCleanup(setattr, about, "NEWS_VERSIONS", was)
         d = self.open_dialog({"debug": True, "debug_edition": "plus"})
         def news():

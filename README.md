@@ -43,11 +43,11 @@ click a day to open its cards.
 
 ## Pick your scenery
 
-<p align="center"><img src="docs/grid/sceneries.gif" alt="The free sceneries, animated, going together through dawn, day, golden hour, dusk and night: Golden hour by the lake, Misty mountain valley, Aurora night, Lanterns at night, Rainy bamboo grove, Synthwave and Starry night"></p>
+<p align="center"><img src="docs/grid/sceneries.gif" alt="The free sceneries, animated, going together through dawn, day, golden hour, dusk and night: Golden hour by the lake, Misty mountain valley, Aurora night, Lanterns at night, Rainy bamboo grove, Synthwave, Starry night and Chalkboard"></p>
 
 ### Early access in Memory Forest Plus
 
-<p align="center"><img src="docs/grid/plus.gif" alt="The Memory Forest Plus sceneries, animated, going together through dawn, day, golden hour, dusk and night: Cherry blossom, Chalkboard, Savanna sundown, Coral reef and 1960s psychedelia"></p>
+<p align="center"><img src="docs/grid/plus.gif" alt="The Memory Forest Plus sceneries, animated, going together through dawn, day, golden hour, dusk and night: Cherry blossom, Savanna sundown, Coral reef, 1960s psychedelia and Midnight sun fjord"></p>
 
 These arrive in Memory Forest Plus first, and come to this version later on.
 [Join on Patreon](https://www.patreon.com/BarakLevy) to get them now.
