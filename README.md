@@ -39,15 +39,15 @@ click a day to open its cards.
 - **Milestones and important days**: see when each animal joined, and right-click to mark exams and trips.
 - **Your look**: its colours and style in the Heatmap tab, and a week that starts on Monday, Sunday, Saturday or your system's setting.
 
-<p align="center"><img src="docs/heatmap_sceneries.png" width="860" alt="The same heatmap in all twelve sceneries, two to a row, each beside its scenery's picture: green squares by the lake, round lantern tiles, blue contours in Aurora night, blue brushstrokes in Starry night, mosaic tiles in Savanna sundown and 1960s psychedelia, scanlines in Synthwave, bubbles in Coral reef and more; the Plus ones are tagged PLUS"></p>
+<p align="center"><img src="docs/heatmap_sceneries.png" width="860" alt="The same heatmap in every scenery, two to a row, each beside its scenery's picture and in its own tiles: green squares by the lake, blue brushstrokes in Starry night, bubbles in Coral reef and more; the Plus ones are tagged PLUS"></p>
 
 ## Pick your scenery
 
-<p align="center"><img src="docs/grid/sceneries.gif" alt="The free sceneries, animated, going together through dawn, day, golden hour, dusk and night: Golden hour by the lake, Misty mountain valley, Aurora night, Lanterns at night, Rainy bamboo grove, Synthwave, Starry night and Chalkboard"></p>
+<p align="center"><img src="docs/grid/sceneries.gif" alt="The free sceneries, animated, going together through dawn, day, golden hour, dusk and night"></p>
 
 ### Early access in Memory Forest Plus
 
-<p align="center"><img src="docs/grid/plus.gif" alt="The Memory Forest Plus sceneries, animated, going together through dawn, day, golden hour, dusk and night: Cherry blossom, Savanna sundown, Coral reef, 1960s psychedelia and Midnight sun fjord"></p>
+<p align="center"><img src="docs/grid/plus.gif" alt="The Memory Forest Plus sceneries, animated, going together through dawn, day, golden hour, dusk and night"></p>
 
 These arrive in Memory Forest Plus first, and come to this version later on.
 [Join on Patreon](https://www.patreon.com/BarakLevy) to get them now.

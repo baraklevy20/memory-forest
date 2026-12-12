@@ -79,7 +79,8 @@ SCENERY_ORDER = ("golden_lake", "lanterns",
                  "cherry_blossom", "starry_night",
                  "savanna_sundown", "coral_reef",
                  "misty_valley", "synthwave",
-                 "chalkboard", "bamboo")
+                 "chalkboard", "bamboo",
+                 "midnight_fjord")
 def _shown(key: str) -> bool:
     p = presets.by_key()[key]
     return not p.season and (p.environment == "natural" or os.path.exists(os.path.join(ADDON, "web", "envs", p.environment + ".js")))
