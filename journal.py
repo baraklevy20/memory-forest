@@ -30,6 +30,12 @@ STREAK_MILESTONES = (7, 30, 50, 100, 200, 365, 500, 730, 1000)
 CLEAR_SKIES = ("clear", "after_rain")
 
 
+def only_reviews(forest: dict) -> bool:
+    """Whether there is no tree for want of new cards, with reviews done that another rule would
+    count (back from a long break, say): the line then says so, and the page links to Planting."""
+    return not forest["trees"] and not forest.get("rule") and forest["stats"]["reviews"] > 0
+
+
 def journal(forest: dict, mood: dict, today: _dt.date, anniversary_idx: list, evs: list = (), stagnation: float = 0.0) -> str:
     """One sentence, on the days there is something to say.
 
@@ -39,6 +45,11 @@ def journal(forest: dict, mood: dict, today: _dt.date, anniversary_idx: list, ev
     """
     s = forest["stats"]
     trees = forest["trees"]
+    rule = forest.get("rule")  # what plants a tree, where that isn't new cards (tree_rule)
+    if not trees and rule:
+        return t("journal.study_and_your_first_tree_will")
+    if only_reviews(forest):
+        return t("journal.only_new_cards_plant_trees_now")
     if not trees:
         return t("journal.study_some_new_cards_and_your")
 
@@ -67,6 +78,9 @@ def journal(forest: dict, mood: dict, today: _dt.date, anniversary_idx: list, ev
     # milestones, but only on the day they are reached
     if s["planted_today"]:
         if s["trees"] in TREE_MILESTONES:
+            if rule:
+                return (tn("journal.your_first_tree_it_holds_cards", s["today_cards"], cards=s["today_cards"]) if s["trees"] == 1 else
+                        tn("journal.your_count_th_tree_planted_today_cards", s["today_cards"], count=s["trees"], cards=s["today_cards"]))
             # ({cards} as written so far: 1234, not 1,234)
             if s["trees"] == 1:
                 return tn("journal.your_first_tree_it_holds_n", s["today_cards"], cards=s["today_cards"])

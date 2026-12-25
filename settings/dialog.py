@@ -38,7 +38,8 @@ SHOW_WHOLE_TRIES = 3  # turns of the event loop a scrolling tab may take to meas
 # phone switch, which lives in the collection, it never touches)
 # (and the language: not the forest's look, and reset, the dialog would open again in another)
 DATA_KEYS = ("excluded_decks", "ignore_before", "keep_earlier_trees", "keep_suspended", "calendar_record", "streak_from_start",
-             "streak_week", "streak_week_since", "language")
+             "streak_week", "streak_week_since", "language",
+             "plant_by", "plant_minimum", "plant_minimum_unit", "plant_minimum_nature", "plant_every", "plant_every_unit")
 # set on the heatmap itself (its Reviews | Time toggle, its Timeline | By year | Streak switch), maybe while
 # the dialog is open: saved as it is now, never as the dialog found it, and Cancel leaves it be (the
 # view had a row here too until 2026-10-16: the switch on the heatmap is where it is changed)
@@ -299,7 +300,9 @@ class SettingsDialog(QDialog):
         self.tabs.setCurrentWidget(self._page(tab))
         if hasattr(tab, "reveal"):
             tab.reveal(widget)
-        if focus not in getattr(tab, "new_tab_keys", ()):  # (a new tab's NEW is on its name)
+        # (a new tab's NEW is on its name; and the empty forest's link comes to Planting long after it is
+        # new: while it is, news.setting_tags has tagged it)
+        if focus not in getattr(tab, "new_tab_keys", ()) and focus != "plant_by":
             whats_new.tag(tab, widget)
         if tab in self.pages:
             self.pages[tab].ensureWidgetVisible(widget)
@@ -342,6 +345,7 @@ class SettingsDialog(QDialog):
         self.heatmap.set_scenery(key, dict(self._current(), **self.scenery.values(), **self.debug.values()))
         self.heatmap.trees_kept(self.decks.since_on.isChecked() and self.decks.keep_trees.isChecked())
         self.heatmap.sync()
+        self.decks.set_rule(self.forest.planting_rule.rule())
         self.decks.sync()
         self.debug.sync()
 
@@ -430,7 +434,7 @@ class SettingsDialog(QDialog):
         until it did each dialog opened kept a whole collection's worth (MBs on a big one)."""
         global _last_tab
         _last_tab = self.tab_key()
-        self.decks.days = None
+        self.decks.days = self.decks.study = None
         # (Anki's hooks aren't lists, `in` fails on them; their remove() lets a missing one pass)
         if hasattr(gui_hooks, "theme_did_change"):
             gui_hooks.theme_did_change.remove(self._theme_changed)

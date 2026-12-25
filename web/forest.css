@@ -66,6 +66,7 @@
   -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px);
 }
 .af-tip i { color: var(--af-tip-soft); font-style: normal; }
+.af-first a, .af-first a:visited { color: var(--af-tip-accent); text-decoration: underline; text-underline-offset: 2px; pointer-events: auto; cursor: pointer; }
 /* the line before the first tree, on the meadow it will stand on (caption.js) */
 .af-first {
   position: absolute; z-index: 1; left: 50%; top: 64%; transform: translate(-50%, -50%);

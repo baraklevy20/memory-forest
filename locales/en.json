@@ -61,7 +61,9 @@
   "one": "{n} tree",
   "other": "{n} trees"
  },
+ "caption.one_tree_every_amount": "One tree every {amount}, one a day at most. Hover over one to see its day, click it to see its cards.",
  "caption.one_tree_for_each_day_you": "One tree for each day you learned new cards. Hover over one to see its day, click it to see its cards.",
+ "caption.one_tree_for_each_day_you_studied": "One tree for each day you studied at least {amount}. Hover over one to see its day, click it to see its cards.",
  "caption.openstreetmap_does_not_know_that_city": "OpenStreetMap does not know that city, so the scenery keeps its own weather. Check the spelling, or try its English name, in the forest settings.",
  "caption.rain": "rain",
  "caption.snow": "snow",
@@ -99,13 +101,27 @@
  },
  "event.asteroid.n_of_days_strikes_tomorrow": "{missed} of {grace} days without reviews: an asteroid is on its way, and strikes when Anki's day ends tomorrow. Review today to turn it back.",
  "event.asteroid.n_of_days_strikes_tonight": "{missed} of {grace} days without reviews: an asteroid strikes when Anki's day ends, unless you review before then. If it strikes, a new forest grows from its crater.",
+ "event.asteroid.n_of_days_under_strikes_in_n_days": {
+  "one": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes in {n} day, when Anki's day ends. Reach your minimum today to turn it back.",
+  "other": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes in {n} days, when Anki's day ends. Reach your minimum today to turn it back."
+ },
+ "event.asteroid.n_of_days_under_strikes_tomorrow": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes when Anki's day ends tomorrow. Reach your minimum today to turn it back.",
+ "event.asteroid.n_of_days_under_strikes_tonight": "{missed} of {grace} days under your minimum: an asteroid strikes when Anki's day ends, unless you reach your minimum before then. If it strikes, a new forest grows from its crater.",
  "event.asteroid.n_trees_lost_after_a_day": {
   "one": "{n} tree lost after a day without reviews; a new forest grows from here.",
   "other": "{n} trees lost after a day without reviews; a new forest grows from here."
  },
+ "event.asteroid.n_trees_lost_after_a_day_under": {
+  "one": "{n} tree lost after a day under your minimum; a new forest grows from here.",
+  "other": "{n} trees lost after a day under your minimum; a new forest grows from here."
+ },
  "event.asteroid.n_trees_lost_after_n_days": {
   "one": "{n} tree lost after {days} days without reviews; a new forest grows from here.",
   "other": "{n} trees lost after {days} days without reviews; a new forest grows from here."
+ },
+ "event.asteroid.n_trees_lost_after_n_days_under": {
+  "one": "{n} tree lost after {days} days under your minimum; a new forest grows from here.",
+  "other": "{n} trees lost after {days} days under your minimum; a new forest grows from here."
  },
  "event.asteroid.n_trees_lost_on_date": {
   "one": "{n} tree lost on {date}",
@@ -116,6 +132,7 @@
   "other": "{n} trees lost on {date}, after a {streak}-day streak"
  },
  "event.asteroid.on_peaceful_or_wild_the_trees": "On Peaceful or Wild the trees stand again",
+ "event.asteroid.today_is_under_your_minimum": "Today is still under your daily minimum. Reach it before Anki's day ends to turn the asteroid back.",
  "event.asteroid.turn_on_animations_in_the_forest": "Turn on animations in the forest settings to watch it.",
  "event.asteroid.your_system_asks_for_less_motion": "Your system asks for less motion: set Animate the forest to On to watch it.",
  "event.fire.fire_n_trees": {
@@ -126,6 +143,10 @@
   "one": "{n} more day of study puts it out.",
   "other": "{n} more days of study put it out."
  },
+ "event.fire.n_trees_caught_fire": {
+  "one": "{n} tree caught fire.",
+  "other": "{n} trees caught fire."
+ },
  "event.fire.n_trees_caught_fire_while_you": {
   "one": "{n} tree caught fire while you were away.",
   "other": "{n} trees caught fire while you were away."
@@ -134,10 +155,16 @@
   "one": "<b>On fire</b>: it caught while you were away · green again after {n} more day of study",
   "other": "<b>On fire</b>: it caught while you were away · green again after {n} more days of study"
  },
+ "event.fire.on_fire_n_days_to_go": {
+  "one": "<b>On fire</b>: green again after your minimum on {n} more day",
+  "other": "<b>On fire</b>: green again after your minimum on {n} more days"
+ },
  "event.fire.smoke_is_rising_after_n_days": {
   "one": "Smoke is rising after a day without reviews. Study today, or tomorrow the forest catches fire.",
   "other": "Smoke is rising after {n} days without reviews. Study today, or tomorrow the forest catches fire."
  },
+ "event.fire.smoke_is_rising_reach_your_minimum": "Smoke is rising from your forest. Reach your daily minimum today, or it catches fire.",
+ "event.fire.smoke_reach_your_minimum": "Smoke: reach your minimum",
  "event.fire.smoke_study_today": "Smoke: study today",
  "event.fire.smoking": "Smoking",
  "event.tumbleweeds.review_hell_n_reviews_overdue_clear": {
@@ -147,6 +174,10 @@
  "event.tumbleweeds.review_hell_n_reviews_overdue_where": {
   "one": "<b>Review hell</b>: {n} review overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away.",
   "other": "<b>Review hell</b>: {n} reviews overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away."
+ },
+ "events.a_fire_broke_out_after_days_under": {
+  "one": "A fire broke out: {trees} tree is burning. Reach your minimum on {days} days to put it out.",
+  "other": "A fire broke out: {trees} trees are burning. Reach your minimum on {days} days to put it out."
  },
  "events.a_fire_broke_out_while_you": {
   "one": "A fire broke out while you were away: {trees} tree is burning. Study on {days} days to put it out.",
@@ -170,6 +201,10 @@
  "events.miss_n_days_of_reviews_an_asteroid": {
   "one": "Miss a day of reviews: an asteroid waits in the sky, and strikes when Anki's day ends unless you review. A new forest grows from its crater.",
   "other": "Miss {n} days of reviews in a row: an asteroid comes closer each day, and strikes when the last of them ends unless you review. A new forest grows from its crater."
+ },
+ "events.miss_n_days_under_your_minimum_an_asteroid": {
+  "one": "A day under your minimum: an asteroid waits in the sky, and strikes when Anki's day ends unless you reach it. A new forest grows from its crater.",
+  "other": "{n} days in a row under your minimum: an asteroid comes closer each day, and strikes when the last of them ends unless you reach it. A new forest grows from its crater."
  },
  "events.miss_one_more_a_fire_spreads_until": {
   "one": "Miss one more: a fire spreads until a day of study puts it out.",
@@ -433,6 +468,10 @@
   "other": "Pass your third-longest streak ({n} days) on this day"
  },
  "heatmap.pin": "Pin",
+ "heatmap.planted_tree_n_cards": {
+  "one": "Planted tree: {n} card",
+  "other": "Planted tree: {n} cards"
+ },
  "heatmap.planted_tree_n_new_cards": {
   "one": "Planted tree: {n} new card",
   "other": "Planted tree: {n} new cards"
@@ -547,6 +586,7 @@
  "hover.click_to_watch_it_again": "Click to watch it again",
  "hover.tap_again_to_watch_it_again": "Tap again to watch it again",
  "journal.a_harvest_moon_rises_over_your": "A harvest moon rises over your forest's anniversary.",
+ "journal.count_reviews_too": "Count reviews too",
  "journal.days_days_in_a_row_the": {
   "one": "{days} day in a row. The forest has not missed one.",
   "other": "{days} days in a row. The forest has not missed one."
@@ -555,6 +595,8 @@
  "journal.meteors_are_falling_tonight": "Meteors are falling tonight.",
  "journal.one_of_your_trees_became_ancient": "One of your trees became ancient today.",
  "journal.one_of_your_trees_became_ancient_2": "One of your trees became ancient today. Watch for a shooting star.",
+ "journal.only_new_cards_plant_trees_now": "Only new cards plant trees right now.",
+ "journal.study_and_your_first_tree_will": "Keep studying and your first tree will take root here.",
  "journal.study_some_new_cards_and_your": "Study some new cards and your first tree will take root here.",
  "journal.the_grass_is_growing_tall_no": {
   "one": "The grass is growing tall: no new cards for {n} week.",
@@ -573,6 +615,14 @@
  "journal.your_count_th_tree_planted_today": {
   "one": "Your {count}th tree, planted today with {cards} new card.",
   "other": "Your {count}th tree, planted today with {cards} new cards."
+ },
+ "journal.your_count_th_tree_planted_today_cards": {
+  "one": "Your {count}th tree, planted today with {cards} card.",
+  "other": "Your {count}th tree, planted today with {cards} cards."
+ },
+ "journal.your_first_tree_it_holds_cards": {
+  "one": "Your first tree. It holds {cards} card.",
+  "other": "Your first tree. It holds {cards} cards."
  },
  "journal.your_first_tree_it_holds_n": {
   "one": "Your first tree. It holds {cards} card. Another grows each day you learn new cards.",
@@ -637,6 +687,20 @@
  "phone.your_forest_arrives_with_the_next_sync": "Your forest arrives with the next sync from Anki on your computer.",
  "phone.your_forest_is_on_its_way": "Your forest is on its way: sync once more to fetch its drawing.",
  "planting.a_new_tree_was_planted_in": "A new tree was planted in your forest today.",
+ "planting.have_of_amount_today": "{have} of {amount} today. {more} more to plant a tree.",
+ "planting.have_of_amount_towards_the_next": "{have} of {amount} towards the next tree.",
+ "planting.minutes": {
+  "one": "minute",
+  "other": "minutes"
+ },
+ "planting.new_cards": {
+  "one": "new card",
+  "other": "new cards"
+ },
+ "planting.reviews": {
+  "one": "review",
+  "other": "reviews"
+ },
  "planting.your_first_tree_was_planted": "Your first tree was planted. Another grows each day you learn new cards.",
  "preset.custom": "Custom",
  "preset.daily": "Surprise me daily",
@@ -768,7 +832,7 @@
  "settings.about.memory_forest_grows_thanks_to_everyone": "Memory Forest grows thanks to everyone who rates it, shares it, sends ideas or reports a bug. Thank you!",
  "settings.about.mit_licence": "MIT licence",
  "settings.about.new_scenery_arrives_in_memory_forest": "New scenery arrives in Memory Forest Plus first, and comes to this version too. <a href=\"{url}\">Join on Patreon</a>",
- "settings.about.one_tree_for_every_day_you": "One tree for every day you learn new cards. Trees grow as those cards settle into memory and get a few yellow leaves when some slip. Review-only days plant no tree, but keep yours healthy. A week away leaves a pond, and animals move in as you keep going.",
+ "settings.about.one_tree_for_every_day_you": "One tree for every day you learn new cards. Trees grow as those cards settle into memory and get a few yellow leaves when some slip. Days with only reviews keep your trees healthy, and can plant them too (Forest tab, Planting). A week away leaves a pond, and animals move in as you keep going.",
  "settings.about.places_openstreetmap_contributors": "Places © <a href=\"{osm}\">OpenStreetMap contributors</a>",
  "settings.about.rate_it_on_ankiweb": "Rate it on AnkiWeb",
  "settings.about.report_a_bug_or_share_an": "Report a bug or share an idea",
@@ -819,7 +883,7 @@
  "settings.dialog.forest": "Forest",
  "settings.dialog.heatmap": "Heatmap",
  "settings.dialog.put_the_settings_back_to_their": "Put the settings back to their defaults?",
- "settings.dialog.resets_the_scenery_customize_and_surprise": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before.",
+ "settings.dialog.resets_the_scenery_customize_and_surprise": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: what plants a tree, the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before.",
  "settings.dialog.restore_defaults": "Restore defaults",
  "settings.dialog.restore_defaults_2": "Restore defaults…",
  "settings.dialog.scenery": "Scenery",
@@ -947,7 +1011,9 @@
  "settings.nature.customize_your_own_mix_from_level_2": "Customize your own mix, from {level}",
  "settings.nature.fire": "Fire",
  "settings.nature.goes_out_after": "Goes out after",
+ "settings.nature.grass_only_when_new_cards_plant": "The grass grows only while learning new cards is what plants a tree (Planting).",
  "settings.nature.it_comes_closer_each_day_you": "It waits in the sky as a warning, closer each day you miss. A review turns it back.",
+ "settings.nature.it_comes_closer_until_you_reach": "It waits in the sky as a warning, closer each day you miss. Reaching your minimum turns it back.",
  "settings.nature.n_days": {
   "one": "day",
   "other": "days"
@@ -964,6 +1030,7 @@
  "settings.nature.strikes_after": "Strikes after",
  "settings.nature.tall_grass": "Tall grass",
  "settings.nature.tumbleweeds": "Tumbleweeds",
+ "settings.nature.under_your_minimum": "under your minimum",
  "settings.nature.when_overdue_reviews_pass_twice_a": "When your overdue reviews reach twice what you usually do in a day.",
  "settings.nature.without_new_cards": "without new cards",
  "settings.nature.without_reviews": "without reviews",
@@ -984,6 +1051,18 @@
  "settings.picker.this_week_only": "This week only",
  "settings.picker.until_date": "Until {date}",
  "settings.picker.your_own_mix_made_in_customize": "Your own mix, made in Customize. Pick a scenery to start again from it.",
+ "settings.planting.a_day_under_my_minimum_counts": "A day under my minimum counts as missed",
+ "settings.planting.days_with_only_reviews_plant_nothing": "Days with only reviews plant nothing.",
+ "settings.planting.each_day_i_learn_new_cards": "Each day I learn new cards",
+ "settings.planting.each_day_i_study_at_least": "Each day I study at least {amount}",
+ "settings.planting.every_amount": "Every {amount}",
+ "settings.planting.needs_a_daily_minimum": "Needs a daily minimum (Planting).",
+ "settings.planting.only_new_cards_count": "Only new cards count. One tree a day, however many you learn.",
+ "settings.planting.plant_a_tree": "Plant a tree",
+ "settings.planting.planting": "Planting",
+ "settings.planting.reviews_and_new_cards_both_count": "Reviews and new cards both count. One tree a day, however long you study.",
+ "settings.planting.the_count_carries_over": "The count carries over from day to day. One tree a day at most.",
+ "settings.planting.unit": "Unit",
  "settings.scenery.couldnt_find_this_city_check_the": "Couldn't find this city. Check the spelling, or try its English name.",
  "settings.scenery.couldnt_reach_the_weather_service_trying": "Couldn't reach the weather service; trying again soon.",
  "settings.scenery.follow_the_real_weather_and_time": "Follow the real weather and time of day",
@@ -1006,6 +1085,7 @@
  },
  "tooltip.ancient": "ancient",
  "tooltip.click_to_see_these_cards": "Click to see these cards",
+ "tooltip.everything_you_studied_from": "Everything you studied from {from} to {to}",
  "tooltip.from_to": "{from} – {to}",
  "tooltip.its_card_is_suspended": "Its card is suspended",
  "tooltip.lasts_time": "in memory ~{time}",
@@ -1013,6 +1093,18 @@
  "tooltip.n_cards": {
   "one": "{n} card",
   "other": "{n} cards"
+ },
+ "tooltip.n_days_under_your_minimum": {
+  "one": "{n} day under your minimum",
+  "other": "{n} days under your minimum"
+ },
+ "tooltip.n_days_under_your_minimum_from_from": {
+  "one": "{n} day under your minimum, from {from} to {to}",
+  "other": "{n} days under your minimum, from {from} to {to}"
+ },
+ "tooltip.n_days_under_your_minimum_in_month": {
+  "one": "{n} day under your minimum, in {month}",
+  "other": "{n} days under your minimum, in {month}"
  },
  "tooltip.n_days_without_reviews": {
   "one": "{n} day without reviews",

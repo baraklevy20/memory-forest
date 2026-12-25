@@ -229,7 +229,19 @@
    "settings/decks.py"
   ]
  },
+ "caption.one_tree_every_amount": {
+  "web": true,
+  "where": [
+   "web/caption.js"
+  ]
+ },
  "caption.one_tree_for_each_day_you": {
+  "web": true,
+  "where": [
+   "web/caption.js"
+  ]
+ },
+ "caption.one_tree_for_each_day_you_studied": {
   "web": true,
   "where": [
    "web/caption.js"
@@ -463,13 +475,43 @@
    "web/events/asteroid.js"
   ]
  },
+ "event.asteroid.n_of_days_under_strikes_in_n_days": {
+  "web": true,
+  "where": [
+   "web/events/asteroid.js"
+  ]
+ },
+ "event.asteroid.n_of_days_under_strikes_tomorrow": {
+  "web": true,
+  "where": [
+   "web/events/asteroid.js"
+  ]
+ },
+ "event.asteroid.n_of_days_under_strikes_tonight": {
+  "web": true,
+  "where": [
+   "web/events/asteroid.js"
+  ]
+ },
  "event.asteroid.n_trees_lost_after_a_day": {
   "web": true,
   "where": [
    "web/events/asteroid.js"
   ]
  },
+ "event.asteroid.n_trees_lost_after_a_day_under": {
+  "web": true,
+  "where": [
+   "web/events/asteroid.js"
+  ]
+ },
  "event.asteroid.n_trees_lost_after_n_days": {
+  "web": true,
+  "where": [
+   "web/events/asteroid.js"
+  ]
+ },
+ "event.asteroid.n_trees_lost_after_n_days_under": {
   "web": true,
   "where": [
    "web/events/asteroid.js"
@@ -488,6 +530,12 @@
   ]
  },
  "event.asteroid.on_peaceful_or_wild_the_trees": {
+  "web": true,
+  "where": [
+   "web/events/asteroid.js"
+  ]
+ },
+ "event.asteroid.today_is_under_your_minimum": {
   "web": true,
   "where": [
    "web/events/asteroid.js"
@@ -517,6 +565,12 @@
    "web/events/fire.js"
   ]
  },
+ "event.fire.n_trees_caught_fire": {
+  "web": true,
+  "where": [
+   "web/events/fire.js"
+  ]
+ },
  "event.fire.n_trees_caught_fire_while_you": {
   "web": true,
   "where": [
@@ -529,7 +583,26 @@
    "web/events/fire.js"
   ]
  },
+ "event.fire.on_fire_n_days_to_go": {
+  "web": true,
+  "where": [
+   "web/events/fire.js"
+  ]
+ },
  "event.fire.smoke_is_rising_after_n_days": {
+  "web": true,
+  "where": [
+   "web/events/fire.js"
+  ]
+ },
+ "event.fire.smoke_is_rising_reach_your_minimum": {
+  "web": true,
+  "where": [
+   "web/events/fire.js",
+   "events_state.py"
+  ]
+ },
+ "event.fire.smoke_reach_your_minimum": {
   "web": true,
   "where": [
    "web/events/fire.js"
@@ -557,6 +630,12 @@
   "web": true,
   "where": [
    "web/events/tumbleweeds.js"
+  ]
+ },
+ "events.a_fire_broke_out_after_days_under": {
+  "web": false,
+  "where": [
+   "events_state.py"
   ]
  },
  "events.a_fire_broke_out_while_you": {
@@ -606,6 +685,12 @@
   "web": false,
   "where": [
    "events.py",
+   "settings/forest_tab.py"
+  ]
+ },
+ "events.miss_n_days_under_your_minimum_an_asteroid": {
+  "web": false,
+  "where": [
    "settings/forest_tab.py"
   ]
  },
@@ -1326,6 +1411,12 @@
    "web/calendar/marks.js"
   ]
  },
+ "heatmap.planted_tree_n_cards": {
+  "web": true,
+  "where": [
+   "web/calendar/tooltips.js"
+  ]
+ },
  "heatmap.planted_tree_n_new_cards": {
   "web": true,
   "where": [
@@ -1874,6 +1965,12 @@
    "journal.py"
   ]
  },
+ "journal.count_reviews_too": {
+  "web": true,
+  "where": [
+   "web/caption.js"
+  ]
+ },
  "journal.days_days_in_a_row_the": {
   "web": false,
   "where": [
@@ -1899,6 +1996,18 @@
   ]
  },
  "journal.one_of_your_trees_became_ancient_2": {
+  "web": false,
+  "where": [
+   "journal.py"
+  ]
+ },
+ "journal.only_new_cards_plant_trees_now": {
+  "web": false,
+  "where": [
+   "journal.py"
+  ]
+ },
+ "journal.study_and_your_first_tree_will": {
   "web": false,
   "where": [
    "journal.py"
@@ -1941,6 +2050,18 @@
   ]
  },
  "journal.your_count_th_tree_planted_today": {
+  "web": false,
+  "where": [
+   "journal.py"
+  ]
+ },
+ "journal.your_count_th_tree_planted_today_cards": {
+  "web": false,
+  "where": [
+   "journal.py"
+  ]
+ },
+ "journal.your_first_tree_it_holds_cards": {
   "web": false,
   "where": [
    "journal.py"
@@ -2305,6 +2426,36 @@
   "web": false,
   "where": [
    "planting.py"
+  ]
+ },
+ "planting.have_of_amount_today": {
+  "web": false,
+  "where": [
+   "payload.py"
+  ]
+ },
+ "planting.have_of_amount_towards_the_next": {
+  "web": false,
+  "where": [
+   "payload.py"
+  ]
+ },
+ "planting.minutes": {
+  "web": false,
+  "where": [
+   "planting_words.py"
+  ]
+ },
+ "planting.new_cards": {
+  "web": false,
+  "where": [
+   "planting_words.py"
+  ]
+ },
+ "planting.reviews": {
+  "web": false,
+  "where": [
+   "planting_words.py"
   ]
  },
  "planting.your_first_tree_was_planted": {
@@ -4046,7 +4197,19 @@
    "settings/nature_page.py"
   ]
  },
+ "settings.nature.grass_only_when_new_cards_plant": {
+  "web": false,
+  "where": [
+   "settings/nature_page.py"
+  ]
+ },
  "settings.nature.it_comes_closer_each_day_you": {
+  "web": false,
+  "where": [
+   "settings/nature_page.py"
+  ]
+ },
+ "settings.nature.it_comes_closer_until_you_reach": {
   "web": false,
   "where": [
    "settings/nature_page.py"
@@ -4107,6 +4270,12 @@
   ]
  },
  "settings.nature.tumbleweeds": {
+  "web": false,
+  "where": [
+   "settings/nature_page.py"
+  ]
+ },
+ "settings.nature.under_your_minimum": {
   "web": false,
   "where": [
    "settings/nature_page.py"
@@ -4215,6 +4384,78 @@
    "settings/scenery_picker.py"
   ]
  },
+ "settings.planting.a_day_under_my_minimum_counts": {
+  "web": false,
+  "where": [
+   "settings/forest_tab.py"
+  ]
+ },
+ "settings.planting.days_with_only_reviews_plant_nothing": {
+  "web": false,
+  "where": [
+   "settings/planting_group.py"
+  ]
+ },
+ "settings.planting.each_day_i_learn_new_cards": {
+  "web": false,
+  "where": [
+   "settings/planting_group.py"
+  ]
+ },
+ "settings.planting.each_day_i_study_at_least": {
+  "web": false,
+  "where": [
+   "settings/planting_group.py"
+  ]
+ },
+ "settings.planting.every_amount": {
+  "web": false,
+  "where": [
+   "settings/planting_group.py"
+  ]
+ },
+ "settings.planting.needs_a_daily_minimum": {
+  "web": false,
+  "where": [
+   "settings/forest_tab.py"
+  ]
+ },
+ "settings.planting.only_new_cards_count": {
+  "web": false,
+  "where": [
+   "settings/planting_group.py"
+  ]
+ },
+ "settings.planting.plant_a_tree": {
+  "web": false,
+  "where": [
+   "settings/planting_group.py"
+  ]
+ },
+ "settings.planting.planting": {
+  "web": false,
+  "where": [
+   "settings/forest_tab.py"
+  ]
+ },
+ "settings.planting.reviews_and_new_cards_both_count": {
+  "web": false,
+  "where": [
+   "settings/planting_group.py"
+  ]
+ },
+ "settings.planting.the_count_carries_over": {
+  "web": false,
+  "where": [
+   "settings/planting_group.py"
+  ]
+ },
+ "settings.planting.unit": {
+  "web": false,
+  "where": [
+   "settings/planting_group.py"
+  ]
+ },
  "settings.scenery.couldnt_find_this_city_check_the": {
   "web": false,
   "where": [
@@ -4312,6 +4553,12 @@
    "web/calendar/highlight.js"
   ]
  },
+ "tooltip.everything_you_studied_from": {
+  "web": true,
+  "where": [
+   "web/tooltips.js"
+  ]
+ },
  "tooltip.from_to": {
   "web": true,
   "where": [
@@ -4341,6 +4588,24 @@
   "where": [
    "web/tooltips.js",
    "web/visit.js"
+  ]
+ },
+ "tooltip.n_days_under_your_minimum": {
+  "web": true,
+  "where": [
+   "web/tooltips.js"
+  ]
+ },
+ "tooltip.n_days_under_your_minimum_from_from": {
+  "web": true,
+  "where": [
+   "web/tooltips.js"
+  ]
+ },
+ "tooltip.n_days_under_your_minimum_in_month": {
+  "web": true,
+  "where": [
+   "web/tooltips.js"
   ]
  },
  "tooltip.n_days_without_reviews": {

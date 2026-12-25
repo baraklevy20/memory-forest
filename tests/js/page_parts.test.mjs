@@ -417,3 +417,27 @@ test('asteroid: on its way, it says when it strikes and how many days are missed
   assert.equal(last, 'Asteroid: tonight');
   assert.match(lastText, /^7 of 7 days without reviews: an asteroid strikes when Anki's day ends/);
 });
+
+test('planting: a tree of several days opens them all, and the page says the rule that planted it', () => {
+  const AF = page().AnkiForest;
+  assert.equal(AF.treeDays({ ago: 3 }, 10), '3:10');
+  assert.equal(AF.treeDays({ ago: 3, from: 9 }, ''), '9::3');
+  // days under the daily minimum counted as missed: the words speak of the minimum, not of days without reviews
+  const said = data => AF.events.collect('caption', data, false).map(item => item.join(' ')).join(' ');
+  assert.match(said({ doom: { missed: 1, grace: 1, left: 0, short: true } }), /still under your daily minimum/);
+  assert.match(said({ strike: { date: '2026-09-18', lost: 21, news: true, seen: 'x' }, shortDays: true }), /21 trees lost after a day under your minimum/);
+  assert.match(said({ strike: { date: '2026-09-18', lost: 21, news: true, seen: 'x' }, shortDays: true, strikeAfter: 7 }), /21 trees lost after 7 days under your minimum/);
+  for (const [left, when] of [[2, /5 of 7 days under your minimum: .* strikes in 2 days/], [1, /strikes when Anki's day ends tomorrow\. Reach your minimum/], [0, /unless you reach your minimum before then/]]) {
+    assert.match(said({ doom: { missed: 5, grace: 7, left, short: true } }), when);
+  }
+  assert.match(said({ fire: { trees: 0, left: 0, smoke: 1, out: false, news: false, short: true } }), /Smoke: reach your minimum/);
+  // a tree of several days says which, and a pond of short days when it was
+  const tree = { date: '2026-09-18', ago: 3, n: 40, stage: 1 };
+  assert.match(AF.tips.tree({ ...tree, from: 20 }), /Everything you studied from .*1.* to .*18/);
+  assert.doesNotMatch(AF.tips.tree(tree), /Everything you studied/);
+  assert.match(AF.tips.pond({ days: 9, from: '2026-05-03', to: '2026-05-12', short: true }), /9 days under your minimum, in May 2026/);
+  assert.match(AF.tips.pond({ days: 40, from: '2026-04-03', to: '2026-05-12', short: true }), /under your minimum, from April to May 2026/);
+  const fire = { trees: 4, left: 2, smoke: 3, out: false, news: false, short: true };
+  assert.match(AF.fireLine({ smoke: 1 }, fire), /Reach your daily minimum today/);
+  assert.match(AF.fireLine({ burn: 2 / 7 }, fire), /your minimum on 2 more days/);
+});

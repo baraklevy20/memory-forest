@@ -27,15 +27,30 @@ function weatherLine(m) {
  * browsed without a deck filter; a deck's own forest keeps it */
 const deckFor = data => (data.deckId && !data.highlight ? data.deckId : '');
 AF.deckFor = deckFor;
+/* the days whose cards a tree's click opens, as actions.py reads them: its own, or for a tree that holds
+ * the study of several days (tree_rule.py), from the first of them (`from`) to its own */
+AF.treeDays = (t, deck) => (t.from ? `${t.from}:${deck}:${t.ago}` : `${t.ago}:${deck}`);
+// what a tree stands for, by what plants one (tree_rule.py)
+const TREE_TIPS = { new: AF.N_('caption.one_tree_for_each_day_you'), study: AF.N_('caption.one_tree_for_each_day_you_studied'),
+  every: AF.N_('caption.one_tree_every_amount') };
 
 AF.caption = function (root, data) {
   const s = data.stats, m = data.mood;
   // (no tree yet: the first line stands where the first tree will, not under the heatmap, below the fold)
   const waiting = data.trees && !data.trees.length && !!data.journal && !data.strike && root.querySelector('.af-scene');
-  root.querySelector('.af-journal').textContent = waiting ? '' : data.journal || '';
+  // (with nothing else to say, how far today is from its tree, where that can be counted; and after the
+  // smoke of days under the minimum, which reaching it today puts out)
+  const urgent = data.fire && data.fire.smoke && data.fire.short;
+  root.querySelector('.af-journal').textContent = [waiting ? '' : data.journal, waiting || urgent || !data.journal ? data.progress : ''].filter(Boolean).join(' ');
   if (waiting) {
     const first = document.createElement('div');
     first.className = 'af-first'; first.textContent = data.journal;
+    if (data.onlyReviews && canBrowse()) {  // (reviews could plant them: the way to Planting, in the settings)
+      const link = document.createElement('a');
+      link.href = '#'; link.textContent = AF.t('journal.count_reviews_too');
+      link.addEventListener('click', e => { e.preventDefault(); send(`${data.channel}:settings:planting`); });
+      first.append(' ', link);
+    }
     waiting.append(first);
   }
   const items = [];
@@ -43,13 +58,13 @@ AF.caption = function (root, data) {
   if (data.highlight && s.trees) items.push([AF.tn('caption.deck_lit_of_n_trees', s.trees, { deck: (data.deckName || '').split('::').pop(), lit: data.litCount, n: s.trees }),
     AF.t('caption.trees_holding_cards_from_this_deck')]);
   // (not on a deck's screen that lights its trees: "French: 30 of 150 trees" says how many already)
-  if (s.trees && !data.highlight) items.push([AF.tn('caption.n_trees', s.trees), AF.t('caption.one_tree_for_each_day_you')]);
+  if (s.trees && !data.highlight) items.push([AF.tn('caption.n_trees', s.trees), AF.tx(TREE_TIPS[data.plantBy] || TREE_TIPS.new, { amount: data.plantAmount })]);
   if (data.merged) {
     const mg = data.merged, v = { from: fmtDate(mg.from_date), to: fmtDate(mg.to_date) };
     items.push([AF.tn('caption.n_in_the_deep_forest', mg.count),
       AF.tn('caption.your_trees_from_from_to_to', mg.cards, v)
       + (canBrowse() && !data.testForest ? ' ' + AF.t('caption.click_to_see_their_cards') : ''),
-      data.testForest ? '' : `${data.channel}:browse:${mg.from_ago}:${deckFor(data)}:${mg.to_ago}`]);
+      data.testForest ? '' : `${data.channel}:browse:${mg.from || mg.from_ago}:${deckFor(data)}:${mg.to_ago}`]);
   }
   if (s.ancient) items.push([AF.tn('caption.n_ancient', s.ancient), AF.t('caption.trees_whose_cards_you_will_likely')]);
   // (a click shows all of it in the heatmap under the forest: its Streak view, on today's streak)

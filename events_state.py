@@ -6,9 +6,11 @@ announced). The rules are in events.py, the drawing in web/events/."""
 
 from __future__ import annotations
 
+from collections import Counter
+
 from aqt import mw
 
-from . import events, forest_data, milestones, study_log
+from . import events, forest_data, milestones, study_log, tree_rule
 from .i18n import t, tn
 from .phone_note import phone_cards, phone_decks
 from .scope import counts_since, day_cutoff, deck_ids, excluded_decks, since
@@ -61,15 +63,31 @@ def settled() -> bool:
     return not _syncing and (_profile() in _synced or not _syncs())
 
 
+def _days_enough(cfg: dict, forest: dict, changed=None) -> set:
+    """The days whose study reached the daily minimum, while a day under it counts as missed
+    (tree_rule.short_days_missed), in every deck you study, as _nature_days has them."""
+    col, rule = mw.col, tree_rule.from_config(cfg)
+    phone, cards = phone_decks(), phone_cards()
+    if excluded_decks(cfg) == phone and forest.get("planted"):
+        return set(forest["planted"].days)  # (the trees' own days: the same decks, and nothing more to read)
+    amounts = remembered("nature_amounts", changed and (changed, day_cutoff(col), frozenset(phone), frozenset(cards), rule.unit),
+                         lambda: study_log.load_day_amounts(col.db, day_cutoff(col), rule, phone, cards))
+    return set(tree_rule.plant(rule, amounts).days)
+
+
 def _nature_days(cfg: dict, forest: dict, changed=None, own: bool = False) -> set:
     """The days you studied anything at all (see study_log.load_review_days) since the start
     date, but the note that carries the forest to your phone: looking at it there is not
     studying. With no deck
     left out and no start date, those are the main forest's own days, already read (a deck's
-    `own` forest has only that deck's)."""
+    `own` forest has only that deck's). With a day under the minimum counting as missed, only the
+    days that reached it (_days_enough)."""
     col = mw.col
     phone, cards = phone_decks(), phone_cards()
     start = since(cfg)
+    if tree_rule.short_days_missed(cfg):
+        enough = _days_enough(cfg, forest, changed)
+        return enough if start is None else {d for d in enough if d <= study_log.days_ago(start, day_cutoff(col))}
     if not own and excluded_decks(cfg) == phone and start is None and forest.get("review_days") is not None:
         return forest["review_days"]
     days = remembered("nature_days", changed and (changed, day_cutoff(col), frozenset(phone), frozenset(cards)),
@@ -125,14 +143,14 @@ def strike_payload(out: dict, seen_key: str, date, playable: bool = True, since:
     }
 
 
-def strike_rule_since(level: str, after: int, live: bool) -> str | None:
+def strike_rule_since(level: str, after: int, live: bool, minimum: str = "") -> str | None:
     """The day (an ISO date) the rule that makes strikes - the level, and on Merciless its Strikes
-    after - last changed, or None if it hasn't since this was first kept. Nature is read from the
-    days studied, so a change goes back in time: a lower Strikes after (or Merciless picked)
+    after and the `minimum` a day needs to count (_minimum) - last changed, or None if it hasn't
+    since this was first kept. Nature is read from the days studied, so a change goes back in time: a lower Strikes after (or Merciless picked)
     can turn a past break into a strike at once, and that strike is no news (strike_payload).
     Remembered per profile, as what has been shown is; only once the dialog's preview is over
     (`live`): what it previews is never news anyway."""
-    rule = f"merciless:{after}" if level == "merciless" else level
+    rule = f"merciless:{after}{minimum}" if level == "merciless" else level
     state = load_state()
     kept = state.get("strike_rule") if isinstance(state.get("strike_rule"), dict) else None
     if kept is not None and kept.get("rule") == rule:
@@ -146,11 +164,16 @@ def strike_rule_since(level: str, after: int, live: bool) -> str | None:
     return since
 
 
+def _minimum(cfg: dict) -> str:
+    """The daily minimum under which a day counts as missed, for strike_rule_since ("" for none)."""
+    return ":" + tree_rule.from_config(cfg).key.strip() if tree_rule.short_days_missed(cfg) else ""
+
+
 def keep_strike_rule(cfg: dict) -> None:
     """The settings dialog closed: the strike rule it leaves is kept, dated today if it changed
     (strike_rule_since). Left to the next redraw, a quit before one dated the change a day late,
     and a strike on the day it changed lost its news."""
-    strike_rule_since(nature_level(cfg), nature_rules(cfg)["strike_after"], True)
+    strike_rule_since(nature_level(cfg), nature_rules(cfg)["strike_after"], True, _minimum(cfg))
 
 
 def strike_before(seen_key: str) -> dict | None:
@@ -201,13 +224,19 @@ def _pond_days(cfg: dict, changed=None) -> set:
                       lambda: study_log.load_review_days(col.db, day_cutoff(col), excluded, skip))
 
 
-def _mark_cured(trees: list, cfg: dict, changed=None, dids: list | None = None) -> list:
+def _mark_cured(trees: list, cfg: dict, changed=None, dids: list | None = None, tree_of: dict | None = None) -> list:
     """The trees, each holding a leech cured lately copied with `cured` (how many): of the
-    whole collection, or of the `dids` decks for a deck's own forest."""
+    whole collection, or of the `dids` decks for a deck's own forest. `tree_of`: the tree each card's
+    birds sit on, where that isn't its first study's (forest_data._study_trees)."""
     col, excluded, skip = mw.col, excluded_decks(cfg), phone_cards()
     key = (changed, day_cutoff(col), frozenset(excluded), frozenset(skip), dids and tuple(dids))
-    cured = remembered("cured", changed and key,
-                       lambda: study_log.load_cured(col.db, day_cutoff(col), events.CURED_DAYS, excluded, skip, dids))
+    if tree_of is None:
+        cured = remembered("cured", changed and key,
+                           lambda: study_log.load_cured(col.db, day_cutoff(col), events.CURED_DAYS, excluded, skip, dids))
+    else:
+        cids = remembered("cured_cards", changed and key,
+                          lambda: study_log.load_cured_cards(col.db, day_cutoff(col), events.CURED_DAYS, excluded, skip, dids))
+        cured = Counter(tree_of[cid] for cid, _first in cids if cid in tree_of)
     return [dict(t, cured=cured[t["ago"]]) if cured.get(t["ago"]) else t for t in trees] if cured else trees
 
 
@@ -227,6 +256,7 @@ def _animals(forest: dict, struck: int | None, did: int | None = None, start: st
         key = f"deck {did} {key}"
     if start is not None:
         key = f"from {start} {key}"
+    key = forest.get("rule", tree_rule.PLAIN).key + key  # (and each rule that plants them grows a forest of its own)
     state = load_state()
     every = state.get("animals")
     every = every if isinstance(every, dict) and all(isinstance(v, dict) for v in every.values()) else {}
@@ -321,18 +351,20 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
     days = forest.get("review_days") or set()
     dids = deck_ids(did, excluded_decks(cfg)) if did is not None and not test else None
     extras = {"nature": level, "craters": [], "strike": None, "doom": None, "fire": None,
-              "strikeAfter": rules["strike_after"]}
+              "strikeAfter": rules["strike_after"], "shortDays": False}
     reviewing = days
     if not test:
         # Nature goes by every deck you study, whichever the forest leaves out
         nature_days = _nature_days(cfg, forest, changed, own=did is not None)
+        extras["shortDays"] = short = tree_rule.short_days_missed(cfg)  # (for the words: "under your minimum")
         if did is not None:  # as on the main forest: coasting is reviewing anywhere, a break is from every deck
             reviewing = nature_days
-            forest = dict(forest, trees=forest_data.with_ponds(forest["trees"], _pond_days(cfg, changed), ago_date,
-                                                               counts_since(cfg, day_cutoff(mw.col))))
+        if did is not None or short:
+            ponds = set(forest["planted"].days) if short else _pond_days(cfg, changed)
+            forest = dict(forest, trees=forest_data.with_ponds(forest["trees"], ponds, ago_date, counts_since(cfg, day_cutoff(mw.col)), short))
         struck = None
         live = not settings_open()  # (what the settings dialog previews is not remembered as shown)
-        strike_since = strike_rule_since(level, rules["strike_after"], live)
+        strike_since = strike_rule_since(level, rules["strike_after"], live, _minimum(cfg))
         if level == "merciless":
             after = rules["strike_after"]
             out = events.merciless(forest["trees"], nature_days, _held(nature_days, after), after)
@@ -350,7 +382,7 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
                 forest["milestone_days"] = {d for d in days if d < hit}
             # tonight's asteroid, only once it is sure no review today is still on its way
             if out["doom"] and _shows("doom", ago_date(0), live):
-                extras["doom"] = out["doom"]
+                extras["doom"] = dict(out["doom"], short=True) if short else out["doom"]
         elif level == "wild":
             trees, fire = events.set_fire(forest["trees"], nature_days, forest_data.MAX_INDIVIDUAL_TREES,
                                           rules["fire_from"], rules["fire_heal"])
@@ -358,7 +390,7 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
             # good news: that may come any time)
             kind = "smoke" if fire and fire["smoke"] else "fire" if fire and fire["trees"] else None
             if kind is None or _shows(kind, ago_date(fire["began"]), live):
-                forest, extras["fire"] = dict(forest, trees=trees), fire
+                forest, extras["fire"] = dict(forest, trees=trees), dict(fire, short=True) if fire and short else fire
         start = str(cfg.get("ignore_before")) if since(cfg) is not None else None
         if start and counts_since(cfg, day_cutoff(mw.col)) is not None:
             # (the kept trees earn them from all that stands, since 1.6.0: remembered apart from the
@@ -366,12 +398,15 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
             start += " kept"
         forest = _animals(forest, struck, did, start, skip, _surprise_days(cfg, changed) if milestones.released() else None)
     forest = dict(forest, trees=events.mark_big_days(forest["trees"]))
-    extras["stagnation"] = events.stagnation(forest["trees"], reviewing, rules["grass_after"])
+    # (the grass grows for want of new cards: only where they are what plants a tree)
+    by_new = tree_rule.from_config(cfg).unit == tree_rule.NEW_CARDS
+    learned = min(forest["new_days"], default=None) if forest.get("rule") else None
+    extras["stagnation"] = events.stagnation(forest["trees"], reviewing, rules["grass_after"], learned) if by_new else 0.0
     if extras["stagnation"] and not test and not _new_cards_left(cfg, changed, dids):
         extras["stagnation"] = 0.0  # every card learned: reviewing alone is what is left to do
     if not test:
         extras["backlog"] = _backlog(cfg, changed)
-        forest = dict(forest, trees=_mark_cured(forest["trees"], cfg, changed, dids))
+        forest = dict(forest, trees=_mark_cured(forest["trees"], cfg, changed, dids, forest.get("tree_of")))
     return keep_calm(forest, extras, cfg)
 
 
@@ -400,7 +435,10 @@ def fire_line(extras: dict) -> str:
     fire = extras.get("fire")
     if not fire:
         return ""
+    short = extras.get("shortDays")  # (missed: under the daily minimum, not away)
     if fire.get("smoke"):
+        if short:
+            return t("event.fire.smoke_is_rising_reach_your_minimum")
         missed = fire.get("from", events.FIRE_FROM) - 1
         if not missed:  # (the fire breaks out after a single day: smoke before today's study)
             return t("events.smoke_is_rising_from_your_forest_study")
@@ -410,6 +448,8 @@ def fire_line(extras: dict) -> str:
     if not fire["news"]:
         return ""
     n = fire["trees"]
+    if short:
+        return tn("events.a_fire_broke_out_after_days_under", n, trees=n, days=fire.get("heal", events.FIRE_HEAL_DAYS))
     # ({trees} as written so far: 1000, not 1,000)
     return tn("events.a_fire_broke_out_while_you",
               n, trees=n, days=fire.get("heal", events.FIRE_HEAL_DAYS))

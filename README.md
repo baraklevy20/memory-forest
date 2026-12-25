@@ -19,6 +19,9 @@ know best keep growing for years, into ancient giants. Forget some of a day's ca
 gets a few yellow leaves, which turn green again once you relearn them. Trees never die. Days
 when you only review don't plant a tree, but they keep the ones you have healthy.
 
+Only reviewing for now? The Forest tab's **Planting** sets what plants a tree: a day with new cards, a
+day you study at least as long as you choose (15 minutes, say), or every so many reviews.
+
 So its size is how much you have learned, and its colour is how well you remember it. Point at a
 tree to see its day. Take a week off and a pond appears where the missing days would be; keep
 studying and animals move in, and after a year a little cabin appears at the edge of the woods.

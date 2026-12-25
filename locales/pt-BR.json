@@ -199,9 +199,17 @@
    "other": "{n} trees"
   }
  },
+ "caption.one_tree_every_amount": {
+  "text": "Uma árvore a cada {amount}, no máximo uma por dia. Passe o mouse sobre uma para ver o dia dela; clique nela para ver seus cartões.",
+  "en": "One tree every {amount}, one a day at most. Hover over one to see its day, click it to see its cards."
+ },
  "caption.one_tree_for_each_day_you": {
   "text": "Uma árvore para cada dia em que você aprendeu cartões novos. Passe o mouse sobre uma para ver o dia dela; clique nela para ver seus cartões.",
   "en": "One tree for each day you learned new cards. Hover over one to see its day, click it to see its cards."
+ },
+ "caption.one_tree_for_each_day_you_studied": {
+  "text": "Uma árvore para cada dia em que você estudou pelo menos {amount}. Passe o mouse sobre uma para ver o dia dela; clique nela para ver seus cartões.",
+  "en": "One tree for each day you studied at least {amount}. Hover over one to see its day, click it to see its cards."
  },
  "caption.openstreetmap_does_not_know_that_city": {
   "text": "O OpenStreetMap não conhece essa cidade, então o cenário mantém o próprio clima. Confira a grafia ou tente o nome em inglês nas configurações da floresta.",
@@ -373,6 +381,24 @@
   "text": "{missed} de {grace} dias sem revisões: um asteroide cai quando o dia do Anki termina, a menos que você revise antes. Se ele cair, uma nova floresta cresce da cratera.",
   "en": "{missed} of {grace} days without reviews: an asteroid strikes when Anki's day ends, unless you review before then. If it strikes, a new forest grows from its crater."
  },
+ "event.asteroid.n_of_days_under_strikes_in_n_days": {
+  "text": {
+   "one": "{missed} de {grace} dias abaixo do seu mínimo: um asteroide está a caminho e cai em {n} dia, quando o dia do Anki terminar. Atinja seu mínimo hoje para afastá-lo.",
+   "other": "{missed} de {grace} dias abaixo do seu mínimo: um asteroide está a caminho e cai em {n} dias, quando o dia do Anki terminar. Atinja seu mínimo hoje para afastá-lo."
+  },
+  "en": {
+   "one": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes in {n} day, when Anki's day ends. Reach your minimum today to turn it back.",
+   "other": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes in {n} days, when Anki's day ends. Reach your minimum today to turn it back."
+  }
+ },
+ "event.asteroid.n_of_days_under_strikes_tomorrow": {
+  "text": "{missed} de {grace} dias abaixo do seu mínimo: um asteroide está a caminho e cai amanhã, quando o dia do Anki terminar. Atinja seu mínimo hoje para afastá-lo.",
+  "en": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes when Anki's day ends tomorrow. Reach your minimum today to turn it back."
+ },
+ "event.asteroid.n_of_days_under_strikes_tonight": {
+  "text": "{missed} de {grace} dias abaixo do seu mínimo: um asteroide cai quando o dia do Anki termina, a menos que você atinja seu mínimo antes. Se ele cair, uma nova floresta cresce da cratera.",
+  "en": "{missed} of {grace} days under your minimum: an asteroid strikes when Anki's day ends, unless you reach your minimum before then. If it strikes, a new forest grows from its crater."
+ },
  "event.asteroid.n_trees_lost_after_a_day": {
   "text": {
    "one": "{n} árvore perdida após um dia sem revisões; uma nova floresta cresce daqui.",
@@ -383,6 +409,16 @@
    "other": "{n} trees lost after a day without reviews; a new forest grows from here."
   }
  },
+ "event.asteroid.n_trees_lost_after_a_day_under": {
+  "text": {
+   "one": "{n} árvore perdida após um dia abaixo do seu mínimo; uma nova floresta cresce daqui.",
+   "other": "{n} árvores perdidas após um dia abaixo do seu mínimo; uma nova floresta cresce daqui."
+  },
+  "en": {
+   "one": "{n} tree lost after a day under your minimum; a new forest grows from here.",
+   "other": "{n} trees lost after a day under your minimum; a new forest grows from here."
+  }
+ },
  "event.asteroid.n_trees_lost_after_n_days": {
   "text": {
    "one": "{n} árvore perdida após {days} dias sem revisões; uma nova floresta cresce daqui.",
@@ -391,6 +427,16 @@
   "en": {
    "one": "{n} tree lost after {days} days without reviews; a new forest grows from here.",
    "other": "{n} trees lost after {days} days without reviews; a new forest grows from here."
+  }
+ },
+ "event.asteroid.n_trees_lost_after_n_days_under": {
+  "text": {
+   "one": "{n} árvore perdida após {days} dias abaixo do seu mínimo; uma nova floresta cresce daqui.",
+   "other": "{n} árvores perdidas após {days} dias abaixo do seu mínimo; uma nova floresta cresce daqui."
+  },
+  "en": {
+   "one": "{n} tree lost after {days} days under your minimum; a new forest grows from here.",
+   "other": "{n} trees lost after {days} days under your minimum; a new forest grows from here."
   }
  },
  "event.asteroid.n_trees_lost_on_date": {
@@ -416,6 +462,10 @@
  "event.asteroid.on_peaceful_or_wild_the_trees": {
   "text": "No Pacífico ou no Selvagem, as árvores voltam a ficar de pé",
   "en": "On Peaceful or Wild the trees stand again"
+ },
+ "event.asteroid.today_is_under_your_minimum": {
+  "text": "Hoje ainda está abaixo do seu mínimo diário. Atinja-o antes que o dia do Anki termine para afastar o asteroide.",
+  "en": "Today is still under your daily minimum. Reach it before Anki's day ends to turn the asteroid back."
  },
  "event.asteroid.turn_on_animations_in_the_forest": {
   "text": "Ative as animações nas configurações da floresta para ver.",
@@ -445,6 +495,16 @@
    "other": "{n} more days of study put it out."
   }
  },
+ "event.fire.n_trees_caught_fire": {
+  "text": {
+   "one": "{n} árvore pegou fogo.",
+   "other": "{n} árvores pegaram fogo."
+  },
+  "en": {
+   "one": "{n} tree caught fire.",
+   "other": "{n} trees caught fire."
+  }
+ },
  "event.fire.n_trees_caught_fire_while_you": {
   "text": {
    "one": "{n} árvore pegou fogo enquanto você estava fora.",
@@ -465,6 +525,16 @@
    "other": "<b>On fire</b>: it caught while you were away · green again after {n} more days of study"
   }
  },
+ "event.fire.on_fire_n_days_to_go": {
+  "text": {
+   "one": "<b>Em chamas</b>: verde de novo quando você atingir seu mínimo em mais {n} dia",
+   "other": "<b>Em chamas</b>: verde de novo quando você atingir seu mínimo em mais {n} dias"
+  },
+  "en": {
+   "one": "<b>On fire</b>: green again after your minimum on {n} more day",
+   "other": "<b>On fire</b>: green again after your minimum on {n} more days"
+  }
+ },
  "event.fire.smoke_is_rising_after_n_days": {
   "text": {
    "one": "Está subindo fumaça depois de um dia sem revisões. Estude hoje, ou amanhã a floresta pega fogo.",
@@ -474,6 +544,14 @@
    "one": "Smoke is rising after a day without reviews. Study today, or tomorrow the forest catches fire.",
    "other": "Smoke is rising after {n} days without reviews. Study today, or tomorrow the forest catches fire."
   }
+ },
+ "event.fire.smoke_is_rising_reach_your_minimum": {
+  "text": "Está subindo fumaça da sua floresta. Atinja seu mínimo diário hoje, ou ela pega fogo.",
+  "en": "Smoke is rising from your forest. Reach your daily minimum today, or it catches fire."
+ },
+ "event.fire.smoke_reach_your_minimum": {
+  "text": "Fumaça: atinja seu mínimo",
+  "en": "Smoke: reach your minimum"
  },
  "event.fire.smoke_study_today": {
   "text": "Fumaça: estude hoje",
@@ -501,6 +579,16 @@
   "en": {
    "one": "<b>Review hell</b>: {n} review overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away.",
    "other": "<b>Review hell</b>: {n} reviews overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away."
+  }
+ },
+ "events.a_fire_broke_out_after_days_under": {
+  "text": {
+   "one": "Começou um incêndio: {trees} árvore está queimando. Atinja seu mínimo em {days} dias para apagá-lo.",
+   "other": "Começou um incêndio: {trees} árvores estão queimando. Atinja seu mínimo em {days} dias para apagá-lo."
+  },
+  "en": {
+   "one": "A fire broke out: {trees} tree is burning. Reach your minimum on {days} days to put it out.",
+   "other": "A fire broke out: {trees} trees are burning. Reach your minimum on {days} days to put it out."
   }
  },
  "events.a_fire_broke_out_while_you": {
@@ -563,6 +651,16 @@
   "en": {
    "one": "Miss a day of reviews: an asteroid waits in the sky, and strikes when Anki's day ends unless you review. A new forest grows from its crater.",
    "other": "Miss {n} days of reviews in a row: an asteroid comes closer each day, and strikes when the last of them ends unless you review. A new forest grows from its crater."
+  }
+ },
+ "events.miss_n_days_under_your_minimum_an_asteroid": {
+  "text": {
+   "one": "Um dia abaixo do seu mínimo: um asteroide espera no céu e cai quando o dia do Anki termina, a menos que você o atinja. Uma nova floresta cresce da cratera.",
+   "other": "{n} dias seguidos abaixo do seu mínimo: um asteroide se aproxima a cada dia e cai quando o último termina, a menos que você o atinja. Uma nova floresta cresce da cratera."
+  },
+  "en": {
+   "one": "A day under your minimum: an asteroid waits in the sky, and strikes when Anki's day ends unless you reach it. A new forest grows from its crater.",
+   "other": "{n} days in a row under your minimum: an asteroid comes closer each day, and strikes when the last of them ends unless you reach it. A new forest grows from its crater."
   }
  },
  "events.miss_one_more_a_fire_spreads_until": {
@@ -1325,6 +1423,16 @@
   "text": "Alfinete",
   "en": "Pin"
  },
+ "heatmap.planted_tree_n_cards": {
+  "text": {
+   "one": "Árvore plantada: {n} cartão",
+   "other": "Árvore plantada: {n} cartões"
+  },
+  "en": {
+   "one": "Planted tree: {n} card",
+   "other": "Planted tree: {n} cards"
+  }
+ },
  "heatmap.planted_tree_n_new_cards": {
   "text": {
    "one": "Árvore plantada: {n} cartão novo",
@@ -1791,6 +1899,10 @@
   "text": "Uma lua da colheita nasce sobre o aniversário da sua floresta.",
   "en": "A harvest moon rises over your forest's anniversary."
  },
+ "journal.count_reviews_too": {
+  "text": "Contar também as revisões",
+  "en": "Count reviews too"
+ },
  "journal.days_days_in_a_row_the": {
   "text": {
    "one": "{days} dia seguido. A floresta não perdeu nenhum.",
@@ -1816,6 +1928,14 @@
  "journal.one_of_your_trees_became_ancient_2": {
   "text": "Uma das suas árvores ficou milenar hoje. Fique de olho numa estrela cadente.",
   "en": "One of your trees became ancient today. Watch for a shooting star."
+ },
+ "journal.only_new_cards_plant_trees_now": {
+  "text": "No momento, só cartões novos plantam árvores.",
+  "en": "Only new cards plant trees right now."
+ },
+ "journal.study_and_your_first_tree_will": {
+  "text": "Continue estudando e sua primeira árvore vai criar raízes aqui.",
+  "en": "Keep studying and your first tree will take root here."
  },
  "journal.study_some_new_cards_and_your": {
   "text": "Estude alguns cartões novos e sua primeira árvore vai criar raízes aqui.",
@@ -1867,6 +1987,26 @@
   "en": {
    "one": "Your {count}th tree, planted today with {cards} new card.",
    "other": "Your {count}th tree, planted today with {cards} new cards."
+  }
+ },
+ "journal.your_count_th_tree_planted_today_cards": {
+  "text": {
+   "one": "Sua {count}ª árvore, plantada hoje com {cards} cartão.",
+   "other": "Sua {count}ª árvore, plantada hoje com {cards} cartões."
+  },
+  "en": {
+   "one": "Your {count}th tree, planted today with {cards} card.",
+   "other": "Your {count}th tree, planted today with {cards} cards."
+  }
+ },
+ "journal.your_first_tree_it_holds_cards": {
+  "text": {
+   "one": "Sua primeira árvore. Ela tem {cards} cartão.",
+   "other": "Sua primeira árvore. Ela tem {cards} cartões."
+  },
+  "en": {
+   "one": "Your first tree. It holds {cards} card.",
+   "other": "Your first tree. It holds {cards} cards."
   }
  },
  "journal.your_first_tree_it_holds_n": {
@@ -2132,6 +2272,44 @@
  "planting.a_new_tree_was_planted_in": {
   "text": "Uma nova árvore foi plantada na sua floresta hoje.",
   "en": "A new tree was planted in your forest today."
+ },
+ "planting.have_of_amount_today": {
+  "text": "Hoje: {have} de {amount}. Faltam {more} para plantar uma árvore.",
+  "en": "{have} of {amount} today. {more} more to plant a tree."
+ },
+ "planting.have_of_amount_towards_the_next": {
+  "text": "{have} de {amount} para a próxima árvore.",
+  "en": "{have} of {amount} towards the next tree."
+ },
+ "planting.minutes": {
+  "text": {
+   "one": "minuto",
+   "other": "minutos"
+  },
+  "en": {
+   "one": "minute",
+   "other": "minutes"
+  }
+ },
+ "planting.new_cards": {
+  "text": {
+   "one": "cartão novo",
+   "other": "cartões novos"
+  },
+  "en": {
+   "one": "new card",
+   "other": "new cards"
+  }
+ },
+ "planting.reviews": {
+  "text": {
+   "one": "revisão",
+   "other": "revisões"
+  },
+  "en": {
+   "one": "review",
+   "other": "reviews"
+  }
  },
  "planting.your_first_tree_was_planted": {
   "text": "Sua primeira árvore foi plantada. Outra cresce a cada dia em que você aprende cartões novos.",
@@ -2682,8 +2860,8 @@
   "en": "New scenery arrives in Memory Forest Plus first, and comes to this version too. <a href=\"{url}\">Join on Patreon</a>"
  },
  "settings.about.one_tree_for_every_day_you": {
-  "text": "Uma árvore para cada dia em que você aprende cartões novos. As árvores crescem conforme esses cartões se firmam na memória e ganham algumas folhas amarelas quando alguns escapam. Dias só de revisão não plantam árvore, mas mantêm as suas saudáveis. Uma semana de ausência deixa uma lagoa, e os animais chegam conforme você continua.",
-  "en": "One tree for every day you learn new cards. Trees grow as those cards settle into memory and get a few yellow leaves when some slip. Review-only days plant no tree, but keep yours healthy. A week away leaves a pond, and animals move in as you keep going."
+  "text": "Uma árvore para cada dia em que você aprende cartões novos. As árvores crescem conforme esses cartões se firmam na memória e ganham algumas folhas amarelas quando alguns escapam. Dias só de revisão mantêm suas árvores saudáveis e também podem plantar outras (aba Floresta, Plantio). Uma semana de ausência deixa uma lagoa, e os animais chegam conforme você continua.",
+  "en": "One tree for every day you learn new cards. Trees grow as those cards settle into memory and get a few yellow leaves when some slip. Days with only reviews keep your trees healthy, and can plant them too (Forest tab, Planting). A week away leaves a pond, and animals move in as you keep going."
  },
  "settings.about.places_openstreetmap_contributors": {
   "text": "Locais © <a href=\"{osm}\">colaboradores do OpenStreetMap</a>",
@@ -2880,8 +3058,8 @@
   "en": "Put the settings back to their defaults?"
  },
  "settings.dialog.resets_the_scenery_customize_and_surprise": {
-  "text": "Redefine: o cenário, os cenários de Personalizar e de Surpreenda-me todo dia, a Natureza (para {nature}), sua cidade, onde a floresta e o mapa de calor aparecem (inclusive em baralhos concluídos) e a disposição deles, a visão do mapa de calor, sua largura e o que a preenche, o início da semana, pelo que os tons se guiam, as cores (inclusive Dias mais cheios) e o estilo, a animação e a mensagem de plantio.\n\nMantém: os baralhos que você deixou de fora, a data de início (se as árvores de antes ficam e como o mapa de calor e sua sequência se guiam por ela), os dias por semana da sua sequência, os cartões suspensos, seus dias marcados, a floresta no seu celular e o idioma.\n\nCancelar continua trazendo de volta as configurações que você tinha antes.",
-  "en": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before."
+  "text": "Redefine: o cenário, os cenários de Personalizar e de Surpreenda-me todo dia, a Natureza (para {nature}), sua cidade, onde a floresta e o mapa de calor aparecem (inclusive em baralhos concluídos) e a disposição deles, a visão do mapa de calor, sua largura e o que a preenche, o início da semana, pelo que os tons se guiam, as cores (inclusive Dias mais cheios) e o estilo, a animação e a mensagem de plantio.\n\nMantém: o que planta uma árvore, os baralhos que você deixou de fora, a data de início (se as árvores de antes ficam e como o mapa de calor e sua sequência se guiam por ela), os dias por semana da sua sequência, os cartões suspensos, seus dias marcados, a floresta no seu celular e o idioma.\n\nCancelar continua trazendo de volta as configurações que você tinha antes.",
+  "en": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: what plants a tree, the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before."
  },
  "settings.dialog.restore_defaults": {
   "text": "Restaurar padrões",
@@ -3391,9 +3569,17 @@
   "text": "Apaga após",
   "en": "Goes out after"
  },
+ "settings.nature.grass_only_when_new_cards_plant": {
+  "text": "O mato só cresce quando são os cartões novos que plantam as árvores (Plantio).",
+  "en": "The grass grows only while learning new cards is what plants a tree (Planting)."
+ },
  "settings.nature.it_comes_closer_each_day_you": {
   "text": "Ele espera no céu como aviso, mais perto a cada dia perdido. Uma revisão o afasta.",
   "en": "It waits in the sky as a warning, closer each day you miss. A review turns it back."
+ },
+ "settings.nature.it_comes_closer_until_you_reach": {
+  "text": "Ele espera no céu como aviso, mais perto a cada dia perdido. Atingir seu mínimo o afasta.",
+  "en": "It waits in the sky as a warning, closer each day you miss. Reaching your minimum turns it back."
  },
  "settings.nature.n_days": {
   "text": {
@@ -3446,6 +3632,10 @@
  "settings.nature.tumbleweeds": {
   "text": "Bolas de feno",
   "en": "Tumbleweeds"
+ },
+ "settings.nature.under_your_minimum": {
+  "text": "abaixo do seu mínimo",
+  "en": "under your minimum"
  },
  "settings.nature.when_overdue_reviews_pass_twice_a": {
   "text": "Quando suas revisões atrasadas chegam ao dobro do que você costuma fazer em um dia.",
@@ -3520,6 +3710,54 @@
  "settings.picker.your_own_mix_made_in_customize": {
   "text": "Sua própria combinação, feita em Personalizar. Escolha um cenário para recomeçar a partir dele.",
   "en": "Your own mix, made in Customize. Pick a scenery to start again from it."
+ },
+ "settings.planting.a_day_under_my_minimum_counts": {
+  "text": "Um dia abaixo do meu mínimo conta como perdido",
+  "en": "A day under my minimum counts as missed"
+ },
+ "settings.planting.days_with_only_reviews_plant_nothing": {
+  "text": "Dias só de revisão não plantam nada.",
+  "en": "Days with only reviews plant nothing."
+ },
+ "settings.planting.each_day_i_learn_new_cards": {
+  "text": "A cada dia em que aprendo cartões novos",
+  "en": "Each day I learn new cards"
+ },
+ "settings.planting.each_day_i_study_at_least": {
+  "text": "A cada dia em que estudo pelo menos {amount}",
+  "en": "Each day I study at least {amount}"
+ },
+ "settings.planting.every_amount": {
+  "text": "A cada {amount}",
+  "en": "Every {amount}"
+ },
+ "settings.planting.needs_a_daily_minimum": {
+  "text": "Precisa de um mínimo diário (Plantio).",
+  "en": "Needs a daily minimum (Planting)."
+ },
+ "settings.planting.only_new_cards_count": {
+  "text": "Só cartões novos contam. Uma árvore por dia, não importa quantos você aprenda.",
+  "en": "Only new cards count. One tree a day, however many you learn."
+ },
+ "settings.planting.plant_a_tree": {
+  "text": "Plantar uma árvore",
+  "en": "Plant a tree"
+ },
+ "settings.planting.planting": {
+  "text": "Plantio",
+  "en": "Planting"
+ },
+ "settings.planting.reviews_and_new_cards_both_count": {
+  "text": "Revisões e cartões novos contam. Uma árvore por dia, não importa quanto você estude.",
+  "en": "Reviews and new cards both count. One tree a day, however long you study."
+ },
+ "settings.planting.the_count_carries_over": {
+  "text": "A contagem continua de um dia para o outro. No máximo uma árvore por dia.",
+  "en": "The count carries over from day to day. One tree a day at most."
+ },
+ "settings.planting.unit": {
+  "text": "Unidade",
+  "en": "Unit"
  },
  "settings.scenery.couldnt_find_this_city_check_the": {
   "text": "Não foi possível encontrar esta cidade. Confira a grafia ou tente o nome em inglês.",
@@ -3597,6 +3835,10 @@
   "text": "Clique para ver estes cartões",
   "en": "Click to see these cards"
  },
+ "tooltip.everything_you_studied_from": {
+  "text": "Tudo o que você estudou de {from} a {to}",
+  "en": "Everything you studied from {from} to {to}"
+ },
  "tooltip.from_to": {
   "text": "{from} – {to}",
   "en": "{from} – {to}"
@@ -3621,6 +3863,36 @@
   "en": {
    "one": "{n} card",
    "other": "{n} cards"
+  }
+ },
+ "tooltip.n_days_under_your_minimum": {
+  "text": {
+   "one": "{n} dia abaixo do seu mínimo",
+   "other": "{n} dias abaixo do seu mínimo"
+  },
+  "en": {
+   "one": "{n} day under your minimum",
+   "other": "{n} days under your minimum"
+  }
+ },
+ "tooltip.n_days_under_your_minimum_from_from": {
+  "text": {
+   "one": "{n} dia abaixo do seu mínimo, de {from} a {to}",
+   "other": "{n} dias abaixo do seu mínimo, de {from} a {to}"
+  },
+  "en": {
+   "one": "{n} day under your minimum, from {from} to {to}",
+   "other": "{n} days under your minimum, from {from} to {to}"
+  }
+ },
+ "tooltip.n_days_under_your_minimum_in_month": {
+  "text": {
+   "one": "{n} dia abaixo do seu mínimo, em {month}",
+   "other": "{n} dias abaixo do seu mínimo, em {month}"
+  },
+  "en": {
+   "one": "{n} day under your minimum, in {month}",
+   "other": "{n} days under your minimum, in {month}"
   }
  },
  "tooltip.n_days_without_reviews": {

@@ -207,9 +207,17 @@
    "other": "{n} trees"
   }
  },
+ "caption.one_tree_every_amount": {
+  "text": "עץ אחד כל {amount}, לכל היותר אחד ביום. אפשר להצביע על עץ כדי לראות את היום שלו, וללחוץ עליו כדי לראות את הכרטיסים שלו.",
+  "en": "One tree every {amount}, one a day at most. Hover over one to see its day, click it to see its cards."
+ },
  "caption.one_tree_for_each_day_you": {
   "text": "עץ אחד לכל יום שבו למדת כרטיסים חדשים. אפשר להצביע על עץ כדי לראות את היום שלו, וללחוץ עליו כדי לראות את הכרטיסים שלו.",
   "en": "One tree for each day you learned new cards. Hover over one to see its day, click it to see its cards."
+ },
+ "caption.one_tree_for_each_day_you_studied": {
+  "text": "עץ אחד לכל יום שבו למדת לפחות {amount}. אפשר להצביע על עץ כדי לראות את היום שלו, וללחוץ עליו כדי לראות את הכרטיסים שלו.",
+  "en": "One tree for each day you studied at least {amount}. Hover over one to see its day, click it to see its cards."
  },
  "caption.openstreetmap_does_not_know_that_city": {
   "text": "OpenStreetMap לא מכיר את העיר הזו, ולכן הנוף שומר על מזג האוויר שלו. כדאי לבדוק את האיות, או לנסות את השם באנגלית, בהגדרות היער.",
@@ -384,6 +392,25 @@
   "text": "{missed} מתוך {grace} ימים בלי חזרות: אסטרואיד פוגע כשהיום של Anki נגמר, אלא אם עושים חזרות לפני כן. אם הוא פוגע, יער חדש צומח מהמכתש שלו.",
   "en": "{missed} of {grace} days without reviews: an asteroid strikes when Anki's day ends, unless you review before then. If it strikes, a new forest grows from its crater."
  },
+ "event.asteroid.n_of_days_under_strikes_in_n_days": {
+  "text": {
+   "one": "{missed} מתוך {grace} ימים מתחת למינימום שלך: אסטרואיד בדרך, והוא יפגע בעוד יום, כשהיום של Anki ייגמר. אם מגיעים היום למינימום, הוא מתרחק.",
+   "two": "{missed} מתוך {grace} ימים מתחת למינימום שלך: אסטרואיד בדרך, והוא יפגע בעוד יומיים, כשהיום של Anki ייגמר. אם מגיעים היום למינימום, הוא מתרחק.",
+   "other": "{missed} מתוך {grace} ימים מתחת למינימום שלך: אסטרואיד בדרך, והוא יפגע בעוד {n} ימים, כשהיום של Anki ייגמר. אם מגיעים היום למינימום, הוא מתרחק."
+  },
+  "en": {
+   "one": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes in {n} day, when Anki's day ends. Reach your minimum today to turn it back.",
+   "other": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes in {n} days, when Anki's day ends. Reach your minimum today to turn it back."
+  }
+ },
+ "event.asteroid.n_of_days_under_strikes_tomorrow": {
+  "text": "{missed} מתוך {grace} ימים מתחת למינימום שלך: אסטרואיד בדרך, והוא יפגע מחר כשהיום של Anki ייגמר. אם מגיעים היום למינימום, הוא מתרחק.",
+  "en": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes when Anki's day ends tomorrow. Reach your minimum today to turn it back."
+ },
+ "event.asteroid.n_of_days_under_strikes_tonight": {
+  "text": "{missed} מתוך {grace} ימים מתחת למינימום שלך: אסטרואיד פוגע כשהיום של Anki נגמר, אלא אם מגיעים למינימום לפני כן. אם הוא פוגע, יער חדש צומח מהמכתש שלו.",
+  "en": "{missed} of {grace} days under your minimum: an asteroid strikes when Anki's day ends, unless you reach your minimum before then. If it strikes, a new forest grows from its crater."
+ },
  "event.asteroid.n_trees_lost_after_a_day": {
   "text": {
    "one": "עץ אחד אבד אחרי יום בלי חזרות; מכאן צומח יער חדש.",
@@ -395,6 +422,17 @@
    "other": "{n} trees lost after a day without reviews; a new forest grows from here."
   }
  },
+ "event.asteroid.n_trees_lost_after_a_day_under": {
+  "text": {
+   "one": "עץ אחד אבד אחרי יום מתחת למינימום שלך; מכאן צומח יער חדש.",
+   "two": "{n} עצים אבדו אחרי יום מתחת למינימום שלך; מכאן צומח יער חדש.",
+   "other": "{n} עצים אבדו אחרי יום מתחת למינימום שלך; מכאן צומח יער חדש."
+  },
+  "en": {
+   "one": "{n} tree lost after a day under your minimum; a new forest grows from here.",
+   "other": "{n} trees lost after a day under your minimum; a new forest grows from here."
+  }
+ },
  "event.asteroid.n_trees_lost_after_n_days": {
   "text": {
    "one": "עץ אחד אבד אחרי {days} ימים בלי חזרות; מכאן צומח יער חדש.",
@@ -404,6 +442,17 @@
   "en": {
    "one": "{n} tree lost after {days} days without reviews; a new forest grows from here.",
    "other": "{n} trees lost after {days} days without reviews; a new forest grows from here."
+  }
+ },
+ "event.asteroid.n_trees_lost_after_n_days_under": {
+  "text": {
+   "one": "עץ אחד אבד אחרי {days} ימים מתחת למינימום שלך; מכאן צומח יער חדש.",
+   "two": "{n} עצים אבדו אחרי {days} ימים מתחת למינימום שלך; מכאן צומח יער חדש.",
+   "other": "{n} עצים אבדו אחרי {days} ימים מתחת למינימום שלך; מכאן צומח יער חדש."
+  },
+  "en": {
+   "one": "{n} tree lost after {days} days under your minimum; a new forest grows from here.",
+   "other": "{n} trees lost after {days} days under your minimum; a new forest grows from here."
   }
  },
  "event.asteroid.n_trees_lost_on_date": {
@@ -431,6 +480,10 @@
  "event.asteroid.on_peaceful_or_wild_the_trees": {
   "text": "במצב ״שליו״ או ״פראי״ העצים חוזרים למקומם",
   "en": "On Peaceful or Wild the trees stand again"
+ },
+ "event.asteroid.today_is_under_your_minimum": {
+  "text": "היום עדיין מתחת למינימום היומי שלך. אם מגיעים אליו לפני שהיום של Anki נגמר, האסטרואיד מתרחק.",
+  "en": "Today is still under your daily minimum. Reach it before Anki's day ends to turn the asteroid back."
  },
  "event.asteroid.turn_on_animations_in_the_forest": {
   "text": "כדי לצפות בזה, יש להפעיל את ״הנפשת היער״ בהגדרות היער.",
@@ -462,6 +515,17 @@
    "other": "{n} more days of study put it out."
   }
  },
+ "event.fire.n_trees_caught_fire": {
+  "text": {
+   "one": "עץ אחד עלה באש.",
+   "two": "{n} עצים עלו באש.",
+   "other": "{n} עצים עלו באש."
+  },
+  "en": {
+   "one": "{n} tree caught fire.",
+   "other": "{n} trees caught fire."
+  }
+ },
  "event.fire.n_trees_caught_fire_while_you": {
   "text": {
    "one": "עץ אחד עלה באש כשלא היית כאן.",
@@ -484,6 +548,17 @@
    "other": "<b>On fire</b>: it caught while you were away · green again after {n} more days of study"
   }
  },
+ "event.fire.on_fire_n_days_to_go": {
+  "text": {
+   "one": "<b>בוער</b>: יחזור להיות ירוק אחרי עוד יום אחד שבו מגיעים למינימום",
+   "two": "<b>בוער</b>: יחזור להיות ירוק אחרי עוד יומיים שבהם מגיעים למינימום",
+   "other": "<b>בוער</b>: יחזור להיות ירוק אחרי עוד {n} ימים שבהם מגיעים למינימום"
+  },
+  "en": {
+   "one": "<b>On fire</b>: green again after your minimum on {n} more day",
+   "other": "<b>On fire</b>: green again after your minimum on {n} more days"
+  }
+ },
  "event.fire.smoke_is_rising_after_n_days": {
   "text": {
    "one": "עשן עולה אחרי יום בלי חזרות. אם לא לומדים היום, מחר היער יעלה באש.",
@@ -494,6 +569,14 @@
    "one": "Smoke is rising after a day without reviews. Study today, or tomorrow the forest catches fire.",
    "other": "Smoke is rising after {n} days without reviews. Study today, or tomorrow the forest catches fire."
   }
+ },
+ "event.fire.smoke_is_rising_reach_your_minimum": {
+  "text": "עשן עולה מהיער שלך. אם לא מגיעים היום למינימום היומי, הוא יעלה באש.",
+  "en": "Smoke is rising from your forest. Reach your daily minimum today, or it catches fire."
+ },
+ "event.fire.smoke_reach_your_minimum": {
+  "text": "עשן: להגיע למינימום",
+  "en": "Smoke: reach your minimum"
  },
  "event.fire.smoke_study_today": {
   "text": "עשן: ללמוד היום",
@@ -523,6 +606,17 @@
   "en": {
    "one": "<b>Review hell</b>: {n} review overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away.",
    "other": "<b>Review hell</b>: {n} reviews overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away."
+  }
+ },
+ "events.a_fire_broke_out_after_days_under": {
+  "text": {
+   "one": "פרצה שריפה: עץ אחד בוער. כדי לכבות אותה צריך להגיע למינימום ב־ {days} ימים.",
+   "two": "פרצה שריפה: {trees} עצים בוערים. כדי לכבות אותה צריך להגיע למינימום ב־ {days} ימים.",
+   "other": "פרצה שריפה: {trees} עצים בוערים. כדי לכבות אותה צריך להגיע למינימום ב־ {days} ימים."
+  },
+  "en": {
+   "one": "A fire broke out: {trees} tree is burning. Reach your minimum on {days} days to put it out.",
+   "other": "A fire broke out: {trees} trees are burning. Reach your minimum on {days} days to put it out."
   }
  },
  "events.a_fire_broke_out_while_you": {
@@ -590,6 +684,17 @@
   "en": {
    "one": "Miss a day of reviews: an asteroid waits in the sky, and strikes when Anki's day ends unless you review. A new forest grows from its crater.",
    "other": "Miss {n} days of reviews in a row: an asteroid comes closer each day, and strikes when the last of them ends unless you review. A new forest grows from its crater."
+  }
+ },
+ "events.miss_n_days_under_your_minimum_an_asteroid": {
+  "text": {
+   "one": "יום מתחת למינימום: אסטרואיד ממתין בשמיים ופוגע כשהיום של Anki נגמר, אלא אם מגיעים למינימום לפני כן. מהמכתש שלו צומח יער חדש.",
+   "two": "יומיים ברצף מתחת למינימום: אסטרואיד מתקרב בכל יום ופוגע כשהאחרון שבהם נגמר, אלא אם מגיעים למינימום לפני כן. מהמכתש שלו צומח יער חדש.",
+   "other": "{n} ימים ברצף מתחת למינימום: אסטרואיד מתקרב בכל יום ופוגע כשהאחרון שבהם נגמר, אלא אם מגיעים למינימום לפני כן. מהמכתש שלו צומח יער חדש."
+  },
+  "en": {
+   "one": "A day under your minimum: an asteroid waits in the sky, and strikes when Anki's day ends unless you reach it. A new forest grows from its crater.",
+   "other": "{n} days in a row under your minimum: an asteroid comes closer each day, and strikes when the last of them ends unless you reach it. A new forest grows from its crater."
   }
  },
  "events.miss_one_more_a_fire_spreads_until": {
@@ -1400,6 +1505,17 @@
   "text": "נעץ",
   "en": "Pin"
  },
+ "heatmap.planted_tree_n_cards": {
+  "text": {
+   "one": "עץ שנשתל: כרטיס אחד",
+   "two": "עץ שנשתל: {n} כרטיסים",
+   "other": "עץ שנשתל: {n} כרטיסים"
+  },
+  "en": {
+   "one": "Planted tree: {n} card",
+   "other": "Planted tree: {n} cards"
+  }
+ },
  "heatmap.planted_tree_n_new_cards": {
   "text": {
    "one": "עץ שנשתל: כרטיס חדש אחד",
@@ -1883,6 +1999,10 @@
   "text": "ירח קציר זורח ביום השנה של היער שלך.",
   "en": "A harvest moon rises over your forest's anniversary."
  },
+ "journal.count_reviews_too": {
+  "text": "לספור גם חזרות",
+  "en": "Count reviews too"
+ },
  "journal.days_days_in_a_row_the": {
   "text": {
    "one": "יום אחד ברצף. היער לא החמיץ אף יום.",
@@ -1909,6 +2029,14 @@
  "journal.one_of_your_trees_became_ancient_2": {
   "text": "אחד העצים שלך הפך לעתיק היום. כדאי לחפש כוכב נופל.",
   "en": "One of your trees became ancient today. Watch for a shooting star."
+ },
+ "journal.only_new_cards_plant_trees_now": {
+  "text": "כרגע רק כרטיסים חדשים שותלים עצים.",
+  "en": "Only new cards plant trees right now."
+ },
+ "journal.study_and_your_first_tree_will": {
+  "text": "אם ממשיכים ללמוד, העץ הראשון שלך יכה כאן שורשים.",
+  "en": "Keep studying and your first tree will take root here."
  },
  "journal.study_some_new_cards_and_your": {
   "text": "אחרי שלומדים כמה כרטיסים חדשים, העץ הראשון שלך יכה כאן שורשים.",
@@ -1964,6 +2092,28 @@
   "en": {
    "one": "Your {count}th tree, planted today with {cards} new card.",
    "other": "Your {count}th tree, planted today with {cards} new cards."
+  }
+ },
+ "journal.your_count_th_tree_planted_today_cards": {
+  "text": {
+   "one": "העץ ה־ {count} שלך, שנשתל היום עם כרטיס אחד.",
+   "two": "העץ ה־ {count} שלך, שנשתל היום עם {cards} כרטיסים.",
+   "other": "העץ ה־ {count} שלך, שנשתל היום עם {cards} כרטיסים."
+  },
+  "en": {
+   "one": "Your {count}th tree, planted today with {cards} card.",
+   "other": "Your {count}th tree, planted today with {cards} cards."
+  }
+ },
+ "journal.your_first_tree_it_holds_cards": {
+  "text": {
+   "one": "העץ הראשון שלך. יש בו כרטיס אחד.",
+   "two": "העץ הראשון שלך. יש בו {cards} כרטיסים.",
+   "other": "העץ הראשון שלך. יש בו {cards} כרטיסים."
+  },
+  "en": {
+   "one": "Your first tree. It holds {cards} card.",
+   "other": "Your first tree. It holds {cards} cards."
   }
  },
  "journal.your_first_tree_it_holds_n": {
@@ -2233,6 +2383,47 @@
  "planting.a_new_tree_was_planted_in": {
   "text": "עץ חדש נשתל היום ביער שלך.",
   "en": "A new tree was planted in your forest today."
+ },
+ "planting.have_of_amount_today": {
+  "text": "היום: {have} מתוך {amount}. עוד {more} כדי לשתול עץ.",
+  "en": "{have} of {amount} today. {more} more to plant a tree."
+ },
+ "planting.have_of_amount_towards_the_next": {
+  "text": "{have} מתוך {amount} לעץ הבא.",
+  "en": "{have} of {amount} towards the next tree."
+ },
+ "planting.minutes": {
+  "text": {
+   "one": "דקה",
+   "two": "דקות",
+   "other": "דקות"
+  },
+  "en": {
+   "one": "minute",
+   "other": "minutes"
+  }
+ },
+ "planting.new_cards": {
+  "text": {
+   "one": "כרטיס חדש",
+   "two": "כרטיסים חדשים",
+   "other": "כרטיסים חדשים"
+  },
+  "en": {
+   "one": "new card",
+   "other": "new cards"
+  }
+ },
+ "planting.reviews": {
+  "text": {
+   "one": "חזרה",
+   "two": "חזרות",
+   "other": "חזרות"
+  },
+  "en": {
+   "one": "review",
+   "other": "reviews"
+  }
  },
  "planting.your_first_tree_was_planted": {
   "text": "העץ הראשון שלך נשתל. עץ נוסף יצמח בכל יום שבו לומדים כרטיסים חדשים.",
@@ -2799,8 +2990,8 @@
   "en": "New scenery arrives in Memory Forest Plus first, and comes to this version too. <a href=\"{url}\">Join on Patreon</a>"
  },
  "settings.about.one_tree_for_every_day_you": {
-  "text": "עץ אחד לכל יום שבו לומדים כרטיסים חדשים. העצים גדלים ככל שהכרטיסים האלה מתקבעים בזיכרון, ומקבלים כמה עלים צהובים כשחלק מהם נשכחים. ימים של חזרות בלבד לא שותלים עץ, אבל שומרים על בריאות העצים שלך. שבוע של הפסקה משאיר בריכה, וככל שממשיכים חיות עוברות לגור ביער.",
-  "en": "One tree for every day you learn new cards. Trees grow as those cards settle into memory and get a few yellow leaves when some slip. Review-only days plant no tree, but keep yours healthy. A week away leaves a pond, and animals move in as you keep going."
+  "text": "עץ אחד לכל יום שבו לומדים כרטיסים חדשים. העצים גדלים ככל שהכרטיסים האלה מתקבעים בזיכרון, ומקבלים כמה עלים צהובים כשחלק מהם נשכחים. ימים של חזרות בלבד שומרים על בריאות העצים שלך, ויכולים גם לשתול עצים (הלשונית \"יער\", שתילה). שבוע של הפסקה משאיר בריכה, וככל שממשיכים חיות עוברות לגור ביער.",
+  "en": "One tree for every day you learn new cards. Trees grow as those cards settle into memory and get a few yellow leaves when some slip. Days with only reviews keep your trees healthy, and can plant them too (Forest tab, Planting). A week away leaves a pond, and animals move in as you keep going."
  },
  "settings.about.places_openstreetmap_contributors": {
   "text": "מקומות © <a href=\"{osm}\">התורמים של OpenStreetMap</a>",
@@ -2998,8 +3189,8 @@
   "en": "Put the settings back to their defaults?"
  },
  "settings.dialog.resets_the_scenery_customize_and_surprise": {
-  "text": "מה מתאפס: הנוף, הנופים של \"התאמה אישית\" ושל \"הפתעה יומית\", \"טבע\" (ל\"{nature}\"), העיר שלך, איפה מוצגים היער ומפת החום (גם בחפיסות שהסתיימו) והפריסה שלהם, התצוגה של מפת החום, הרוחב שלה ומה שממלא אותה, תחילת השבוע, לפי מה נקבעים הגוונים, הצבעים (כולל \"ימים עמוסים יותר\") והסגנון, האנימציה והודעת השתילה.\n\nמה נשמר: החפיסות שהוצאת, תאריך ההתחלה (האם העצים שלפניו נשארים, ואיך מפת החום והרצף שלך מתייחסים אליו), ימי הרצף שלך בשבוע, כרטיסים מושהים, הימים שסימנת, היער בטלפון והשפה.\n\nהכפתור \"ביטול\" עדיין מחזיר את ההגדרות שהיו לפני כן.",
-  "en": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before."
+  "text": "מה מתאפס: הנוף, הנופים של \"התאמה אישית\" ושל \"הפתעה יומית\", \"טבע\" (ל\"{nature}\"), העיר שלך, איפה מוצגים היער ומפת החום (גם בחפיסות שהסתיימו) והפריסה שלהם, התצוגה של מפת החום, הרוחב שלה ומה שממלא אותה, תחילת השבוע, לפי מה נקבעים הגוונים, הצבעים (כולל \"ימים עמוסים יותר\") והסגנון, האנימציה והודעת השתילה.\n\nמה נשמר: מה ששותל עץ, החפיסות שהוצאת, תאריך ההתחלה (האם העצים שלפניו נשארים, ואיך מפת החום והרצף שלך מתייחסים אליו), ימי הרצף שלך בשבוע, כרטיסים מושהים, הימים שסימנת, היער בטלפון והשפה.\n\nהכפתור \"ביטול\" עדיין מחזיר את ההגדרות שהיו לפני כן.",
+  "en": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: what plants a tree, the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before."
  },
  "settings.dialog.restore_defaults": {
   "text": "שחזור ברירות מחדל",
@@ -3509,9 +3700,17 @@
   "text": "נכבית אחרי",
   "en": "Goes out after"
  },
+ "settings.nature.grass_only_when_new_cards_plant": {
+  "text": "העשב צומח רק כשלימוד כרטיסים חדשים הוא מה ששותל עצים (שתילה).",
+  "en": "The grass grows only while learning new cards is what plants a tree (Planting)."
+ },
  "settings.nature.it_comes_closer_each_day_you": {
   "text": "הוא מחכה בשמיים כאזהרה, ומתקרב בכל יום שמפספסים. חזרה אחת מרחיקה אותו.",
   "en": "It waits in the sky as a warning, closer each day you miss. A review turns it back."
+ },
+ "settings.nature.it_comes_closer_until_you_reach": {
+  "text": "הוא מחכה בשמיים כאזהרה, ומתקרב בכל יום שמפספסים. הגעה למינימום מרחיקה אותו.",
+  "en": "It waits in the sky as a warning, closer each day you miss. Reaching your minimum turns it back."
  },
  "settings.nature.n_days": {
   "text": {
@@ -3566,6 +3765,10 @@
  "settings.nature.tumbleweeds": {
   "text": "כדורי קוצים",
   "en": "Tumbleweeds"
+ },
+ "settings.nature.under_your_minimum": {
+  "text": "מתחת למינימום",
+  "en": "under your minimum"
  },
  "settings.nature.when_overdue_reviews_pass_twice_a": {
   "text": "כשהחזרות שבאיחור מגיעות לפי שניים ממה שעושים ביום רגיל.",
@@ -3641,6 +3844,54 @@
  "settings.picker.your_own_mix_made_in_customize": {
   "text": "שילוב משלך, שנוצר ב\"התאמה אישית\". אפשר לבחור נוף כדי להתחיל ממנו מחדש.",
   "en": "Your own mix, made in Customize. Pick a scenery to start again from it."
+ },
+ "settings.planting.a_day_under_my_minimum_counts": {
+  "text": "יום מתחת למינימום שלי נחשב כפספוס",
+  "en": "A day under my minimum counts as missed"
+ },
+ "settings.planting.days_with_only_reviews_plant_nothing": {
+  "text": "ימים של חזרות בלבד לא שותלים עץ.",
+  "en": "Days with only reviews plant nothing."
+ },
+ "settings.planting.each_day_i_learn_new_cards": {
+  "text": "בכל יום שבו לומדים כרטיסים חדשים",
+  "en": "Each day I learn new cards"
+ },
+ "settings.planting.each_day_i_study_at_least": {
+  "text": "בכל יום שבו לומדים לפחות {amount}",
+  "en": "Each day I study at least {amount}"
+ },
+ "settings.planting.every_amount": {
+  "text": "כל {amount}",
+  "en": "Every {amount}"
+ },
+ "settings.planting.needs_a_daily_minimum": {
+  "text": "דורש מינימום יומי (שתילה).",
+  "en": "Needs a daily minimum (Planting)."
+ },
+ "settings.planting.only_new_cards_count": {
+  "text": "רק כרטיסים חדשים נחשבים. עץ אחד ביום, לא משנה כמה לומדים.",
+  "en": "Only new cards count. One tree a day, however many you learn."
+ },
+ "settings.planting.plant_a_tree": {
+  "text": "לשתול עץ",
+  "en": "Plant a tree"
+ },
+ "settings.planting.planting": {
+  "text": "שתילה",
+  "en": "Planting"
+ },
+ "settings.planting.reviews_and_new_cards_both_count": {
+  "text": "גם חזרות וגם כרטיסים חדשים נחשבים. עץ אחד ביום, לא משנה כמה לומדים.",
+  "en": "Reviews and new cards both count. One tree a day, however long you study."
+ },
+ "settings.planting.the_count_carries_over": {
+  "text": "הספירה נמשכת מיום ליום. לכל היותר עץ אחד ביום.",
+  "en": "The count carries over from day to day. One tree a day at most."
+ },
+ "settings.planting.unit": {
+  "text": "יחידה",
+  "en": "Unit"
  },
  "settings.scenery.couldnt_find_this_city_check_the": {
   "text": "העיר לא נמצאה. כדאי לבדוק את האיות, או לנסות את השם באנגלית.",
@@ -3720,6 +3971,10 @@
   "text": "לחיצה תציג את הכרטיסים האלה",
   "en": "Click to see these cards"
  },
+ "tooltip.everything_you_studied_from": {
+  "text": "כל מה שלמדת מ־ {from} עד {to}",
+  "en": "Everything you studied from {from} to {to}"
+ },
  "tooltip.from_to": {
   "text": "{from} – {to}",
   "en": "{from} – {to}"
@@ -3745,6 +4000,39 @@
   "en": {
    "one": "{n} card",
    "other": "{n} cards"
+  }
+ },
+ "tooltip.n_days_under_your_minimum": {
+  "text": {
+   "one": "יום אחד מתחת למינימום שלך",
+   "two": "יומיים מתחת למינימום שלך",
+   "other": "{n} ימים מתחת למינימום שלך"
+  },
+  "en": {
+   "one": "{n} day under your minimum",
+   "other": "{n} days under your minimum"
+  }
+ },
+ "tooltip.n_days_under_your_minimum_from_from": {
+  "text": {
+   "one": "יום אחד מתחת למינימום שלך, מ־ {from} עד {to}",
+   "two": "יומיים מתחת למינימום שלך, מ־ {from} עד {to}",
+   "other": "{n} ימים מתחת למינימום שלך, מ־ {from} עד {to}"
+  },
+  "en": {
+   "one": "{n} day under your minimum, from {from} to {to}",
+   "other": "{n} days under your minimum, from {from} to {to}"
+  }
+ },
+ "tooltip.n_days_under_your_minimum_in_month": {
+  "text": {
+   "one": "יום אחד מתחת למינימום שלך, ב{month}",
+   "two": "יומיים מתחת למינימום שלך, ב{month}",
+   "other": "{n} ימים מתחת למינימום שלך, ב{month}"
+  },
+  "en": {
+   "one": "{n} day under your minimum, in {month}",
+   "other": "{n} days under your minimum, in {month}"
   }
  },
  "tooltip.n_days_without_reviews": {

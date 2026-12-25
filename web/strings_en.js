@@ -35,7 +35,9 @@ window.AnkiForest.EN = {
   "one": "{n} tree",
   "other": "{n} trees"
  },
+ "caption.one_tree_every_amount": "One tree every {amount}, one a day at most. Hover over one to see its day, click it to see its cards.",
  "caption.one_tree_for_each_day_you": "One tree for each day you learned new cards. Hover over one to see its day, click it to see its cards.",
+ "caption.one_tree_for_each_day_you_studied": "One tree for each day you studied at least {amount}. Hover over one to see its day, click it to see its cards.",
  "caption.openstreetmap_does_not_know_that_city": "OpenStreetMap does not know that city, so the scenery keeps its own weather. Check the spelling, or try its English name, in the forest settings.",
  "caption.rain": "rain",
  "caption.snow": "snow",
@@ -70,13 +72,27 @@ window.AnkiForest.EN = {
  },
  "event.asteroid.n_of_days_strikes_tomorrow": "{missed} of {grace} days without reviews: an asteroid is on its way, and strikes when Anki's day ends tomorrow. Review today to turn it back.",
  "event.asteroid.n_of_days_strikes_tonight": "{missed} of {grace} days without reviews: an asteroid strikes when Anki's day ends, unless you review before then. If it strikes, a new forest grows from its crater.",
+ "event.asteroid.n_of_days_under_strikes_in_n_days": {
+  "one": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes in {n} day, when Anki's day ends. Reach your minimum today to turn it back.",
+  "other": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes in {n} days, when Anki's day ends. Reach your minimum today to turn it back."
+ },
+ "event.asteroid.n_of_days_under_strikes_tomorrow": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes when Anki's day ends tomorrow. Reach your minimum today to turn it back.",
+ "event.asteroid.n_of_days_under_strikes_tonight": "{missed} of {grace} days under your minimum: an asteroid strikes when Anki's day ends, unless you reach your minimum before then. If it strikes, a new forest grows from its crater.",
  "event.asteroid.n_trees_lost_after_a_day": {
   "one": "{n} tree lost after a day without reviews; a new forest grows from here.",
   "other": "{n} trees lost after a day without reviews; a new forest grows from here."
  },
+ "event.asteroid.n_trees_lost_after_a_day_under": {
+  "one": "{n} tree lost after a day under your minimum; a new forest grows from here.",
+  "other": "{n} trees lost after a day under your minimum; a new forest grows from here."
+ },
  "event.asteroid.n_trees_lost_after_n_days": {
   "one": "{n} tree lost after {days} days without reviews; a new forest grows from here.",
   "other": "{n} trees lost after {days} days without reviews; a new forest grows from here."
+ },
+ "event.asteroid.n_trees_lost_after_n_days_under": {
+  "one": "{n} tree lost after {days} days under your minimum; a new forest grows from here.",
+  "other": "{n} trees lost after {days} days under your minimum; a new forest grows from here."
  },
  "event.asteroid.n_trees_lost_on_date": {
   "one": "{n} tree lost on {date}",
@@ -87,6 +103,7 @@ window.AnkiForest.EN = {
   "other": "{n} trees lost on {date}, after a {streak}-day streak"
  },
  "event.asteroid.on_peaceful_or_wild_the_trees": "On Peaceful or Wild the trees stand again",
+ "event.asteroid.today_is_under_your_minimum": "Today is still under your daily minimum. Reach it before Anki's day ends to turn the asteroid back.",
  "event.asteroid.turn_on_animations_in_the_forest": "Turn on animations in the forest settings to watch it.",
  "event.asteroid.your_system_asks_for_less_motion": "Your system asks for less motion: set Animate the forest to On to watch it.",
  "event.fire.fire_n_trees": {
@@ -97,6 +114,10 @@ window.AnkiForest.EN = {
   "one": "{n} more day of study puts it out.",
   "other": "{n} more days of study put it out."
  },
+ "event.fire.n_trees_caught_fire": {
+  "one": "{n} tree caught fire.",
+  "other": "{n} trees caught fire."
+ },
  "event.fire.n_trees_caught_fire_while_you": {
   "one": "{n} tree caught fire while you were away.",
   "other": "{n} trees caught fire while you were away."
@@ -105,10 +126,16 @@ window.AnkiForest.EN = {
   "one": "<b>On fire</b>: it caught while you were away · green again after {n} more day of study",
   "other": "<b>On fire</b>: it caught while you were away · green again after {n} more days of study"
  },
+ "event.fire.on_fire_n_days_to_go": {
+  "one": "<b>On fire</b>: green again after your minimum on {n} more day",
+  "other": "<b>On fire</b>: green again after your minimum on {n} more days"
+ },
  "event.fire.smoke_is_rising_after_n_days": {
   "one": "Smoke is rising after a day without reviews. Study today, or tomorrow the forest catches fire.",
   "other": "Smoke is rising after {n} days without reviews. Study today, or tomorrow the forest catches fire."
  },
+ "event.fire.smoke_is_rising_reach_your_minimum": "Smoke is rising from your forest. Reach your daily minimum today, or it catches fire.",
+ "event.fire.smoke_reach_your_minimum": "Smoke: reach your minimum",
  "event.fire.smoke_study_today": "Smoke: study today",
  "event.fire.smoking": "Smoking",
  "event.tumbleweeds.review_hell_n_reviews_overdue_clear": {
@@ -329,6 +356,10 @@ window.AnkiForest.EN = {
   "other": "Pass your third-longest streak ({n} days) on this day"
  },
  "heatmap.pin": "Pin",
+ "heatmap.planted_tree_n_cards": {
+  "one": "Planted tree: {n} card",
+  "other": "Planted tree: {n} cards"
+ },
  "heatmap.planted_tree_n_new_cards": {
   "one": "Planted tree: {n} new card",
   "other": "Planted tree: {n} new cards"
@@ -435,6 +466,7 @@ window.AnkiForest.EN = {
  },
  "hover.click_to_watch_it_again": "Click to watch it again",
  "hover.tap_again_to_watch_it_again": "Tap again to watch it again",
+ "journal.count_reviews_too": "Count reviews too",
  "news.change_scenery_and_settings_new_scenery": "Change scenery and settings (new scenery)",
  "news.change_scenery_and_settings_something_new": "Change scenery and settings (something new)",
  "news.got_it": "Got it",
@@ -578,6 +610,7 @@ window.AnkiForest.EN = {
  },
  "tooltip.ancient": "ancient",
  "tooltip.click_to_see_these_cards": "Click to see these cards",
+ "tooltip.everything_you_studied_from": "Everything you studied from {from} to {to}",
  "tooltip.from_to": "{from} – {to}",
  "tooltip.its_card_is_suspended": "Its card is suspended",
  "tooltip.lasts_time": "in memory ~{time}",
@@ -585,6 +618,18 @@ window.AnkiForest.EN = {
  "tooltip.n_cards": {
   "one": "{n} card",
   "other": "{n} cards"
+ },
+ "tooltip.n_days_under_your_minimum": {
+  "one": "{n} day under your minimum",
+  "other": "{n} days under your minimum"
+ },
+ "tooltip.n_days_under_your_minimum_from_from": {
+  "one": "{n} day under your minimum, from {from} to {to}",
+  "other": "{n} days under your minimum, from {from} to {to}"
+ },
+ "tooltip.n_days_under_your_minimum_in_month": {
+  "one": "{n} day under your minimum, in {month}",
+  "other": "{n} days under your minimum, in {month}"
  },
  "tooltip.n_days_without_reviews": {
   "one": "{n} day without reviews",

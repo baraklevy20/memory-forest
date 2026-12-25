@@ -373,28 +373,30 @@ def mark_big_days(trees: list) -> list:
     oldest_first = all(a["ago"] > b["ago"] for a, b in zip(trees, trees[1:]))
     for i, t in enumerate(trees):
         t = {k: v for k, v in t.items() if k != "big"}
+        new = t.get("new", t["n"])  # (a tree that holds a day's study says how many of its cards were new)
         if i >= BIG_DAY_HISTORY:
             if oldest_first:
                 window, j = [], i - 1
                 while j >= 0 and trees[j]["ago"] <= t["ago"] + BIG_DAY_WINDOW:
-                    window.append(trees[j]["n"])
+                    window.append(trees[j].get("new", trees[j]["n"]))
                     j -= 1
             else:
-                window = [u["n"] for u in trees[:i] if t["ago"] < u["ago"] <= t["ago"] + BIG_DAY_WINDOW]
+                window = [u.get("new", u["n"]) for u in trees[:i] if t["ago"] < u["ago"] <= t["ago"] + BIG_DAY_WINDOW]
             best = max(window, default=0)
-            if best and t["n"] >= best * BIG_DAY_JUMP and t["n"] >= best + BIG_DAY_MORE:
+            if best and new >= best * BIG_DAY_JUMP and new >= best + BIG_DAY_MORE:
                 t["big"] = best
         out.append(t)
     return out
 
 
-def stagnation(trees: list, review_days: set, after: int = STAGNANT_AFTER) -> float:
+def stagnation(trees: list, review_days: set, after: int = STAGNANT_AFTER, learned: int | None = None) -> float:
     """0, or how tall the grass has grown (up to 1) after weeks without new cards: from the
     `after`-th day (STAGNANT_AFTER, or what Customize made of it), at its tallest as many days
-    later as STAGNANT_FULL is after STAGNANT_AFTER."""
+    later as STAGNANT_FULL is after STAGNANT_AFTER. `learned`: the last day new cards were studied,
+    where a tree needs more than one (None: the last tree's)."""
     if not trees or not any(d in review_days for d in range(STAGNANT_REVIEWING)):
         return 0.0  # not reviewing either: that is a break, not coasting
-    idle = trees[-1]["ago"]
+    idle = trees[-1]["ago"] if learned is None else learned
     if idle < after:
         return 0.0
     return min(1.0, (idle - after + 1) / (STAGNANT_FULL - STAGNANT_AFTER + 1))

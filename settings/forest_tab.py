@@ -1,4 +1,4 @@
-"""The Forest tab: how the forest behaves and where it shows - Nature, the screens it is on,
+"""The Forest tab: how the forest behaves and where it shows - what plants a tree, Nature, the screens it is on,
 motion and the planting message, and the forest on your phone. The heatmap under it has a tab
 of its own (heatmap_tab.py)."""
 
@@ -31,6 +31,7 @@ from aqt.qt import (
     QWidget,
 )
 
+from .. import tree_rule
 from ..events import (
     BAD_HABITS_NOTE,
     DEFAULT_NATURE,
@@ -56,6 +57,7 @@ from ..state import (
 from .layout_picker import LayoutControls
 from .nature_page import NaturePage
 from .palette import color
+from .planting_group import PlantingChoice
 from .scenery_picker import NAME_FONT, NAME_PAD, RING, TILE_RADIUS
 from .widgets import Choice, Link, Tab, bidi, form, group, hint, leading, resize_with
 
@@ -95,10 +97,11 @@ def shown(options) -> list:
     return [(k, tx(label)) for k, label in options]
 
 
-def nature_note(level: str, rules: dict | None = None) -> str:
+def nature_note(level: str, rules: dict | None = None, short: bool = False) -> str:
     """What a Nature level does, its numbers as `rules` (events.rules) has them, the level's own
     if not given, and for a level that takes trees away, that switching back brings them again
-    (each sentence its own). The bad habits are spoken of only while one of them is on."""
+    (each sentence its own). The bad habits are spoken of only while one of them is on. `short`: a
+    day under the daily minimum counts as missed, so a review alone no longer turns an asteroid back."""
     rules = rules or own_rules(level)
     if level == "wild":
         if rules["fire_from"] == 1:  # (no days before it to warn after: smoke each day until you study)
@@ -108,7 +111,8 @@ def nature_note(level: str, rules: dict | None = None) -> str:
             parts = [tn("events.miss_n_days_in_a_row_smoke", rules["fire_from"] - 1),
                      tn("events.miss_one_more_a_fire_spreads_until", rules["fire_heal"])]
     elif level == "merciless":
-        parts = [tn("events.miss_n_days_of_reviews_an_asteroid", rules["strike_after"])]
+        parts = [tn("events.miss_n_days_under_your_minimum_an_asteroid", rules["strike_after"]) if short
+                 else tn("events.miss_n_days_of_reviews_an_asteroid", rules["strike_after"])]
     else:
         parts = [tx(NATURE_NOTES[level])]
     if any(rules[m] for m in MARKS):
@@ -286,10 +290,16 @@ def beside(first, *rest, top: bool = False) -> QHBoxLayout:
     return row
 
 
+FOOT_GAP = 16  # points: between Customize Nature and the box beside it
+
+
 class ForestTab(Tab):
     def __init__(self, cfg: dict, on_phone, phone_was: bool | None = None):
         super().__init__()
         self._changed = None  # the dialog's, once connected
+        self.planting_rule = PlantingChoice(cfg)  # what plants a tree
+        self.short_days = QCheckBox(t("settings.planting.a_day_under_my_minimum_counts"))
+        self.short_days.setChecked(cfg.get("plant_minimum_nature", False) not in tree_rule.OFF_VALUES)
         self.on_phone = on_phone  # makes or takes away the phone's deck (actions.phone_switched)
         self.nature = NatureTiles(nature_level(cfg.get("nature")))
         # Customize, in the tiles' place while open (as the scenery's is): what the level brings, changed
@@ -333,7 +343,12 @@ class ForestTab(Tab):
         tv.setContentsMargins(0, 0, 0, 0)
         tv.addWidget(self.nature)
         tv.addWidget(self.nature_note)
-        tv.addWidget(self.nature_link)
+        foot = QHBoxLayout()
+        foot.addWidget(self.nature_link)
+        foot.addSpacing(FOOT_GAP)
+        foot.addWidget(self.short_days)
+        foot.addStretch(1)
+        tv.addLayout(foot)
         nv = QVBoxLayout()
         nv.addWidget(self.nature_tiles)
         nv.addWidget(self.nature_page)
@@ -363,6 +378,10 @@ class ForestTab(Tab):
         pv.addWidget(self.phone)
         pv.addWidget(hint(tx(PHONE_NOTE)))
         v = QVBoxLayout(self)
+        plant = QVBoxLayout()
+        plant.addWidget(self.planting_rule)
+        self.planting_group = group(t("settings.planting.planting"), plant)
+        v.addWidget(self.planting_group)
         self.nature_group = group(t("settings.forest.nature"), nv)
         v.addWidget(self.nature_group)
         v.addWidget(group(t("settings.forest.where_it_shows"), where))
@@ -394,7 +413,8 @@ class ForestTab(Tab):
 
     def news_targets(self) -> dict:
         """The settings here a note can point at (news.py): key -> (widget, name)."""
-        return {"nature": (self.nature_group.title, "Nature"), "main_forest": (self.main_forest, "Main screen"),
+        return {"plant_by": (self.planting_group.title, "Planting"), "plant_minimum_nature": (self.short_days, "A day under the minimum"),
+                "nature": (self.nature_group.title, "Nature"), "main_forest": (self.main_forest, "Main screen"),
                 "deck_forest_mode": (self.deck_mode, "Deck screens"), "finished_decks": (self.finished, "On finished decks too"),
                 "max_width": (self.max_width, "Forest width"), "layout": (self.layout_label, "Layout"),
                 "animations": (self.animations, "Animate the forest"), "planting_tooltip": (self.planting, "The planting message"),
@@ -405,7 +425,8 @@ class ForestTab(Tab):
             choice.on_change(changed)
         self.max_width.valueChanged.connect(changed)
         self.layout_pick.on_change(changed)
-        for box in (self.planting, self.phone, self.finished):
+        self.planting_rule.connect(changed)
+        for box in (self.planting, self.phone, self.finished, self.short_days):
             box.toggled.connect(changed)
         self.nature.on_change(changed)
         self._changed = changed
@@ -418,11 +439,20 @@ class ForestTab(Tab):
             # numbers, as a scenery tile picks its own five. The chosen one clicked again changes
             # nothing, the mix made from it kept (SETTINGS_GUIDELINES.md: clicking the chosen option keeps it)
             self.nature_page.set_level(level)
+        self.planting_rule.sync()
+        kind = self.planting_rule.currentData()
+        self.short_days.setEnabled(kind == tree_rule.STUDY)  # (only a daily minimum has days under it)
+        self.short_days.setToolTip("" if kind == tree_rule.STUDY else t("settings.planting.needs_a_daily_minimum"))
+        self.nature_page.set_planting(self.planting_rule.rule().unit == tree_rule.NEW_CARDS, self.short())
         self.nature_page.sync()
-        self.nature_note.setText(nature_note(level, self.nature_page.rules()))
+        self.nature_note.setText(nature_note(level, self.nature_page.rules(), self.short()))
         self.nature_link.setText(self.nature_page.link_text())
         self.nature.set_moving(nature_moves(self.animations.currentData()))
         self.fit()
+
+    def short(self) -> bool:
+        """Whether a day under the minimum counts as missed, as the tab stands now."""
+        return self.short_days.isChecked() and self.planting_rule.currentData() == tree_rule.STUDY
 
     def fit(self) -> None:
         self._note_room()
@@ -435,7 +465,7 @@ class ForestTab(Tab):
         width = self.nature_note.width()
         if width > 0:
             metrics = self.nature_note.fontMetrics()
-            texts = [nature_note(k) for k in NATURE_NOTES] + [self.nature_note.text()]
+            texts = [nature_note(k, short=s) for k in NATURE_NOTES for s in (False, True)] + [self.nature_note.text()]
             tallest = max(metrics.boundingRect(QRect(0, 0, width, 10000), Qt.TextFlag.TextWordWrap, text).height() for text in texts)
             if tallest != self.nature_note.minimumHeight():
                 self.nature_note.setMinimumHeight(tallest)
@@ -449,6 +479,8 @@ class ForestTab(Tab):
         return {
             "animations": ANIMATION_VALUES[self.animations.currentData()],
             "planting_tooltip": self.planting.isChecked(),
+            **self.planting_rule.values(),
+            "plant_minimum_nature": self.short_days.isChecked(),
             "nature": self.nature.currentData(),
             "nature_custom": self.nature_page.custom(),
             "main_forest": self.main_forest.currentData(),

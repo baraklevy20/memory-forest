@@ -114,23 +114,24 @@ AF.events.add('fire', {
   // the caption's item while it burns: [text, tooltip]
   caption(data) {
     const fire = data.fire;
-    if (fire && fire.smoke) return [[AF.t('event.fire.smoke_study_today'), smokeText(fire)]];
+    if (fire && fire.smoke) return [[fire.short ? AF.t('event.fire.smoke_reach_your_minimum') : AF.t('event.fire.smoke_study_today'), smokeText(fire)]];
     if (!fire || !fire.trees) return [];
     const n = fire.trees, left = fire.left;
     // (two sentences: how many trees burn, then how many days put it out)
     return [[AF.tn('event.fire.fire_n_trees', n, { n }),
-      AF.tn('event.fire.n_trees_caught_fire_while_you', n, { n }) + ' '
+      (fire.short ? AF.tn('event.fire.n_trees_caught_fire', n, { n }) : AF.tn('event.fire.n_trees_caught_fire_while_you', n, { n })) + ' '
       + AF.tn('event.fire.n_more_days_of_study_put', left, { n: left })]];
   },
 });
 
 // the smoke rises after the days missed before the one it breaks out on
-const smokeText = fire => AF.tn('event.fire.smoke_is_rising_after_n_days', fireFrom(fire) - 1, { n: fireFrom(fire) - 1 });
+const smokeText = fire => fire.short ? AF.t('event.fire.smoke_is_rising_reach_your_minimum') : AF.tn('event.fire.smoke_is_rising_after_n_days', fireFrom(fire) - 1, { n: fireFrom(fire) - 1 });
 
 /* what a burning (or smoking) tree's tooltip adds, `fire` the data of the forest it stands in */
 AF.fireLine = (t, fire) => {
   if (!t.burn) return `<b>${AF.t('event.fire.smoking')}</b>: ${smokeText(fire)}`;
   const left = Math.max(1, Math.round(t.burn * healDays(fire)));
+  if (fire && fire.short) return AF.tn('event.fire.on_fire_n_days_to_go', left, { n: left });
   return AF.tn('event.fire.on_fire_it_caught_while_you', left, { n: left });
 };
 })();

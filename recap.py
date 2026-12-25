@@ -172,10 +172,11 @@ def label(year: int, studied: list, last: _dt.date, first_ever: _dt.date | None,
 
 
 def numbers(year: int, reviews: dict, seconds: dict, trees: list, skip: set, last: _dt.date, animals: list | None = None,
-            off: set = frozenset()) -> dict:
+            off: set = frozenset(), new_cards: int | None = None) -> dict:
     """The year in numbers, from its days (dates) up to `last`: `reviews` {date: reviews}, `seconds`
     {date: seconds they took}, the forest's `trees` (each its "date" and "n" cards), `skip` (dates a
-    streak passes over) and `animals` [(key, date earned)]."""
+    streak passes over) and `animals` [(key, date earned)]. `new_cards`: how many were learned, where
+    the trees hold more than those (tree_rule)."""
     start, end = _dt.date(year, 1, 1), min(_dt.date(year, 12, 31), last)
     days = {d: n for d, n in reviews.items() if start <= d <= end and n}
     studied = sorted(days)
@@ -193,7 +194,7 @@ def numbers(year: int, reviews: dict, seconds: dict, trees: list, skip: set, las
         "year": year, "last": end.isoformat(), "first": studied[0].isoformat() if studied else None,
         "studied": len(studied), "reviews": sum(days.values()),
         "seconds": sum(s for d, s in seconds.items() if start <= d <= end),
-        "newCards": sum(int(t.get("n") or 0) for t in grown), "trees": len(grown),
+        "newCards": sum(int(t.get("n") or 0) for t in grown) if new_cards is None else new_cards, "trees": len(grown),
         "bestDay": [best_day.isoformat(), days[best_day]] if best_day else None,
         "bestMonth": [best_month, months[best_month], month_days[best_month]] if best_month is not None else None,
         "bestStreak": [best[0], best[1].isoformat(), best[2].isoformat()] if best else None,
@@ -284,9 +285,11 @@ def for_page(forest: dict, day: _dt.date, today: _dt.date, today_number: int, da
         return None  # (a fresh install with nothing studied that year: nothing to look back on)
     seconds = {date_of(a): s for a, s in times.items()}
     skip = {date_of(a) for a in set(free) | set(off)}
+    learned = forest.get("new_days")  # (by a rule whose trees hold reviews too: each day's new cards)
+    new_cards = None if learned is None else sum(n for a, n in learned.items() if a >= 0 and date_of(a).year == year)
     animals = earned(forest.get("visitors") or [], forest["trees"], day_reviews, today_number, date_of)
     out = numbers(year, reviews, seconds, planted if planted is not None else forest["trees"], skip, today, animals,
-                  {date_of(a) for a in off})
+                  {date_of(a) for a in off}, new_cards)
     names = {a["key"]: a for a in milestones.for_page([{"key": a["key"]} for a in out["animals"]])}
     out["animals"] = [dict(a, name=names[a["key"]].get("name", a["key"]), came=names[a["key"]].get("came", "")) for a in out["animals"]]
     # the heatmap of the year, By year, as the deck list's draws it: its days to the year's end (or today)

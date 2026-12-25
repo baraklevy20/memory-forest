@@ -41,6 +41,11 @@ ROWS = {
     "fire_heal": (N_("settings.nature.goes_out_after"), "study", None, None),
     "grass_after": (N_("settings.nature.after"), "days", N_("settings.nature.without_new_cards"), None),
 }
+# while a day under the daily minimum counts as missed (Planting, Nature): those rows' last words, and
+# the asteroid's hint
+SHORT_WORDS = N_("settings.nature.under_your_minimum")
+SHORT_NOTE = N_("settings.nature.it_comes_closer_until_you_reach")
+GRASS_TIP = N_("settings.nature.grass_only_when_new_cards_plant")  # (why it is greyed out by the other rules)
 COST_ROWS = {"peaceful": (), "wild": ("fire_from", "fire_heal"), "merciless": ("strike_after",)}
 THUMB_W, THUMB_H = 48, 24  # a small copy of the level's tile (150 x 75)
 INDENT = 26  # points: a mark's rows under its box, past the box itself
@@ -86,6 +91,7 @@ class NaturePage(QWidget):
         self.level = events.nature_level(level)
         self.stills = stills  # each level's tile, still (its picture in the header)
         self._changed = None  # the dialog's, once connected
+        self.by_new, self.short = True, False  # (whether new cards plant the trees, and whether short days are missed: set_planting)
         self.back = Link(tx(BACK), on_back)
         self.thumb = QLabel()
         self.thumb.setFixedSize(THUMB_W, THUMB_H)
@@ -108,6 +114,7 @@ class NaturePage(QWidget):
         grid.setColumnStretch(4, 1)
         self.grid = grid
         self.spins, self.boxes, self.resets = {}, {}, {}
+        self.missed_words, self.strike_hint = [], None  # (what set_planting says otherwise)
         self.rows = {}  # what shows only on its level: level -> widgets; a mark's: mark -> widgets under its box
         self._row = 0
         for lv in ("peaceful", "wild", "merciless"):
@@ -203,9 +210,13 @@ class NaturePage(QWidget):
         if after:
             out.append(QLabel(tx(after)))
             self.grid.addWidget(out[-1], self._row, 3)
+            if key in ("strike_after", "fire_from"):
+                self.missed_words.append(out[-1])
         self._row += 1
         if note:
             out.append(self._hint(tx(note)))
+            if key == "strike_after":
+                self.strike_hint = out[-1]
         return out
 
     # ---------- the values ----------
@@ -233,6 +244,14 @@ class NaturePage(QWidget):
         for k, spin in self.spins.items():
             spin.set_quietly(r[k])
         self.sync()
+
+    def set_planting(self, by_new: bool, short: bool) -> None:
+        """Whether new cards plant the trees, and whether a day under the minimum counts as missed, as the
+        tab has them now: the grass goes by new cards, and a missed day may be one with some reviews."""
+        self.by_new, self.short = by_new, short
+        for label in self.missed_words:
+            label.setText(tx(SHORT_WORDS if short else ROWS["strike_after"][2]))
+        self.strike_hint.setText(tx(SHORT_NOTE if short else ROWS["strike_after"][3]))
 
     def set_level(self, level: str) -> None:
         """A level picked: that level, with its own marks and numbers (as a scenery tile picks the
@@ -277,7 +296,9 @@ class NaturePage(QWidget):
                 w.setVisible(lv == self.level)
         for m in events.MARKS:  # (an unticked mark's numbers stay, greyed: SETTINGS_GUIDELINES.md)
             for w in self.rows[m]:
-                w.setEnabled(self.boxes[m].isChecked())
+                w.setEnabled(self.boxes[m].isChecked() and (m != "grass" or self.by_new))
+        self.boxes["grass"].setEnabled(self.by_new)
+        self.boxes["grass"].setToolTip("" if self.by_new else tx(GRASS_TIP))
         for key, reset in self.resets.items():
             changed = [key] if key in custom else []
             changed += [k for k in (["grass_after"] if key == "grass" else COST_ROWS.get(key, ())) if k in custom]

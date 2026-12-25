@@ -87,10 +87,10 @@ class OpeningTests(QtCase):
     @needs_editions
     def test_the_debug_tabs_edition_changes_whats_new_at_once(self):
         # (What's new lists the newest version only; 1.9.0's notes differ by edition (Chalkboard comes to the
-        # free one), and 1.4.0's, five versions back, list Chalkboard as Plus's, as it was then)
+        # free one), and 1.4.0's, six versions back, list Chalkboard as Plus's, as it was then)
         about = sys.modules[addon.s_dialog.AboutTab.__module__]
         was = about.NEWS_VERSIONS
-        about.NEWS_VERSIONS = 6
+        about.NEWS_VERSIONS = 7
         self.addCleanup(setattr, about, "NEWS_VERSIONS", was)
         d = self.open_dialog({"debug": True, "debug_edition": "plus"})
         def news():
@@ -358,7 +358,7 @@ class RestoreDefaultsTests(QtCase):
         d = self.open_dialog(self.SETTINGS)
         seen = self.restore(d, confirm=False)
         self.assertEqual(seen["text"], "Put the settings back to their defaults?")
-        self.assertIn("Keeps: the decks you left out", seen["more"])
+        self.assertIn("Keeps: what plants a tree, the decks you left out", seen["more"])
         self.assertTrue(d.isVisible())
         self.assertEqual(saved(), self.SETTINGS)
 

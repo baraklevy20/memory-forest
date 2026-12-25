@@ -96,6 +96,14 @@ const craterHtml = c => `<b>${AF.t('event.asteroid.a_crater')}</b><br>`
 // and `left` days after today before it strikes (Customize's Strikes after; one, unless changed:
 // then it is only ever tonight's)
 const doomText = d => {
+  // (a day under the daily minimum counting as missed: today may have reviews, only not enough yet)
+  if (d.short && d.grace > 1) {
+    const at = { missed: d.missed, grace: d.grace };
+    if (d.left <= 0) return AF.t('event.asteroid.n_of_days_under_strikes_tonight', at);
+    if (d.left === 1) return AF.t('event.asteroid.n_of_days_under_strikes_tomorrow', at);
+    return AF.tn('event.asteroid.n_of_days_under_strikes_in_n_days', d.left, Object.assign({ n: d.left }, at));
+  }
+  if (d.short) return AF.t('event.asteroid.today_is_under_your_minimum');
   if (!d.grace || d.grace <= 1) return AF.t('event.asteroid.an_asteroid_strikes_when_ankis_day');
   const at = { missed: d.missed, grace: d.grace };
   if (d.left <= 0) return AF.t('event.asteroid.n_of_days_strikes_tonight', at);
@@ -279,8 +287,8 @@ AF.events.add('asteroid', {
       const again = animate && replayable(s);
       items.push([AF.t('event.asteroid.asteroid_struck_date', { date: fmtShort(s.date) }),
         ((data.strikeAfter || 1) > 1  // (after the days Customize gave it: one, unless changed)
-          ? AF.tn('event.asteroid.n_trees_lost_after_n_days', s.lost, { n: s.lost, days: data.strikeAfter })
-          : AF.tn('event.asteroid.n_trees_lost_after_a_day', s.lost, { n: s.lost }))
+          ? data.shortDays ? AF.tn('event.asteroid.n_trees_lost_after_n_days_under', s.lost, { n: s.lost, days: data.strikeAfter }) : AF.tn('event.asteroid.n_trees_lost_after_n_days', s.lost, { n: s.lost, days: data.strikeAfter })
+          : data.shortDays ? AF.tn('event.asteroid.n_trees_lost_after_a_day_under', s.lost, { n: s.lost }) : AF.tn('event.asteroid.n_trees_lost_after_a_day', s.lost, { n: s.lost }))
         + (again ? ' ' + AF.t('event.asteroid.its_crater_can_play_it_again') : animate ? '' : data.animations === 'system'
           ? ' ' + AF.t('event.asteroid.your_system_asks_for_less_motion')
           : ' ' + AF.t('event.asteroid.turn_on_animations_in_the_forest')),

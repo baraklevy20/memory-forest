@@ -36,7 +36,8 @@ LIVE_WEATHER_HOURS = 6
 PHONE_MAX_WIDTH = 1200
 # What only makes sense on the desktop's deck list: which add-on answers clicks, and the
 # deck screens.
-DESKTOP_ONLY = ("channel", "deckId", "deckName", "highlight", "litCount", "weatherError", "news", "newDot")
+# (and today's count towards a tree: the phone would go on showing it tomorrow)
+DESKTOP_ONLY = ("channel", "deckId", "deckName", "highlight", "litCount", "weatherError", "news", "newDot", "progress", "onlyReviews")
 # The script the card loads, named after what is in it: an update gets a new name, so no
 # phone keeps drawing with yesterday's copy from its cache.
 SCRIPT_PREFIX = "_memory_forest-"

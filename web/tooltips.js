@@ -25,6 +25,10 @@ function tipHtml(t, click, data) {
   const when = t.ago === 0 ? AF.t('tooltip.planted_today') : t.ago === 1 ? AF.t('tooltip.planted_yesterday')
     : AF.tn('tooltip.planted_n_days_ago', t.ago, { n: t.ago });
   const lines = [`<b>${esc(fmtDate(t.date))}</b> · ${esc(when)}`, `${esc(AF.tn('tooltip.n_cards', t.n, { n: t.n }))} · ${esc(stage(t.stage))}`];
+  if (t.from) {  // (by "every 500 reviews", say: the study of all the days since the tree before it)
+    const day = ago => AF.i18n.dayIn(new Date(Date.parse(t.date) - (ago - t.ago) * 864e5).toISOString().slice(0, 10), { day: 'numeric', month: 'short' });
+    lines.push(AF.t('tooltip.everything_you_studied_from', { from: day(t.from), to: day(t.ago) }));
+  }
   if (t.suspended && t.suspended >= t.n) {
     // every card retired: the tree stands as it was, with nothing left to measure
     lines.push(t.n === 1 ? AF.t('tooltip.its_card_is_suspended') : AF.tn('tooltip.all_n_cards_suspended', t.n, { n: t.n }));
@@ -38,7 +42,9 @@ function tipHtml(t, click, data) {
   if (t.leeches && t.stage >= YOUNG) lines.push(AF.tn('tooltip.n_leeches_here_the_crows_stay', t.leeches, { n: t.leeches }));
   if (t.cured) lines.push(t.cured === 1 ? AF.t('tooltip.a_leech_here_mature_again_the')
     : AF.tn('tooltip.n_leeches_here_mature_again_the', t.cured, { n: t.cured }));
-  if (t.big) lines.push(AF.tn('tooltip.a_big_learning_day_n_new', t.n, { n: t.n, usual: t.big }));
+  // (a tree that holds a day's study says how many of its cards were new)
+  const learned = t.new === undefined ? t.n : t.new;
+  if (t.big) lines.push(AF.tn('tooltip.a_big_learning_day_n_new', learned, { n: learned, usual: t.big }));
   if ((t.burn || t.smoke) && AF.fireLine) lines.push(AF.fireLine(t, data && data.fire));  // Wild's fire (web/events/fire.js)
   if (click) lines.push(`<span class="af-hint">${esc(click)}</span>`);
   else if (click !== false && canBrowse()) lines.push(clickHint());
@@ -47,13 +53,16 @@ function tipHtml(t, click, data) {
 const clickHint = () => `<span class="af-hint">${AF.t('tooltip.click_to_see_these_cards')}</span>`;
 /* a break's line, with when it ran by the month: "in May 2026", or "from April to June 2026" */
 function pondLine(p) {
-  const n = { n: p.days };
-  if (!p.to) return AF.tn('tooltip.n_days_without_reviews', p.days, n);
+  const n = { n: p.days };  // (`short`: some of them studied, but less than plants a tree)
+  if (!p.to) return p.short ? AF.tn('tooltip.n_days_under_your_minimum', p.days, n) : AF.tn('tooltip.n_days_without_reviews', p.days, n);
   const a = p.from || p.to, b = p.to;
   const month = (iso, year) => AF.i18n.dayIn(iso, year ? { month: 'long', year: 'numeric' } : { month: 'long' });
-  if (a.slice(0, 7) === b.slice(0, 7)) return AF.tn('tooltip.n_days_without_reviews_in_month', p.days, Object.assign(n, { month: month(b, true) }));
-  return AF.tn('tooltip.n_days_without_reviews_from_from', p.days,
-    Object.assign(n, { from: month(a, a.slice(0, 4) !== b.slice(0, 4)), to: month(b, true) }));
+  if (a.slice(0, 7) === b.slice(0, 7)) {
+    n.month = month(b, true);
+    return p.short ? AF.tn('tooltip.n_days_under_your_minimum_in_month', p.days, n) : AF.tn('tooltip.n_days_without_reviews_in_month', p.days, n);
+  }
+  Object.assign(n, { from: month(a, a.slice(0, 4) !== b.slice(0, 4)), to: month(b, true) });
+  return p.short ? AF.tn('tooltip.n_days_under_your_minimum_from_from', p.days, n) : AF.tn('tooltip.n_days_without_reviews_from_from', p.days, n);
 }
 // (how to do without them can't be guessed: Decks tab, a start date keeping its trees; only in Anki)
 function pondHtml(p) { return `<b>${AF.t('tooltip.a_quiet_pond')}</b><br>${esc(pondLine(p))}` + (canBrowse() ? `<br><span class="af-hint">${AF.t('tooltip.no_ponds_decks_tab')}</span>` : ''); }

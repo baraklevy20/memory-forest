@@ -667,7 +667,7 @@ AF.visits = function ({ root, data, base, animate, current, go, xOf, warm, alway
       if (picked == null) { const t = cam && cam.b >= 1 ? nearMiddle() : null; if (!t) return; pick(t.index); }
       else {
         const t = every.find(it => it.index === picked);
-        if (t && !data.testForest) AF.u.send(`${data.channel}:browse:${t.ago}:${data.deckId && !t.dim ? data.deckId : ''}`);
+        if (t && !data.testForest) AF.u.send(`${data.channel}:browse:${AF.treeDays(t, data.deckId && !t.dim ? data.deckId : '')}`);
       }
     }
     else if (KEYS[e.key]) {

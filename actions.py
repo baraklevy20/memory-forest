@@ -45,7 +45,18 @@ def open_settings(focus: str = "") -> None:
 
 def browse_day(days_ago: int, did: int | None = None, until_days_ago: int | None = None) -> None:
     """Open the browser on the cards first studied on that day (same rule as the trees), or
-    on everything from that day up to `until_days_ago` when the deep forest is clicked."""
+    on everything from that day up to `until_days_ago` when the deep forest is clicked. By a rule
+    that plants a tree for a day's study (tree_rule), the cards studied on its days."""
+    days = payload.tree_days(days_ago, days_ago if until_days_ago is None else until_days_ago)
+    if days is not None:
+        runs: list = []
+        for d in days:
+            if runs and runs[-1][1] == -d - 1:
+                runs[-1] = (runs[-1][0], -d)
+            else:
+                runs.append((-d, -d))
+        _open_browser(study_log.study_search(runs, keeps_suspended()), did)
+        return
     _open_browser(study_log.day_search(days_ago, until_days_ago, keeps_suspended()), did)
 
 
@@ -182,7 +193,8 @@ def on_js_message(handled, message, context):
     cmd = message.split(":")[1:]
     try:
         if cmd[0] == "settings":  # (at what's new in them, while the cog's dot is for that)
-            open_settings(news.cog_opens(config()))
+            # (or at what plants a tree: the empty forest's link)
+            open_settings("plant_by" if cmd[1:] == ["planting"] else news.cog_opens(config()))
         elif cmd[0] == "news" and len(cmd) > 2:  # a note answered: hidden for good, or followed
             news.mark_seen([cmd[2]])
             if cmd[1] == "open":

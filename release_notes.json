@@ -2,6 +2,25 @@
   "_comment": "Every version's release notes, newest first: the one place they are written. dev/notes.py makes the AnkiWeb page's What's new from them (npm run notes), dev/release.py the GitHub release's, and the add-on reads them for the About tab and for what an update announces. See release_notes.py for what an item can hold. One short sentence each.",
   "versions": [
     {
+      "version": "1.10.0",
+      "new": [
+        {
+          "text": "Choose what plants a tree: a day with new cards, a day with as much study as you set, or every so many reviews (Forest tab, Planting).",
+          "announce": {
+            "id": "planting-1.10",
+            "kind": "note",
+            "title": "New: choose what plants a tree",
+            "text": "Only reviewing for now? A day of reviews can plant a tree too: set how much study it takes.",
+            "action": "Open Planting",
+            "opens": "plant_by",
+            "settings": [
+              "plant_by"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "version": "1.9.0",
       "new": [
         {

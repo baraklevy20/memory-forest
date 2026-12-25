@@ -191,9 +191,17 @@
    "other": "{n} trees"
   }
  },
+ "caption.one_tree_every_amount": {
+  "text": "{amount} ごとに 1 本、1 日 1 本まで木が育ちます。木にマウスを合わせるとその日を、クリックするとそのカードを表示します。",
+  "en": "One tree every {amount}, one a day at most. Hover over one to see its day, click it to see its cards."
+ },
  "caption.one_tree_for_each_day_you": {
   "text": "新規カードを学習した日ごとに 1 本の木が育ちます。木にマウスを合わせるとその日を、クリックするとそのカードを表示します。",
   "en": "One tree for each day you learned new cards. Hover over one to see its day, click it to see its cards."
+ },
+ "caption.one_tree_for_each_day_you_studied": {
+  "text": "学習が {amount} 以上の日ごとに 1 本の木が育ちます。木にマウスを合わせるとその日を、クリックするとそのカードを表示します。",
+  "en": "One tree for each day you studied at least {amount}. Hover over one to see its day, click it to see its cards."
  },
  "caption.openstreetmap_does_not_know_that_city": {
   "text": "OpenStreetMap にその都市が見つからないため、風景は独自の天気のままです。森の設定で綴りを確認するか、英語名を試してください。",
@@ -362,6 +370,23 @@
   "text": "復習のない日が {grace} 日中 {missed} 日: Anki の 1 日が終わるまでに復習しないと、小惑星が落ちてきます。落ちたら、そのクレーターから新しい森が育ちます。",
   "en": "{missed} of {grace} days without reviews: an asteroid strikes when Anki's day ends, unless you review before then. If it strikes, a new forest grows from its crater."
  },
+ "event.asteroid.n_of_days_under_strikes_in_n_days": {
+  "text": {
+   "other": "最低量に届かない日が {grace} 日中 {missed} 日: 小惑星が近づいています。あと {n} 日、Anki の 1 日が終わるときに落ちてきます。今日最低量に届けば遠ざかります。"
+  },
+  "en": {
+   "one": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes in {n} day, when Anki's day ends. Reach your minimum today to turn it back.",
+   "other": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes in {n} days, when Anki's day ends. Reach your minimum today to turn it back."
+  }
+ },
+ "event.asteroid.n_of_days_under_strikes_tomorrow": {
+  "text": "最低量に届かない日が {grace} 日中 {missed} 日: 小惑星が近づいています。明日、Anki の 1 日が終わるときに落ちてきます。今日最低量に届けば遠ざかります。",
+  "en": "{missed} of {grace} days under your minimum: an asteroid is on its way, and strikes when Anki's day ends tomorrow. Reach your minimum today to turn it back."
+ },
+ "event.asteroid.n_of_days_under_strikes_tonight": {
+  "text": "最低量に届かない日が {grace} 日中 {missed} 日: Anki の 1 日が終わるまでに最低量に届かないと、小惑星が落ちてきます。落ちたら、そのクレーターから新しい森が育ちます。",
+  "en": "{missed} of {grace} days under your minimum: an asteroid strikes when Anki's day ends, unless you reach your minimum before then. If it strikes, a new forest grows from its crater."
+ },
  "event.asteroid.n_trees_lost_after_a_day": {
   "text": {
    "other": "1 日復習しなかったため、{n} 本の木を失いました。ここから新しい森が育ちます。"
@@ -371,6 +396,15 @@
    "other": "{n} trees lost after a day without reviews; a new forest grows from here."
   }
  },
+ "event.asteroid.n_trees_lost_after_a_day_under": {
+  "text": {
+   "other": "最低量に届かない日が 1 日あったため、{n} 本の木を失いました。ここから新しい森が育ちます。"
+  },
+  "en": {
+   "one": "{n} tree lost after a day under your minimum; a new forest grows from here.",
+   "other": "{n} trees lost after a day under your minimum; a new forest grows from here."
+  }
+ },
  "event.asteroid.n_trees_lost_after_n_days": {
   "text": {
    "other": "{days} 日復習しなかったため、{n} 本の木を失いました。ここから新しい森が育ちます。"
@@ -378,6 +412,15 @@
   "en": {
    "one": "{n} tree lost after {days} days without reviews; a new forest grows from here.",
    "other": "{n} trees lost after {days} days without reviews; a new forest grows from here."
+  }
+ },
+ "event.asteroid.n_trees_lost_after_n_days_under": {
+  "text": {
+   "other": "最低量に届かない日が {days} 日続いたため、{n} 本の木を失いました。ここから新しい森が育ちます。"
+  },
+  "en": {
+   "one": "{n} tree lost after {days} days under your minimum; a new forest grows from here.",
+   "other": "{n} trees lost after {days} days under your minimum; a new forest grows from here."
   }
  },
  "event.asteroid.n_trees_lost_on_date": {
@@ -401,6 +444,10 @@
  "event.asteroid.on_peaceful_or_wild_the_trees": {
   "text": "「穏やか」か「荒々しい」なら木は元に戻ります",
   "en": "On Peaceful or Wild the trees stand again"
+ },
+ "event.asteroid.today_is_under_your_minimum": {
+  "text": "今日はまだ 1 日の最低量に届いていません。Anki の 1 日が終わる前に届けば、小惑星は遠ざかります。",
+  "en": "Today is still under your daily minimum. Reach it before Anki's day ends to turn the asteroid back."
  },
  "event.asteroid.turn_on_animations_in_the_forest": {
   "text": "見るには、森の設定でアニメーションをオンにしてください。",
@@ -428,6 +475,15 @@
    "other": "{n} more days of study put it out."
   }
  },
+ "event.fire.n_trees_caught_fire": {
+  "text": {
+   "other": "{n} 本の木に火がつきました。"
+  },
+  "en": {
+   "one": "{n} tree caught fire.",
+   "other": "{n} trees caught fire."
+  }
+ },
  "event.fire.n_trees_caught_fire_while_you": {
   "text": {
    "other": "留守の間に {n} 本の木に火がつきました。"
@@ -446,6 +502,15 @@
    "other": "<b>On fire</b>: it caught while you were away · green again after {n} more days of study"
   }
  },
+ "event.fire.on_fire_n_days_to_go": {
+  "text": {
+   "other": "<b>燃えています</b>: 最低量にあと {n} 日届くと緑に戻ります"
+  },
+  "en": {
+   "one": "<b>On fire</b>: green again after your minimum on {n} more day",
+   "other": "<b>On fire</b>: green again after your minimum on {n} more days"
+  }
+ },
  "event.fire.smoke_is_rising_after_n_days": {
   "text": {
    "other": "{n} 日間復習がなかったため、煙が上がっています。今日学習しないと、明日には森が燃え出します。"
@@ -454,6 +519,14 @@
    "one": "Smoke is rising after a day without reviews. Study today, or tomorrow the forest catches fire.",
    "other": "Smoke is rising after {n} days without reviews. Study today, or tomorrow the forest catches fire."
   }
+ },
+ "event.fire.smoke_is_rising_reach_your_minimum": {
+  "text": "森から煙が上がっています。今日 1 日の最低量に届かないと燃え出します。",
+  "en": "Smoke is rising from your forest. Reach your daily minimum today, or it catches fire."
+ },
+ "event.fire.smoke_reach_your_minimum": {
+  "text": "煙: 最低量まで学習を",
+  "en": "Smoke: reach your minimum"
  },
  "event.fire.smoke_study_today": {
   "text": "煙: 今日学習を",
@@ -479,6 +552,15 @@
   "en": {
    "one": "<b>Review hell</b>: {n} review overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away.",
    "other": "<b>Review hell</b>: {n} reviews overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away."
+  }
+ },
+ "events.a_fire_broke_out_after_days_under": {
+  "text": {
+   "other": "火事が起きました。{trees} 本の木が燃えています。最低量に {days} 日届くと火が消えます。"
+  },
+  "en": {
+   "one": "A fire broke out: {trees} tree is burning. Reach your minimum on {days} days to put it out.",
+   "other": "A fire broke out: {trees} trees are burning. Reach your minimum on {days} days to put it out."
   }
  },
  "events.a_fire_broke_out_while_you": {
@@ -536,6 +618,15 @@
   "en": {
    "one": "Miss a day of reviews: an asteroid waits in the sky, and strikes when Anki's day ends unless you review. A new forest grows from its crater.",
    "other": "Miss {n} days of reviews in a row: an asteroid comes closer each day, and strikes when the last of them ends unless you review. A new forest grows from its crater."
+  }
+ },
+ "events.miss_n_days_under_your_minimum_an_asteroid": {
+  "text": {
+   "other": "{n} 日続けて最低量に届かないと、小惑星が日ごとに近づき、その最後の日が終わると落ちてきます。クレーターからは新しい森が育ちます。"
+  },
+  "en": {
+   "one": "A day under your minimum: an asteroid waits in the sky, and strikes when Anki's day ends unless you reach it. A new forest grows from its crater.",
+   "other": "{n} days in a row under your minimum: an asteroid comes closer each day, and strikes when the last of them ends unless you reach it. A new forest grows from its crater."
   }
  },
  "events.miss_one_more_a_fire_spreads_until": {
@@ -1250,6 +1341,15 @@
   "text": "ピン",
   "en": "Pin"
  },
+ "heatmap.planted_tree_n_cards": {
+  "text": {
+   "other": "植えた木: カード {n} 枚"
+  },
+  "en": {
+   "one": "Planted tree: {n} card",
+   "other": "Planted tree: {n} cards"
+  }
+ },
  "heatmap.planted_tree_n_new_cards": {
   "text": {
    "other": "植えた木: 新規カード {n} 枚"
@@ -1699,6 +1799,10 @@
   "text": "森の記念日に、ハーベストムーンが昇ります。",
   "en": "A harvest moon rises over your forest's anniversary."
  },
+ "journal.count_reviews_too": {
+  "text": "復習も数える",
+  "en": "Count reviews too"
+ },
  "journal.days_days_in_a_row_the": {
   "text": {
    "other": "{days} 日連続。森は 1 日も欠かしていません。"
@@ -1723,6 +1827,14 @@
  "journal.one_of_your_trees_became_ancient_2": {
   "text": "今日、木の 1 本が大樹になりました。流れ星を探してみてください。",
   "en": "One of your trees became ancient today. Watch for a shooting star."
+ },
+ "journal.only_new_cards_plant_trees_now": {
+  "text": "今は新規カードだけが木を植えます。",
+  "en": "Only new cards plant trees right now."
+ },
+ "journal.study_and_your_first_tree_will": {
+  "text": "学習を続けると、最初の木がここに根を下ろします。",
+  "en": "Keep studying and your first tree will take root here."
  },
  "journal.study_some_new_cards_and_your": {
   "text": "新規カードを学習すると、最初の木がここに根を下ろします。",
@@ -1770,6 +1882,24 @@
   "en": {
    "one": "Your {count}th tree, planted today with {cards} new card.",
    "other": "Your {count}th tree, planted today with {cards} new cards."
+  }
+ },
+ "journal.your_count_th_tree_planted_today_cards": {
+  "text": {
+   "other": "{count} 本目の木です。今日、カード {cards} 枚で植えました。"
+  },
+  "en": {
+   "one": "Your {count}th tree, planted today with {cards} card.",
+   "other": "Your {count}th tree, planted today with {cards} cards."
+  }
+ },
+ "journal.your_first_tree_it_holds_cards": {
+  "text": {
+   "other": "最初の木です。カードを {cards} 枚持っています。"
+  },
+  "en": {
+   "one": "Your first tree. It holds {cards} card.",
+   "other": "Your first tree. It holds {cards} cards."
   }
  },
  "journal.your_first_tree_it_holds_n": {
@@ -2031,6 +2161,41 @@
  "planting.a_new_tree_was_planted_in": {
   "text": "今日、森に新しい木が植えられました。",
   "en": "A new tree was planted in your forest today."
+ },
+ "planting.have_of_amount_today": {
+  "text": "今日は {amount} のうち {have}。あと {more} で木が植わります。",
+  "en": "{have} of {amount} today. {more} more to plant a tree."
+ },
+ "planting.have_of_amount_towards_the_next": {
+  "text": "次の木まで {amount} のうち {have}。",
+  "en": "{have} of {amount} towards the next tree."
+ },
+ "planting.minutes": {
+  "text": {
+   "other": "分"
+  },
+  "en": {
+   "one": "minute",
+   "other": "minutes"
+  }
+ },
+ "planting.new_cards": {
+  "text": {
+   "other": "枚の新規カード"
+  },
+  "en": {
+   "one": "new card",
+   "other": "new cards"
+  }
+ },
+ "planting.reviews": {
+  "text": {
+   "other": "回の復習"
+  },
+  "en": {
+   "one": "review",
+   "other": "reviews"
+  }
  },
  "planting.your_first_tree_was_planted": {
   "text": "最初の木を植えました。新規カードを学習した日ごとに、もう 1 本育ちます。",
@@ -2565,8 +2730,8 @@
   "en": "New scenery arrives in Memory Forest Plus first, and comes to this version too. <a href=\"{url}\">Join on Patreon</a>"
  },
  "settings.about.one_tree_for_every_day_you": {
-  "text": "新規カードを学習した日ごとに 1 本の木が育ちます。木はカードが記憶に定着するにつれて育ち、いくつか忘れると黄色い葉が少し混じります。復習だけの日は木を植えませんが、木を元気に保ちます。1 週間離れると池ができ、続けるうちに動物が住みつきます。",
-  "en": "One tree for every day you learn new cards. Trees grow as those cards settle into memory and get a few yellow leaves when some slip. Review-only days plant no tree, but keep yours healthy. A week away leaves a pond, and animals move in as you keep going."
+  "text": "新規カードを学習した日ごとに 1 本の木が育ちます。木はカードが記憶に定着するにつれて育ち、いくつか忘れると黄色い葉が少し混じります。復習だけの日は木を元気に保ち、設定すれば木を植えることもできます（「森」タブの「植樹」）。1 週間離れると池ができ、続けるうちに動物が住みつきます。",
+  "en": "One tree for every day you learn new cards. Trees grow as those cards settle into memory and get a few yellow leaves when some slip. Days with only reviews keep your trees healthy, and can plant them too (Forest tab, Planting). A week away leaves a pond, and animals move in as you keep going."
  },
  "settings.about.places_openstreetmap_contributors": {
   "text": "地名 © <a href=\"{osm}\">OpenStreetMap の貢献者</a>",
@@ -2762,8 +2927,8 @@
   "en": "Put the settings back to their defaults?"
  },
  "settings.dialog.resets_the_scenery_customize_and_surprise": {
-  "text": "リセットされるもの: 風景、「カスタマイズ」と「毎日おまかせ」の風景、自然（{nature} に戻ります）、都市、森とヒートマップの表示場所（完了したデッキでの表示も）とレイアウト、ヒートマップの表示、幅と埋め方、週の始まり、色分けの基準、色（「学習量の多い日」も）とスタイル、アニメーション、植樹のメッセージ。\n\n保持されるもの: 外したデッキ、開始日（それより前の木を残すか、ヒートマップと連続記録が開始日にどう従うか）、連続記録の数え方、休止中のカード、マークした日、スマートフォンの森、言語。\n\n「キャンセル」を押すと、これまでの設定に戻ります。",
-  "en": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before."
+  "text": "リセットされるもの: 風景、「カスタマイズ」と「毎日おまかせ」の風景、自然（{nature} に戻ります）、都市、森とヒートマップの表示場所（完了したデッキでの表示も）とレイアウト、ヒートマップの表示、幅と埋め方、週の始まり、色分けの基準、色（「学習量の多い日」も）とスタイル、アニメーション、植樹のメッセージ。\n\n保持されるもの: 木を植えるタイミング、外したデッキ、開始日（それより前の木を残すか、ヒートマップと連続記録が開始日にどう従うか）、連続記録の数え方、休止中のカード、マークした日、スマートフォンの森、言語。\n\n「キャンセル」を押すと、これまでの設定に戻ります。",
+  "en": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: what plants a tree, the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before."
  },
  "settings.dialog.restore_defaults": {
   "text": "既定値に戻す",
@@ -3273,9 +3438,17 @@
   "text": "鎮火に必要なのは",
   "en": "Goes out after"
  },
+ "settings.nature.grass_only_when_new_cards_plant": {
+  "text": "草が伸びるのは、新規カードの学習で木を植える設定のときだけです（植樹）。",
+  "en": "The grass grows only while learning new cards is what plants a tree (Planting)."
+ },
  "settings.nature.it_comes_closer_each_day_you": {
   "text": "警告として空で待ち、休んだ日ごとに近づいてきます。復習すれば遠ざかります。",
   "en": "It waits in the sky as a warning, closer each day you miss. A review turns it back."
+ },
+ "settings.nature.it_comes_closer_until_you_reach": {
+  "text": "警告として空で待ち、休んだ日ごとに近づいてきます。最低量に届けば遠ざかります。",
+  "en": "It waits in the sky as a warning, closer each day you miss. Reaching your minimum turns it back."
  },
  "settings.nature.n_days": {
   "text": {
@@ -3326,6 +3499,10 @@
  "settings.nature.tumbleweeds": {
   "text": "タンブルウィード",
   "en": "Tumbleweeds"
+ },
+ "settings.nature.under_your_minimum": {
+  "text": "続いたとき（最低量に届かない日も含む）",
+  "en": "under your minimum"
  },
  "settings.nature.when_overdue_reviews_pass_twice_a": {
   "text": "延滞中の復習が、普段 1 日にこなす量の 2 倍に達したとき。",
@@ -3399,6 +3576,54 @@
  "settings.picker.your_own_mix_made_in_customize": {
   "text": "「カスタマイズ」で作った自分だけの組み合わせです。風景を選ぶと、そこから作り直せます。",
   "en": "Your own mix, made in Customize. Pick a scenery to start again from it."
+ },
+ "settings.planting.a_day_under_my_minimum_counts": {
+  "text": "最低量に届かない日は休んだ日として数える",
+  "en": "A day under my minimum counts as missed"
+ },
+ "settings.planting.days_with_only_reviews_plant_nothing": {
+  "text": "復習だけの日は木を植えません。",
+  "en": "Days with only reviews plant nothing."
+ },
+ "settings.planting.each_day_i_learn_new_cards": {
+  "text": "新規カードを学習した日ごと",
+  "en": "Each day I learn new cards"
+ },
+ "settings.planting.each_day_i_study_at_least": {
+  "text": "1 日の学習が {amount} 以上の日ごと",
+  "en": "Each day I study at least {amount}"
+ },
+ "settings.planting.every_amount": {
+  "text": "{amount} ごと",
+  "en": "Every {amount}"
+ },
+ "settings.planting.needs_a_daily_minimum": {
+  "text": "1 日の最低量の設定が必要です（植樹）。",
+  "en": "Needs a daily minimum (Planting)."
+ },
+ "settings.planting.only_new_cards_count": {
+  "text": "新規カードだけを数えます。何枚学習しても、木は 1 日 1 本です。",
+  "en": "Only new cards count. One tree a day, however many you learn."
+ },
+ "settings.planting.plant_a_tree": {
+  "text": "木を植えるタイミング",
+  "en": "Plant a tree"
+ },
+ "settings.planting.planting": {
+  "text": "植樹",
+  "en": "Planting"
+ },
+ "settings.planting.reviews_and_new_cards_both_count": {
+  "text": "復習も新規カードも数えます。どれだけ学習しても、木は 1 日 1 本です。",
+  "en": "Reviews and new cards both count. One tree a day, however long you study."
+ },
+ "settings.planting.the_count_carries_over": {
+  "text": "数は翌日に引き継がれます。木は 1 日 1 本までです。",
+  "en": "The count carries over from day to day. One tree a day at most."
+ },
+ "settings.planting.unit": {
+  "text": "単位",
+  "en": "Unit"
  },
  "settings.scenery.couldnt_find_this_city_check_the": {
   "text": "この都市が見つかりません。綴りを確認するか、英語名を試してください。",
@@ -3474,6 +3699,10 @@
   "text": "クリックしてカードを表示",
   "en": "Click to see these cards"
  },
+ "tooltip.everything_you_studied_from": {
+  "text": "{from}～{to}に学習したすべて",
+  "en": "Everything you studied from {from} to {to}"
+ },
  "tooltip.from_to": {
   "text": "{from} ～ {to}",
   "en": "{from} – {to}"
@@ -3497,6 +3726,33 @@
   "en": {
    "one": "{n} card",
    "other": "{n} cards"
+  }
+ },
+ "tooltip.n_days_under_your_minimum": {
+  "text": {
+   "other": "最低量に届かない日が {n} 日間"
+  },
+  "en": {
+   "one": "{n} day under your minimum",
+   "other": "{n} days under your minimum"
+  }
+ },
+ "tooltip.n_days_under_your_minimum_from_from": {
+  "text": {
+   "other": "最低量に届かない日が {n} 日間 ({from}～{to})"
+  },
+  "en": {
+   "one": "{n} day under your minimum, from {from} to {to}",
+   "other": "{n} days under your minimum, from {from} to {to}"
+  }
+ },
+ "tooltip.n_days_under_your_minimum_in_month": {
+  "text": {
+   "other": "最低量に届かない日が {n} 日間 ({month})"
+  },
+  "en": {
+   "one": "{n} day under your minimum, in {month}",
+   "other": "{n} days under your minimum, in {month}"
   }
  },
  "tooltip.n_days_without_reviews": {

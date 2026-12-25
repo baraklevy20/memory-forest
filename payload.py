@@ -19,9 +19,11 @@ from . import (
     marks,
     milestones,
     news,
+    planting_words,
     presets,
     scene,
     study_log,
+    tree_rule,
     year_log,
 )
 from .edition import debug_available, debug_edition, language
@@ -65,7 +67,7 @@ from .state import (
 )
 
 # what each tree holds that the page never reads (it goes to the phone as well, at every sync)
-PAGE_LEAVES_OUT = ("mature", "day")
+PAGE_LEAVES_OUT = ("mature", "day", "own", "opens")
 # zooming in among the trees (web/visit.js): held back for 1.8.0 (False: on only while debugging as
 # this copy itself); True releases it, with its release note and the docs' zoom section (in git at
 # 2dd582a: release_notes.json "zoom-1.7", README.md and docs/ankiweb.html "Zoom into your forest")
@@ -135,18 +137,22 @@ def _forest(did: int | None = None, cfg: dict | None = None, changed=None) -> di
     excluded, start, suspended, skip = excluded_decks(cfg), trees_since(cfg), keeps_suspended(cfg), phone_cards()
     counted = counts_since(cfg, cutoff)  # (the trees from before the start date kept: what counts from it)
     changed = changes() if changed is None else changed
-    key = (changed, cutoff, frozenset(excluded), start, counted, suspended, frozenset(skip))
+    rule = tree_rule.from_config(cfg)  # what plants a tree
+    key = (changed, cutoff, frozenset(excluded), start, counted, suspended, frozenset(skip), rule)
     cached = _forest_cache.get(did)
     if changed is not None and cached and cached[0] == key:
         return cached[1]
+    # (a day's minimum counts all your study together, so a deck's own forest has its trees on the
+    # days the whole forest does: that one's, kept from the deck list as a rule)
+    planted = None if rule.plain or not did else _forest(None, cfg, changed)["planted"]
     started = time.perf_counter()
     dids = deck_ids(did, excluded) if did else None
     owner, log_ = _logs.get(did, (None, None))
     here = getattr(col, "path", None) or id(col)  # which collection, without keeping it alive
     if owner != here:
         log_ = study_log.ReviewLog()
-    rows = study_log.load_rows(col.db, cutoff, dids, excluded=excluded, since=start, suspended=suspended, skip=skip, log=log_)
-    value = forest_data.build_forest(rows, cutoff, col.sched.today, time.time(), counted)
+    rows = study_log.load_rows(col.db, cutoff, dids, excluded=excluded, since=start, suspended=suspended, skip=skip, log=log_, rule=rule)
+    value = forest_data.build_forest(rows, cutoff, col.sched.today, time.time(), counted, rule, planted)
     log(f"built {len(value['trees'])} trees{f' for deck {did}' if did else ''} in {(time.perf_counter() - started) * 1000:.0f} ms")
     # the whole collection's, and the last deck screen's: one per deck ever opened adds up.
     # Only a deck's own build lets the one before go: the whole collection's leaves it, so
@@ -167,12 +173,13 @@ def _new_ancient_today(forest: dict, today: _dt.date, start: str | None = None) 
 
     The ancient trees are remembered for each start date (`start`, None for none) as for the
     animals: the first look at a forest begun on another day takes in the ones it has without
-    a word, so unticking a start date announces none of the old forest's long-ancient trees.
+    a word, so unticking a start date announces none of the old forest's long-ancient trees
+    (and so for each rule that plants them, `forest`'s own: tree_rule.Rule.key).
     Nothing the settings dialog previews is remembered."""
     state = load_state()
     days = sorted(t["day"] for t in forest["trees"] if t["stage"] == forest_data.ANCIENT)
     every = state.get("ancient") if isinstance(state.get("ancient"), dict) else {}
-    key = "all" if start is None else f"from {start}"
+    key = forest.get("rule", tree_rule.PLAIN).key + ("all" if start is None else f"from {start}")
     known = every.get(key, state.get("ancient_days") if key == "all" else None)  # (where 1.1 kept them)
     event = state.get("ancient_event") == today.isoformat()
     turned = set() if known is None else set(days) - set(known)
@@ -198,10 +205,39 @@ def _lit_by_deck(forest: dict, did: int, test: bool, cfg: dict, changed=None) ->
     else:
         col = mw.col
         dids, suspended, skip = deck_ids(did, excluded_decks(cfg)), keeps_suspended(cfg), phone_cards()
-        lit = remembered("deck_days", changed and (changed, day_cutoff(col), tuple(dids), suspended, frozenset(skip)),
-                         lambda: study_log.load_deck_days(col.db, day_cutoff(col), dids, suspended, skip))
-    trees = [dict(t, dim=t["ago"] not in lit) for t in forest["trees"]]
+        # (a tree that holds its days' study: lit if any of them had the deck's cards in it)
+        load = study_log.load_deck_days if tree_rule.from_config(cfg).plain else study_log.load_deck_study_days
+        lit = remembered("deck_days", changed and (changed, day_cutoff(col), tuple(dids), suspended, frozenset(skip), load.__name__),
+                         lambda: load(col.db, day_cutoff(col), dids, suspended, skip))
+    trees = [dict(t, dim=lit.isdisjoint(range(t["ago"], t.get("from", t["ago"]) + 1))) for t in forest["trees"]]
     return dict(forest, trees=trees, lit_count=sum(1 for t in trees if not t["dim"]))
+
+
+def tree_days(from_ago: int, to_ago: int) -> list | None:
+    """The days (as days ago, oldest first) whose study the trees planted from `from_ago` to `to_ago`
+    days ago hold, for a click on one or on the deep forest: with a daily minimum, not the days
+    between that stayed under it. None by the plain rule, whose trees hold new cards."""
+    cfg = config()
+    rule = tree_rule.from_config(cfg)
+    if rule.plain:
+        return None
+    if from_ago == to_ago or rule.kind == tree_rule.EVERY:
+        return list(range(from_ago, to_ago - 1, -1))
+    return sorted((d for d in _forest(None, cfg)["planted"].days if to_ago <= d <= from_ago), reverse=True)
+
+
+def _progress(forest: dict) -> str:
+    """How far today is from its tree, by a rule with something to count ("9 of 15 minutes today. 6
+    more to plant a tree."), until it is planted; with "every" after it too, as the rest counts
+    towards the next one. Nothing by the plain rule."""
+    planted, rule = forest.get("planted"), forest.get("rule")
+    if planted is None or (rule.kind == tree_rule.STUDY and 0 in planted.days):
+        return ""
+    have, more = rule.shown(planted.count), rule.amount - rule.shown(planted.count)
+    amount = planting_words.amount(rule.amount, rule.unit)
+    if rule.kind == tree_rule.STUDY:
+        return i18n.t("planting.have_of_amount_today", have=i18n.num(have), amount=amount, more=i18n.num(more))
+    return i18n.t("planting.have_of_amount_towards_the_next", have=i18n.num(have), amount=amount)
 
 
 def debug_tools(cfg: dict):
@@ -231,6 +267,7 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
     first_week = bool(first) and first[0]["ago"] < NEW_TREE_GLOW_DAYS
     # Nature and the other study events, on every forest: a deck's screen acts as the main one
     own = did if did and not highlight else None
+    progress = _progress(forest)
     planted = forest["trees"]  # (every tree the year's study planted, before Merciless takes any: the year's recap counts them)
     forest, extras = events_state.apply(forest, cfg, test, changed, own, frozenset() if test or not milestones.released() else _streak_skips(forest, cfg, own, changed))
     if tools:
@@ -285,6 +322,13 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
         "mood": mood,
         "journal": events_state.news_line(extras) or journal.journal(dict(forest, trees=all_trees), mood, today, ann_all, evs,
                                                                      extras.get("stagnation", 0.0)) or welcome,
+        # (no tree for want of new cards: that line has a link to what plants one, web/caption.js)
+        "onlyReviews": journal.only_reviews(dict(forest, trees=all_trees)),
+        # what plants a tree (tree_rule), for the page's words for one, and how far today is from it: under
+        # the forest while the journal has nothing to say (never on the phone: it is this moment's)
+        "plantBy": forest["rule"].kind if forest.get("rule") else tree_rule.NEW,
+        "plantAmount": planting_words.amount(forest["rule"].amount, forest["rule"].unit) if forest.get("rule") else "",
+        "progress": progress,
         "events": evs,
         "merged": forest.get("merged"),
         "forestSeed": forest["forest_seed"],

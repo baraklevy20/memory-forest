@@ -292,7 +292,7 @@ Cal.tooltips = ui => {
     const trophy = ui.hit && ui.hit.trophy >= 0 && run && H.podium.has(run);
     const tree = treeOf(c);
     // (its cards always "cards", as before)
-    const planted = tree ? `<br>${AF.tn('heatmap.planted_tree_n_new_cards', tree.n)}` : '';
+    const planted = tree ? `<br>${data.plantBy && data.plantBy !== 'new' ? AF.tn('heatmap.planted_tree_n_cards', tree.n) : AF.tn('heatmap.planted_tree_n_new_cards', tree.n)}` : '';
     const forest = ui.forestRoot(), zoom = forest.afVisits, scene = forest.afEnv;
     const inView = tree && scene && scene.placed.some(p => !p.it.pond && p.it.ago === tree.ago);
     // (zoomed in, the click goes to its tree: said, since with zooming off it opens the day's cards)

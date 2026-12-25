@@ -338,8 +338,8 @@ AF.hover = function ({ root, canvas, tip, sceneEl, data, animate, env: current, 
       // (and a click on the ground, with a tree selected, lets it go, as Esc does)
       if (zoom && zoom.on && !tree && !deep && zoom.picked != null) { zoom.pick(null); return; }
       if (data.testForest) return;
-      if (deep) send(`${data.channel}:browse:${deep.from_ago}:${AF.deckFor(data)}:${deep.to_ago}`);
-      else if (tree) send(`${data.channel}:browse:` + tree.ago + ':' + (data.deckId && !tree.dim ? data.deckId : ''));
+      if (deep) send(`${data.channel}:browse:${deep.from || deep.from_ago}:${AF.deckFor(data)}:${deep.to_ago}`);
+      else if (tree) send(`${data.channel}:browse:${AF.treeDays(tree, data.deckId && !tree.dim ? data.deckId : '')}`);
     });
   }
   /* the scene was rebuilt under the pointer (zooming in): what it pointed at is gone */

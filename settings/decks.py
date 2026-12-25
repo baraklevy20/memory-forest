@@ -19,7 +19,7 @@ from aqt.qt import (
     QVBoxLayout,
 )
 
-from .. import i18n, study_log
+from .. import i18n, study_log, tree_rule
 from ..i18n import N_, t, tn, tx
 from ..phone_note import phone_cards, phone_decks
 from ..scope import anki_today, day_cutoff
@@ -80,6 +80,9 @@ class DecksTab(Tab):
         self.changed_outside = False
         # {home deck: {ago: has a card not suspended}}, once the collection has been read
         self.days: dict | None = None
+        # what plants a tree, as the Forest tab has it now (set_rule); and for a rule that goes by the study
+        # itself, each deck's study day by day, read the first time one is chosen
+        self.rule, self.study = tree_rule.from_config(cfg), None
         self.today = anki_today()
         self.decks = QTreeWidget()
         self.decks.setHeaderHidden(True)
@@ -139,6 +142,28 @@ class DecksTab(Tab):
             return
         self.days, self.today = days, today
         self.recount()
+
+    def set_rule(self, rule: tree_rule.Rule) -> None:
+        """What plants a tree, chosen on the Forest tab: the counts here follow it (sync recounts)."""
+        self.rule = rule
+
+    def _studied(self) -> dict:
+        if self.study is None:
+            self.study = study_log.load_study_days(mw.col.db, day_cutoff(mw.col), phone_cards())
+        return self.study
+
+    def _trees(self, growing: set, since_ago: int | None, suspended: bool):
+        """(the trees the decks `growing` have together, and a function giving those of some of them)"""
+        if self.rule.plain:
+            def of(dids):
+                return study_log.tree_days(self.days, dids, since_ago, suspended)
+        else:
+            studied = self._studied()
+            planted = study_log.planted_days(studied, self.rule, growing, since_ago)
+
+            def of(dids):
+                return study_log.planted_trees(studied, planted, dids, suspended)
+        return of(growing), of
 
     def _fill_decks(self) -> None:
         """The deck tree, one checkbox a deck; filtered decks only borrow cards, and the
@@ -216,36 +241,42 @@ class DecksTab(Tab):
         decks, start date and suspended cards chosen here (before they are saved)."""
         if self.days is None:
             return
-        days, counted = self.days, self._counted()
+        counted = self._counted()
         since_ago = (self.today - self.since.date().toPyDate()).days if self.since_on.isChecked() and not self.keep_trees.isChecked() else None
         suspended = self.keep_suspended.isChecked()
+
+        # a deck the list doesn't show (a card whose deck is gone) still grows trees, as in the
+        # forest; the phone's deck never does
+        growing = counted | (set(self.days) - set(self.items) - phone_decks())
+        try:
+            total, trees_of = self._trees(growing, since_ago, suspended)
+            everything, _of = self._trees(growing, None, suspended)
+        except Exception as e:  # the counts are a nicety, never an error
+            log(f"decks: tree counts unavailable ({e!r})")
+            return
 
         dim = self.decks.palette().color(QPalette.ColorRole.PlaceholderText)
         self.decks.blockSignals(True)
         root = self.decks.invisibleRootItem()
         for i in range(root.childCount()):
-            self._deck_trees(root.child(i), days, counted, since_ago, suspended, dim)
+            self._deck_trees(root.child(i), counted, trees_of, dim)
         self.decks.blockSignals(False)
-        # a deck the list doesn't show (a card whose deck is gone) still grows trees, as in the
-        # forest; the phone's deck never does
-        growing = counted | (set(days) - set(self.items) - phone_decks())
-        total = study_log.tree_days(days, growing, since_ago, suspended)
-        everything = study_log.tree_days(days, growing, None, suspended)
         trees, earlier = _trees_text(len(total)), len(everything) - len(total)
         self.summary.setText(tn("settings.decks.your_forest_trees_n_earlier_ones", earlier, trees=trees)
                              if earlier > 0 else t("settings.decks.your_forest_trees", trees=trees))
-        self._show_first_day(max(everything) if everything else None)
+        # (the first day studied, by any rule: another may plant its first tree weeks later)
+        self._show_first_day(max(study_log.tree_days(self.days, growing, None, suspended), default=None))
         # the counts come in just after the dialog opens, and can make this tab taller
         grow_window(self)
 
-    def _deck_trees(self, item, days: dict, counted: set, since_ago: int | None, suspended: bool, dim) -> set:
+    def _deck_trees(self, item, counted: set, trees_of, dim) -> set:
         """A deck's trees with those of its subdecks that count, written on its row. (A
         method, not a function nested in recount: one calling itself there held on to itself,
         and so to the whole collection's tree days, after every count.)"""
         did = item.data(0, DECK_ROLE)
-        out = study_log.tree_days(days, [did], since_ago, suspended) if did in counted else set()
+        out = trees_of([did]) if did in counted else set()
         for i in range(item.childCount()):
-            out |= self._deck_trees(item.child(i), days, counted, since_ago, suspended, dim)
+            out |= self._deck_trees(item.child(i), counted, trees_of, dim)
         if did not in counted:  # its subdecks may count, but it grows nothing itself
             out = set()
         item.setText(1, _trees_text(len(out)) if out else t("settings.decks.no_trees"))

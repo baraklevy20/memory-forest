@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import bisect
 import datetime as _dt
+from array import array
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 if __package__:
+    from . import tree_rule
     from .numeric import median
 else:  # tests and dev scripts import this as a top-level module
+    import tree_rule
     from numeric import median
 
 DAY_SECS = 86400
@@ -72,11 +75,14 @@ class Rows:
     leeches: set = field(default_factory=set)  # cids of active cards tagged leech (suspended ones too)
     day_reviews: dict = field(default_factory=dict)  # days_ago -> how many reviews that day
     day_time: dict = field(default_factory=dict)  # days_ago -> seconds those reviews took
+    # only for a rule that plants by the study itself (tree_rule), None and empty otherwise:
+    day_cards: dict | None = None  # days_ago -> the cards answered that day, each once
+    amounts: dict = field(default_factory=dict)  # days_ago -> that day's study, in the rule's unit
 
 
 def load_rows(db, day_cutoff: int, dids: list | None = None,
               excluded: Iterable | None = None, since: int | None = None, suspended: bool = False,
-              skip: Iterable | None = None, log: ReviewLog | None = None) -> Rows:
+              skip: Iterable | None = None, log: ReviewLog | None = None, rule: tree_rule.Rule = tree_rule.PLAIN) -> Rows:
     """Fetch rows with a DB object exposing .all(sql, *args) and .scalar(sql, *args).
 
     With `dids`, only cards in those decks (a deck and its subdecks) and their reviews count.
@@ -89,6 +95,8 @@ def load_rows(db, day_cutoff: int, dids: list | None = None,
     ones that carry the forest to your phone.
     With `log`, the review log's totals come from it, kept from the last call (see
     ReviewLog): on a big collection, reading the whole log is most of the time this takes.
+    With a `rule` that plants by the study itself (tree_rule), the cards of each day too, and
+    with `since` the cards first studied before it as well: a review from then on counts.
     Works with Anki's mw.col.db and with the small sqlite3 wrapper in dev/.
     """
     in_decks, only = _filters(dids, excluded, skip)
@@ -100,8 +108,9 @@ def load_rows(db, day_cutoff: int, dids: list | None = None,
         "from cards c "
         f"where c.type != 0{'' if suspended else ' and c.queue != -1'}{in_decks}"
     )
-    first_last, day_reviews, day_time = (log or ReviewLog()).read(db, day_cutoff, only, since_ms)
-    if since_ms:
+    log = log or ReviewLog()
+    first_last, day_reviews, day_time = log.read(db, day_cutoff, only, since_ms, not rule.plain)
+    if since_ms and rule.plain:
         cards = [row for row in cards if first_last.get(row[0], (row[0],))[0] >= since_ms]
     lapse_since_ms = (day_cutoff - LAPSE_WINDOW_DAYS * DAY_SECS) * 1000
     recent_lapses = {
@@ -115,8 +124,24 @@ def load_rows(db, day_cutoff: int, dids: list | None = None,
     leeches = {row[0] for row in db.all(
         f"select c.id from cards c join notes n on n.id = c.nid where lower(n.tags) like '% leech %' "
         f"and c.ivl < {CURED_IVL}{in_decks}")} & active
-    return Rows(cards, first_last, recent_lapses, set(day_reviews), total, today, leeches, dict(day_reviews),
-                {d: ms // 1000 for d, ms in day_time.items()})
+    seconds = {d: ms // 1000 for d, ms in day_time.items()}
+    out = Rows(cards, first_last, recent_lapses, set(day_reviews), total, today, leeches, dict(day_reviews), seconds)
+    if not rule.plain:
+        out.day_cards = log.day_cards
+        out.amounts = (seconds if rule.unit == tree_rule.MINUTES else out.day_reviews if rule.unit == tree_rule.REVIEWS
+                       else new_per_day((first for first, _last in first_last.values()), day_cutoff, since_ms))
+    return out
+
+
+def new_per_day(firsts: Iterable, day_cutoff: int, since_ms: int = 0) -> dict:
+    """{days ago: cards first studied that day}, from each card's first review (ms), none before `since_ms`."""
+    out: dict = {}
+    for first in firsts:
+        if first >= since_ms:
+            d = days_ago(first / 1000, day_cutoff)
+            if d >= 0:
+                out[d] = out.get(d, 0) + 1
+    return out
 
 
 def undone(db, newest: int) -> bool:
@@ -139,15 +164,21 @@ class ReviewLog:
     def __init__(self):
         self.key = None
         self.newest = 0
+        self.reads_cards = False
         self.first_last: dict = {}
         self.day_reviews: dict = {}
         self.day_time: dict = {}  # days ago -> milliseconds its answers took (what the heatmap's Time shades by)
+        # days ago -> the cards answered that day, each once, while a rule needs them (`cards`): as
+        # arrays, 8 bytes a card, as a big collection has most of a million
+        self.day_cards: dict = {}
 
-    def read(self, db, day_cutoff: int, only: str, since_ms: int) -> tuple:
+    def read(self, db, day_cutoff: int, only: str, since_ms: int, cards: bool = False) -> tuple:
         """(first_last, day_reviews, day_time) as load_rows has always counted them: `only` is
-        _filters' condition on the review log, `since_ms` when the forest begins."""
-        key = (day_cutoff, only, since_ms)
+        _filters' condition on the review log, `since_ms` when the forest begins. With `cards`,
+        each day's cards are read as well (day_cards)."""
+        key = (day_cutoff, only, since_ms, cards)
         newest = db.scalar("select max(id) from revlog") or 0
+        self.reads_cards = cards
         if key != self.key or newest < self.newest or undone(db, self.newest):
             self._read_all(db, day_cutoff, only, since_ms, newest)
             self.key = key
@@ -173,6 +204,11 @@ class ReviewLog:
         )
         self.day_reviews = {d: n for d, n, _ms in days}
         self.day_time = {d: ms for d, _n, ms in days}
+        # (one line of text a day: a row for each card and day would be most of the log again)
+        self.day_cards = {} if not self.reads_cards else {
+            d: array("q", map(int, cids.split(","))) for d, cids in db.all(
+                f"select (? - 1 - id / 1000) / {DAY_SECS}, group_concat(distinct cid) from revlog "
+                f"where {ANSWERED} and id < ? and id <= ?{only}{since} group by 1", day_cutoff, day_cutoff * 1000, newest)}
 
     def _add(self, db, day_cutoff: int, only: str, since_ms: int, newest: int) -> None:
         for cid, rid, took, preview in db.all(f"select cid, id, time, {PREVIEW} from revlog where id > ? and id <= ? and {ANSWERED}"
@@ -184,6 +220,10 @@ class ReviewLog:
                 day = (day_cutoff - 1 - rid // 1000) // DAY_SECS
                 self.day_reviews[day] = self.day_reviews.get(day, 0) + 1
                 self.day_time[day] = self.day_time.get(day, 0) + took
+                if self.reads_cards:
+                    held = self.day_cards.setdefault(day, array("q"))
+                    if cid not in held:
+                        held.append(cid)
 
 
 def _filters(dids: list | None, excluded: Iterable | None, skip: Iterable | None = None) -> tuple:
@@ -386,6 +426,34 @@ def load_day_time(db, day_cutoff: int, dids: list | None, excluded: Iterable | N
         day_cutoff, day_cutoff * 1000)}
 
 
+def load_day_amounts(db, day_cutoff: int, rule: tree_rule.Rule, excluded: Iterable | None = None,
+                     skip: Iterable | None = None, since: int | None = None) -> dict:
+    """{days ago: how much you studied} in the rule's unit (seconds for minutes), in the whole
+    collection but the `excluded` decks and the `skip` cards, from `since` (epoch seconds) on: as
+    load_rows counts it, without the rest of a forest."""
+    if rule.unit == tree_rule.MINUTES:
+        return load_day_time(db, day_cutoff, None, excluded, skip, since)
+    if rule.unit == tree_rule.REVIEWS:
+        return load_day_reviews(db, day_cutoff, None, excluded, since, skip)
+    _in_decks, only = _filters(None, excluded, skip)
+    return new_per_day((first for (first,) in db.all(f"select min(id) from revlog where {TREE_ANSWER}{only} group by cid")),
+                       day_cutoff, int(since) * 1000 if since else 0)
+
+
+def load_today_amount(db, day_cutoff: int, rule: tree_rule.Rule, excluded: Iterable | None = None,
+                      skip: Iterable | None = None) -> int:
+    """Today's amount alone, from the day's own reviews: a few hundred rows by the log's index, so
+    it can be asked after each answer."""
+    _in_decks, only = _filters(None, excluded, skip)
+    start, end = (day_cutoff - DAY_SECS) * 1000, day_cutoff * 1000
+    if rule.unit != tree_rule.NEW_CARDS:
+        what = "sum(time) / 1000" if rule.unit == tree_rule.MINUTES else "count()"
+        return db.scalar(f"select {what} from revlog where {ANSWERED} and id >= ? and id < ?{only}", start, end) or 0
+    return db.scalar(
+        f"select count() from (select cid from revlog where {TREE_ANSWER} and id >= ? and id < ?{only} group by cid) d "
+        f"where not exists (select 1 from revlog r where r.cid = d.cid and r.id < ? and {TREE_ANSWER_R})", start, end, start) or 0
+
+
 def load_day_answer_time(db, day_cutoff: int, dids: list | None, excluded: Iterable | None = None,
                          skip: Iterable | None = None, since_ms: int = 0) -> dict:
     """{days ago: median seconds} per answer, using Anki's logged times, from `since_ms` on (all
@@ -461,21 +529,27 @@ def load_cured(db, day_cutoff: int, days: int, excluded: Iterable | None = None,
     """The leeches cured (see CURED_IVL) within the last `days` days and still cured, in the
     whole collection (or the `dids` decks), counted by the day of the tree each belongs to (its
     first review): {ago: how many}."""
-    in_decks, _only = _filters(dids, excluded, skip)
-    since_ms = (day_cutoff - days * DAY_SECS) * 1000
     out: dict = {}
-    for _cid, first in db.all(
-        f"select c.id, (select min(r.id) from revlog r where r.cid = c.id and {TREE_ANSWER_R}) "
-        "from cards c join notes n on n.id = c.nid "
-        f"where lower(n.tags) like '% leech %' and c.queue != -1 and c.ivl >= {CURED_IVL}{in_decks} "
-        f"and exists (select 1 from revlog r where r.cid = c.id and r.ivl >= {CURED_IVL} "
-        f"and r.lastIvl < {CURED_IVL} and r.id >= ?)", since_ms):
+    for _cid, first in load_cured_cards(db, day_cutoff, days, excluded, skip, dids):
         if first is None:
             continue
         ago = days_ago(first / 1000, day_cutoff)
         if ago >= 0:
             out[ago] = out.get(ago, 0) + 1
     return out
+
+
+def load_cured_cards(db, day_cutoff: int, days: int, excluded: Iterable | None = None, skip: Iterable | None = None,
+                     dids: list | None = None) -> list:
+    """The leeches load_cured counts, one by one: (card id, its first review or None)."""
+    in_decks, _only = _filters(dids, excluded, skip)
+    since_ms = (day_cutoff - days * DAY_SECS) * 1000
+    return db.all(
+        f"select c.id, (select min(r.id) from revlog r where r.cid = c.id and {TREE_ANSWER_R}) "
+        "from cards c join notes n on n.id = c.nid "
+        f"where lower(n.tags) like '% leech %' and c.queue != -1 and c.ivl >= {CURED_IVL}{in_decks} "
+        f"and exists (select 1 from revlog r where r.cid = c.id and r.ivl >= {CURED_IVL} "
+        f"and r.lastIvl < {CURED_IVL} and r.id >= ?)", since_ms)
 
 
 def load_deck_days(db, day_cutoff: int, dids: list, suspended: bool = False, skip: Iterable | None = None) -> set:
@@ -493,6 +567,70 @@ def load_deck_days(db, day_cutoff: int, dids: list, suspended: bool = False, ski
         day_cutoff,
     )
     return {int(row[0]) for row in rows if row[0] is not None and row[0] >= 0}
+
+
+ANSWERED_R = f"r.ease > 0 and r.type in {STUDY_TYPES}"
+
+
+def load_deck_study_days(db, day_cutoff: int, dids: list, suspended: bool = False, skip: Iterable | None = None) -> set:
+    """The days (as days ago) any card of these decks was answered: which of the trees that hold a
+    day's study (tree_rule) hold some of this deck's. As load_deck_days, for those rules."""
+    ids = ",".join(str(int(d)) for d in dids)
+    not_skipped, _only = _filters(None, None, skip)
+    return {d for (d,) in db.all(
+        f"select distinct (? - 1 - r.id / 1000) / {DAY_SECS} from revlog r join cards c on c.id = r.cid "
+        f"where {ANSWERED_R} and r.id < ? and c.type != 0{'' if suspended else ' and c.queue != -1'} "
+        f"and (c.did in ({ids}) or c.odid in ({ids})){not_skipped}", day_cutoff, day_cutoff * 1000)}
+
+
+@dataclass
+class DeckDay:
+    """One deck's study on one day, for the settings to count trees by any rule."""
+    ms: int = 0
+    reviews: int = 0
+    new: int = 0
+    held: bool = False  # a card answered that day is still there, and studied
+    active: bool = False  # and one of them not suspended
+
+
+def load_study_days(db, day_cutoff: int, skip: Iterable | None = None) -> dict:
+    """{home deck: {days ago: DeckDay}}, None for the cards since deleted (their study still counts,
+    having no deck left to be left out with): what planted_days and planted_trees count from."""
+    cids = ",".join(str(int(c)) for c in skip) if skip else ""
+    not_skipped = f" and r.cid not in ({cids})" if cids else ""
+    home, day = "coalesce(nullif(c.odid, 0), c.did)", f"(? - 1 - r.id / 1000) / {DAY_SECS}"
+    out: dict = {}
+    for did, ago, ms, n, held, active in db.all(
+            f"select {home}, {day}, sum(r.time), count(), max(coalesce(c.type, 0) != 0), "
+            "max(coalesce(c.type, 0) != 0 and c.queue != -1) from revlog r left join cards c on c.id = r.cid "
+            f"where {ANSWERED_R} and r.id < ?{not_skipped} group by 1, 2", day_cutoff, day_cutoff * 1000):
+        out.setdefault(did, {})[ago] = DeckDay(ms, n, 0, bool(held), bool(active))
+    for did, ago, n in db.all(
+            f"select {home}, (? - 1 - f.first / 1000) / {DAY_SECS}, count() from (select r.cid as cid, min(r.id) as first from revlog r "
+            f"where {TREE_ANSWER_R}{not_skipped} group by r.cid) f left join cards c on c.id = f.cid group by 1, 2", day_cutoff):
+        if ago is not None and ago >= 0:
+            out.setdefault(did, {}).setdefault(ago, DeckDay()).new = n
+    return out
+
+
+def planted_days(days: dict, rule: tree_rule.Rule, growing: Iterable, since_ago: int | None = None) -> dict:
+    """The trees (each day a tree was planted -> the first day it holds) the decks `growing` plant
+    together by `rule`, none from before `since_ago` days ago, from load_study_days' answer."""
+    amounts: dict = {}
+    for did in {*growing, None}:
+        for ago, d in days.get(did, {}).items():
+            if since_ago is None or ago <= since_ago:
+                amounts[ago] = amounts.get(ago, 0) + (d.ms if rule.unit == tree_rule.MINUTES else d.reviews if rule.unit == tree_rule.REVIEWS else d.new)
+    if rule.unit == tree_rule.MINUTES:
+        amounts = {ago: ms // 1000 for ago, ms in amounts.items()}
+    return tree_rule.plant(rule, amounts).days
+
+
+def planted_trees(days: dict, planted: dict, dids: Iterable, suspended: bool = True) -> set:
+    """Those of the `planted` trees that hold any of these decks' cards."""
+    tree_at = {d: ago for ago, begun in planted.items() for d in range(ago, begun + 1)}
+    return {tree_at[ago] for did in dids for ago, d in days.get(did, {}).items()
+            if ago in tree_at and (d.active or (suspended and d.held))}
 
 
 def load_tree_days(db, day_cutoff: int, skip: Iterable | None = None) -> dict:
@@ -617,6 +755,13 @@ def first_study(db, cid: int) -> bool:
     plants it."""
     return (db.scalar(f"select {PREVIEW} from revlog where cid = ? order by id desc limit 1", cid) == 0
             and db.scalar(f"select count() from revlog where cid = ? and {TREE_ANSWER}", cid) == 1)
+
+
+def study_search(runs: list, suspended: bool = False) -> list:
+    """Anki search terms for the cards a tree that holds its days' study holds (tree_rule), `runs`
+    of days as calendar_days_search has them: the cards answered on them, but those new again (reset,
+    or only looked at), and the suspended ones unless the forest keeps them."""
+    return calendar_days_search(runs) + ["-is:new"] + ([] if suspended else ["-is:suspended"])
 
 
 def calendar_days_search(runs: list) -> list:

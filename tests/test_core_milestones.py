@@ -110,7 +110,8 @@ class JournalEdgeTests(unittest.TestCase):
         return journal.journal(forest, mood or self.MOOD, today, list(ann), list(evs))
 
     def test_an_empty_forest_says_where_the_first_tree_will_grow(self):
-        self.assertEqual(self.say(forest_trees=[]), "Study some new cards and your first tree will take root here.")
+        self.assertEqual(self.say(forest_trees=[], reviews=0), "Study some new cards and your first tree will take root here.")
+        self.assertEqual(self.say(forest_trees=[], reviews=40), "Only new cards plant trees right now.")  # (web/caption.js adds a link)
 
     def test_the_cabin_has_its_own_line(self):
         cabin = {"key": "cabin", "label": "a cabin", "why": "", "new": True}
