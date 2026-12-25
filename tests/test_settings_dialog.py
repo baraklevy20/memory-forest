@@ -15,7 +15,7 @@ if Q.HAVE_QT:
     from PyQt6.QtCore import Qt
     from PyQt6.QtWidgets import QDialogButtonBox, QMessageBox
 
-BASE_TABS = ["Scenery", "Forest", "Heatmap", "Decks", "About"]
+BASE_TABS = ["Scenery", "Forest", "Heatmap", "Layout", "Decks", "About"]
 
 
 def plus_manifest():
@@ -61,7 +61,7 @@ class OpeningTests(QtCase):
         for edition in ("", "base", "plus"):
             with self.subTest(edition=edition or "dev"):
                 d = self.open_dialog({"debug": True, "debug_edition": edition})
-                self.assertEqual(self.tab_names(d), BASE_TABS[:4] + ["Debug", "About"])
+                self.assertEqual(self.tab_names(d), BASE_TABS[:-1] + ["Debug", "About"])
                 self.assertEqual(d.windowTitle(), "Memory Forest Plus" if edition == "plus" else "Memory Forest")
                 self.cancel(d)
 
@@ -116,6 +116,25 @@ class OpeningTests(QtCase):
                     self.assertGreater(page.height(), 50, d.tabs.tabText(i))
                 self.cancel(d)
 
+    def test_the_dialog_keeps_its_height_from_tab_to_tab(self):
+        # (each tab shorter than Scenery: opening a longer one grew the window, and it stayed tall)
+        d = self.open_dialog()
+        Q.settle()
+        height = d.height()
+        for name in BASE_TABS:
+            self.tab(d, name)
+            Q.settle()
+            self.assertEqual(d.height(), height, name)
+
+    def test_a_change_on_each_of_two_tabs_is_saved(self):
+        d = self.open_dialog()
+        d.layout_tab.layout_pick.choice.buttons["beside"].click()
+        d.layout_tab.max_width.setValue(1000)
+        d.layout_tab.calendar_main.click()
+        d.forest.planting_rule.study.radio.click()
+        self.done()
+        self.assertEqual(saved(), {"layout": "beside", "max_width": 1000, "calendar_main": False, "plant_by": "study"})
+
     def test_opening_writes_nothing(self):
         self.open_dialog({"nature": "wild"})
         Q.let_save()
@@ -128,11 +147,11 @@ class OpeningTests(QtCase):
                               "deck_forest_mode": {}, "excluded_decks": ["x", 20], "ignore_before": "soon"})
         self.assertEqual(d.forest.nature.currentData(), "peaceful")
         self.assertEqual(d.forest.animations.currentData(), "on")
-        self.assertEqual(d.forest.max_width.value(), addon.state.MAX_WIDTH_DEFAULT)
+        self.assertEqual(d.layout_tab.max_width.value(), addon.state.MAX_WIDTH_DEFAULT)
         self.assertEqual(d.heatmap.streak_week.currentData(), 7)
         self.assertEqual(d.heatmap.look.tile_choice.currentData(), "scenery")
         self.assertEqual(d.heatmap.look.source.currentData(), "scenery")
-        self.assertEqual(d.forest.deck_mode.currentData(), "highlight")
+        self.assertEqual(d.layout_tab.deck_mode.currentData(), "highlight")
         self.assertEqual(d.decks.excluded, {20})
         self.assertFalse(d.decks.since_on.isChecked())
 
@@ -180,7 +199,7 @@ class DoneTests(QtCase):
     def test_done_saves_exactly_what_changed(self):
         d = self.open_dialog({"nature": "wild", "city": "Berlin"})
         d.forest.planting.setChecked(False)
-        d.heatmap.calendar_decks.setChecked(False)
+        d.layout_tab.calendar_decks.setChecked(False)
         self.done()
         self.assertEqual(saved(), {"nature": "wild", "city": "Berlin", "planting_tooltip": False, "calendar_decks": False})
         self.assertFalse(d.isVisible())
@@ -312,7 +331,7 @@ class CancelTests(QtCase):
 
     def test_cancel_puts_the_phone_back(self):
         d = self.open_dialog()
-        d.forest.phone.setChecked(True)
+        d.layout_tab.phone.setChecked(True)
         self.assertEqual(self.phone_calls, [True])
         self.cancel(d)
         self.assertEqual(self.phone_calls, [True, False])
@@ -320,14 +339,14 @@ class CancelTests(QtCase):
 
     def test_cancel_with_the_phone_as_it_was_leaves_it_be(self):
         d = self.open_dialog()
-        d.forest.phone.setChecked(True)
-        d.forest.phone.setChecked(False)
+        d.layout_tab.phone.setChecked(True)
+        d.layout_tab.phone.setChecked(False)
         self.cancel(d)
         self.assertEqual(self.phone_calls, [True, False])
 
     def test_done_keeps_the_phone(self):
         d = self.open_dialog()
-        d.forest.phone.setChecked(True)
+        d.layout_tab.phone.setChecked(True)
         self.done(d)
         self.assertEqual(self.phone_calls, [True])
         self.assertTrue(self.phone)
@@ -385,7 +404,7 @@ class RestoreDefaultsTests(QtCase):
 
     def test_cancel_after_restore_defaults_goes_back_to_before_it(self):
         d = self.open_dialog(self.SETTINGS)
-        d.forest.phone.setChecked(True)
+        d.layout_tab.phone.setChecked(True)
         self.restore(d)
         self.cancel(self.dialog)
         self.assertEqual(saved(), self.SETTINGS)
@@ -540,7 +559,7 @@ class ThemeHookTests(QtCase):
     def test_cancel_after_a_theme_switch_still_goes_back_to_before_the_dialog(self):
         d = self.open_dialog({"nature": "wild"})
         d.forest.planting.setChecked(False)
-        d.forest.phone.setChecked(True)
+        d.layout_tab.phone.setChecked(True)
         self.switch_theme()
         self.switch_theme(dark=False)
         self.cancel(self.dialog)

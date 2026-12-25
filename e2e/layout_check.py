@@ -1,4 +1,4 @@
-"""The deck list's layouts (Forest tab, Layout): the forest and the heatmap stand where each layout
+"""The deck list's layouts (Layout tab): the forest and the heatmap stand where each layout
 puts them round Anki's deck list - under it, both or one of them beside it in a wide window and under
 it in a narrow one, the First above it and the other under it, or the forest behind it filling the
 window and the heatmap under it - in the First order, and both draw,

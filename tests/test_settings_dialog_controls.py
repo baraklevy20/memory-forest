@@ -250,15 +250,15 @@ class ForestTabTests(QtCase):
 
     def test_where_the_forest_shows(self):
         d = self.open_dialog()
-        f = d.forest
-        f.main_forest.buttons[False].click()
+        f = d.layout_tab
+        f.main_forest.click()
         f.deck_mode.buttons["own"].click()
         f.finished.click()
         done_saves(self, d, {"main_forest": False, "deck_forest_mode": "own", "finished_decks": False})
 
     def test_the_layout_picture_and_side(self):
         d = self.open_dialog()
-        lay = d.forest.layout_pick
+        lay = d.layout_tab.layout_pick
         self.assertEqual(lay.choice.currentData(), "under")
         self.assertFalse(lay.side.isEnabled())  # (nothing beside the list)
         for key in ("above", "behind"):
@@ -279,7 +279,7 @@ class ForestTabTests(QtCase):
 
     def test_background_puts_its_heatmap_in_firsts_place(self):
         d = self.open_dialog()
-        lay = d.forest.layout_pick
+        lay = d.layout_tab.layout_pick
         self.assertTrue(not lay.order.isHidden() and lay.heat.isHidden())  # (Under the list: First, no Heatmap)
         under = lay.choice.pictures["behind"].pixmap().toImage()
         lay.choice.buttons["behind"].click()
@@ -299,7 +299,7 @@ class ForestTabTests(QtCase):
 
     def test_the_layout_pictures_are_one_even_row_and_follow_the_side_and_on_top(self):
         d = self.open_dialog()
-        lay = d.forest.layout_pick
+        lay = d.layout_tab.layout_pick
         widths = {b.width() for b in lay.choice.buttons.values()}
         self.assertEqual(len(widths), 1)
         right = lay.choice.pictures["beside"].pixmap().toImage()
@@ -316,7 +316,7 @@ class ForestTabTests(QtCase):
 
     def test_cancel_puts_the_layout_back(self):
         d = self.open_dialog()
-        d.forest.layout_pick.choice.buttons["beside"].click()
+        d.layout_tab.layout_pick.choice.buttons["beside"].click()
         Q.let_save()
         self.assertEqual(Q.current()["layout"], "beside")  # (the deck list behind is the preview)
         self.cancel(d)
@@ -324,8 +324,8 @@ class ForestTabTests(QtCase):
 
     def test_the_heatmap_width_and_what_fills_it(self):
         d = self.open_dialog()
-        self.tab(d, "Heatmap")
-        h = d.heatmap
+        self.tab(d, "Layout")
+        h = d.layout_tab
         self.assertEqual((h.heat_width.currentData(), h.fill.currentData()), ("forest", "more"))
         h.heat_width.buttons["full"].click()
         h.fill.buttons["bigger"].click()
@@ -333,7 +333,7 @@ class ForestTabTests(QtCase):
 
     def test_the_heatmap_width_greys_out_with_the_heatmap(self):
         d = self.open_dialog({"calendar_width": "fixed"})
-        h = d.heatmap
+        h = d.layout_tab
         self.assertEqual(h.heat_width.currentData(), "fixed")
         h.calendar_main.setChecked(False)
         h.calendar_decks.setChecked(False)
@@ -342,7 +342,7 @@ class ForestTabTests(QtCase):
 
     def test_the_forest_width(self):
         d = self.open_dialog()
-        d.forest.max_width.setValue(1000)
+        d.layout_tab.max_width.setValue(1000)
         done_saves(self, d, {"max_width": 1000})
 
     def test_animation_off_stills_the_scenery_tiles(self):
@@ -386,8 +386,8 @@ class MovingTilesTests(QtCase):
 
     def test_the_phone_box_makes_and_takes_away_the_phones_deck_as_it_is_clicked(self):
         d = self.open_dialog()
-        d.forest.phone.click()
-        d.forest.phone.click()
+        d.layout_tab.phone.click()
+        d.layout_tab.phone.click()
         self.assertEqual(self.phone_calls, [True, False])
         done_saves(self, d, {})  # (not the add-on's config: the note in the collection is the switch)
 
@@ -397,20 +397,23 @@ class HeatmapTabTests(QtCase):
         d = self.open_dialog()
         h = d.heatmap
         h.week.buttons["sunday"].click()
-        h.calendar_main.click()
+        d.layout_tab.calendar_main.click()
         done_saves(self, d, {"calendar_week_start": "sunday", "calendar_main": False})
 
     def test_the_week_and_the_look_grey_out_with_the_heatmap_shown_nowhere(self):
         d = self.open_dialog()
         h = d.heatmap
-        h.calendar_main.click()
-        h.calendar_decks.click()
+        self.assertTrue(h.hidden_note.isHidden())
+        d.layout_tab.calendar_main.click()
+        d.layout_tab.calendar_decks.click()
         Q.settle()
+        self.assertFalse(h.hidden_note.isHidden())  # (why it is greyed, and where to turn it on)
         self.assertFalse(h.week.isEnabled())
         self.assertFalse(h.colours_group.isEnabled())
         self.assertFalse(h.tiles_group.isEnabled())
-        h.calendar_decks.click()
+        d.layout_tab.calendar_decks.click()
         Q.settle()
+        self.assertTrue(h.hidden_note.isHidden())
         self.assertTrue(h.week.isEnabled())
         self.assertTrue(h.colours_group.isEnabled())
 
@@ -806,9 +809,9 @@ class WhatsNewTests(QtCase):
         self.tags(settings=["animations", "planting_tooltip", "finished_decks"])
         d = self.open_dialog()
         tagged = pills(d.forest)
-        self.assertEqual(len(tagged), 3)
+        self.assertEqual((len(tagged), len(pills(d.layout_tab))), (2, 1))
         self.assertTrue(d.forest.planting.property("af_new"))
-        self.assertTrue(d.forest.finished.property("af_new"))
+        self.assertTrue(d.layout_tab.finished.property("af_new"))
         self.assertTrue(d.forest.animations.property("af_new"))
         self.assertEqual(pills(d.heatmap), [])
 
@@ -832,7 +835,7 @@ class WhatsNewTests(QtCase):
         i = d.tabs.indexOf(d.pages[d.heatmap])
         self.assertTrue(d.tabs.tabText(i).startswith("Heatmap "))
         self.assertTrue(d.tabs.tabBar().property("af_new_tab"))
-        self.assertNotIn("NEW", d.heatmap.layout_group.title.text())
+        self.assertNotIn("NEW", d.heatmap.days_group.title.text())
         for i in range(d.tabs.count()):  # (the pill stays put as the tabs change)
             d.tabs.setCurrentIndex(i)
             Q.settle()
@@ -870,7 +873,7 @@ class WhatsNewTests(QtCase):
     def test_a_notes_button_for_a_whole_new_tab_tags_its_name_not_a_group(self):
         d = self.open_dialog(focus="calendar")
         self.assertEqual(d.tab_key(), "heatmap")
-        self.assertNotIn("NEW", d.heatmap.layout_group.title.text())
+        self.assertNotIn("NEW", d.heatmap.days_group.title.text())
 
 
 class NatureCustomizeTests(QtCase):

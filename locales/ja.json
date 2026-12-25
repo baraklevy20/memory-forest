@@ -2922,6 +2922,10 @@
   "text": "ヒートマップ",
   "en": "Heatmap"
  },
+ "settings.dialog.layout": {
+  "text": "レイアウト",
+  "en": "Layout"
+ },
  "settings.dialog.put_the_settings_back_to_their": {
   "text": "設定を既定値に戻しますか？",
   "en": "Put the settings back to their defaults?"
@@ -2966,14 +2970,6 @@
   "text": "システムに従う",
   "en": "Follow system"
  },
- "settings.forest.forest_width": {
-  "text": "森の幅",
-  "en": "Forest width"
- },
- "settings.forest.layout": {
-  "text": "レイアウト",
-  "en": "Layout"
- },
  "settings.forest.main_screen": {
   "text": "メイン画面",
   "en": "Main screen"
@@ -3017,14 +3013,6 @@
  "settings.forest.show_my_forest_on_my_phone": {
   "text": "スマートフォンに森を表示",
   "en": "Show my forest on my phone"
- },
- "settings.forest.where_it_shows": {
-  "text": "表示場所",
-  "en": "Where it shows"
- },
- "settings.forest.your_forest": {
-  "text": "全体の森",
-  "en": "Your forest"
  },
  "settings.forest.your_forest_that_decks_trees_lit": {
   "text": "全体の森（そのデッキの木を強調）",
@@ -3074,9 +3062,17 @@
   "text": "色",
   "en": "Colours"
  },
- "settings.heatmap.deck_screens": {
-  "text": "デッキ画面",
-  "en": "Deck screens"
+ "settings.heatmap.counts_from": {
+  "text": "起点",
+  "en": "Counts from"
+ },
+ "settings.heatmap.days": {
+  "text": "日",
+  "en": "Days"
+ },
+ "settings.heatmap.days_a_week": {
+  "text": "週の日数",
+  "en": "Days a week"
  },
  "settings.heatmap.every_day": {
   "text": "毎日",
@@ -3109,14 +3105,6 @@
  "settings.heatmap.full_width": {
   "text": "全幅",
   "en": "Full width"
- },
- "settings.heatmap.layout": {
-  "text": "レイアウト",
-  "en": "Layout"
- },
- "settings.heatmap.main_screen": {
-  "text": "メイン画面",
-  "en": "Main screen"
  },
  "settings.heatmap.mon": {
   "text": "月",
@@ -3166,6 +3154,10 @@
   "text": "10 か月（日を大きくして幅を埋める）",
   "en": "Ten months, with bigger days to fill the width"
  },
+ "settings.heatmap.the_heatmap_is_hidden_show_it": {
+  "text": "ヒートマップは非表示です。「レイアウト」タブで表示できます。",
+  "en": "The heatmap is hidden. Show it on the Layout tab."
+ },
  "settings.heatmap.the_start_date": {
   "text": "開始日",
   "en": "The start date"
@@ -3209,14 +3201,6 @@
  "settings.heatmap.your_forests_start_date_is_set": {
   "text": "森の開始日は「デッキ」タブで設定します。",
   "en": "Your forest's start date is set on the Decks tab."
- },
- "settings.heatmap.your_streak_counts": {
-  "text": "連続記録の数え方",
-  "en": "Your streak counts"
- },
- "settings.heatmap.your_streak_counts_from": {
-  "text": "連続記録の起点",
-  "en": "Your streak counts from"
  },
  "settings.heatmap.your_systems_first_day_of_the": {
   "text": "システムの週の始まり",
@@ -3317,6 +3301,10 @@
  "settings.layout.above_the_list": {
   "text": "一覧の上",
   "en": "Above the list"
+ },
+ "settings.layout.around_the_deck_list": {
+  "text": "デッキ一覧のまわり",
+  "en": "Around the deck list"
  },
  "settings.layout.background": {
   "text": "背景",

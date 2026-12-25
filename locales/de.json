@@ -3053,6 +3053,10 @@
   "text": "Heatmap",
   "en": "Heatmap"
  },
+ "settings.dialog.layout": {
+  "text": "Anordnung",
+  "en": "Layout"
+ },
  "settings.dialog.put_the_settings_back_to_their": {
   "text": "Einstellungen auf die Standardwerte zurücksetzen?",
   "en": "Put the settings back to their defaults?"
@@ -3097,14 +3101,6 @@
   "text": "Wie Systemeinstellung",
   "en": "Follow system"
  },
- "settings.forest.forest_width": {
-  "text": "Waldbreite",
-  "en": "Forest width"
- },
- "settings.forest.layout": {
-  "text": "Anordnung",
-  "en": "Layout"
- },
  "settings.forest.main_screen": {
   "text": "Hauptbildschirm",
   "en": "Main screen"
@@ -3148,14 +3144,6 @@
  "settings.forest.show_my_forest_on_my_phone": {
   "text": "Meinen Wald auf dem Handy zeigen",
   "en": "Show my forest on my phone"
- },
- "settings.forest.where_it_shows": {
-  "text": "Wo er erscheint",
-  "en": "Where it shows"
- },
- "settings.forest.your_forest": {
-  "text": "Dein Wald",
-  "en": "Your forest"
  },
  "settings.forest.your_forest_that_decks_trees_lit": {
   "text": "Dein Wald, die Bäume des Stapels hervorgehoben",
@@ -3205,9 +3193,17 @@
   "text": "Farben",
   "en": "Colours"
  },
- "settings.heatmap.deck_screens": {
-  "text": "Stapelansichten",
-  "en": "Deck screens"
+ "settings.heatmap.counts_from": {
+  "text": "Zählt ab",
+  "en": "Counts from"
+ },
+ "settings.heatmap.days": {
+  "text": "Tage",
+  "en": "Days"
+ },
+ "settings.heatmap.days_a_week": {
+  "text": "Tage pro Woche",
+  "en": "Days a week"
  },
  "settings.heatmap.every_day": {
   "text": "Jeden Tag",
@@ -3240,14 +3236,6 @@
  "settings.heatmap.full_width": {
   "text": "Volle Breite",
   "en": "Full width"
- },
- "settings.heatmap.layout": {
-  "text": "Anordnung",
-  "en": "Layout"
- },
- "settings.heatmap.main_screen": {
-  "text": "Hauptbildschirm",
-  "en": "Main screen"
  },
  "settings.heatmap.mon": {
   "text": "Mo",
@@ -3297,6 +3285,10 @@
   "text": "Zehn Monate, mit größeren Tagen, die die Breite füllen",
   "en": "Ten months, with bigger days to fill the width"
  },
+ "settings.heatmap.the_heatmap_is_hidden_show_it": {
+  "text": "Die Heatmap ist ausgeblendet. Du kannst sie im Tab „Anordnung“ einblenden.",
+  "en": "The heatmap is hidden. Show it on the Layout tab."
+ },
  "settings.heatmap.the_start_date": {
   "text": "Dem Startdatum",
   "en": "The start date"
@@ -3340,14 +3332,6 @@
  "settings.heatmap.your_forests_start_date_is_set": {
   "text": "Das Startdatum deines Waldes legst du im Tab „Stapel“ fest.",
   "en": "Your forest's start date is set on the Decks tab."
- },
- "settings.heatmap.your_streak_counts": {
-  "text": "Deine Serie zählt",
-  "en": "Your streak counts"
- },
- "settings.heatmap.your_streak_counts_from": {
-  "text": "Deine Serie zählt ab",
-  "en": "Your streak counts from"
  },
  "settings.heatmap.your_systems_first_day_of_the": {
   "text": "Der erste Wochentag deines Systems",
@@ -3448,6 +3432,10 @@
  "settings.layout.above_the_list": {
   "text": "Über der Liste",
   "en": "Above the list"
+ },
+ "settings.layout.around_the_deck_list": {
+  "text": "Rund um die Stapelliste",
+  "en": "Around the deck list"
  },
  "settings.layout.background": {
   "text": "Hintergrund",

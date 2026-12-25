@@ -3053,6 +3053,10 @@
   "text": "Calendrier",
   "en": "Heatmap"
  },
+ "settings.dialog.layout": {
+  "text": "Disposition",
+  "en": "Layout"
+ },
  "settings.dialog.put_the_settings_back_to_their": {
   "text": "Rétablir les paramètres par défaut ?",
   "en": "Put the settings back to their defaults?"
@@ -3097,14 +3101,6 @@
   "text": "Selon le système",
   "en": "Follow system"
  },
- "settings.forest.forest_width": {
-  "text": "Largeur de la forêt",
-  "en": "Forest width"
- },
- "settings.forest.layout": {
-  "text": "Disposition",
-  "en": "Layout"
- },
  "settings.forest.main_screen": {
   "text": "Écran principal",
   "en": "Main screen"
@@ -3148,14 +3144,6 @@
  "settings.forest.show_my_forest_on_my_phone": {
   "text": "Afficher ma forêt sur mon téléphone",
   "en": "Show my forest on my phone"
- },
- "settings.forest.where_it_shows": {
-  "text": "Où elle s’affiche",
-  "en": "Where it shows"
- },
- "settings.forest.your_forest": {
-  "text": "Votre forêt",
-  "en": "Your forest"
  },
  "settings.forest.your_forest_that_decks_trees_lit": {
   "text": "Votre forêt, avec les arbres du paquet en évidence",
@@ -3205,9 +3193,17 @@
   "text": "Couleurs",
   "en": "Colours"
  },
- "settings.heatmap.deck_screens": {
-  "text": "Écrans de paquet",
-  "en": "Deck screens"
+ "settings.heatmap.counts_from": {
+  "text": "Part de",
+  "en": "Counts from"
+ },
+ "settings.heatmap.days": {
+  "text": "Jours",
+  "en": "Days"
+ },
+ "settings.heatmap.days_a_week": {
+  "text": "Jours par semaine",
+  "en": "Days a week"
  },
  "settings.heatmap.every_day": {
   "text": "Tous les jours",
@@ -3240,14 +3236,6 @@
  "settings.heatmap.full_width": {
   "text": "Pleine largeur",
   "en": "Full width"
- },
- "settings.heatmap.layout": {
-  "text": "Disposition",
-  "en": "Layout"
- },
- "settings.heatmap.main_screen": {
-  "text": "Écran principal",
-  "en": "Main screen"
  },
  "settings.heatmap.mon": {
   "text": "Lun.",
@@ -3297,6 +3285,10 @@
   "text": "Dix mois, avec des jours plus grands pour remplir la largeur",
   "en": "Ten months, with bigger days to fill the width"
  },
+ "settings.heatmap.the_heatmap_is_hidden_show_it": {
+  "text": "Le calendrier est masqué. Affichez-le dans l’onglet Disposition.",
+  "en": "The heatmap is hidden. Show it on the Layout tab."
+ },
  "settings.heatmap.the_start_date": {
   "text": "La date de début",
   "en": "The start date"
@@ -3340,14 +3332,6 @@
  "settings.heatmap.your_forests_start_date_is_set": {
   "text": "La date de début de votre forêt se règle dans l’onglet Paquets.",
   "en": "Your forest's start date is set on the Decks tab."
- },
- "settings.heatmap.your_streak_counts": {
-  "text": "Votre série compte",
-  "en": "Your streak counts"
- },
- "settings.heatmap.your_streak_counts_from": {
-  "text": "Votre série part de",
-  "en": "Your streak counts from"
  },
  "settings.heatmap.your_systems_first_day_of_the": {
   "text": "Le premier jour de la semaine de votre système",
@@ -3448,6 +3432,10 @@
  "settings.layout.above_the_list": {
   "text": "Au-dessus de la liste",
   "en": "Above the list"
+ },
+ "settings.layout.around_the_deck_list": {
+  "text": "Autour de la liste des paquets",
+  "en": "Around the deck list"
  },
  "settings.layout.background": {
   "text": "Arrière-plan",

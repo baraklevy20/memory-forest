@@ -3184,6 +3184,10 @@
   "text": "מפת חום",
   "en": "Heatmap"
  },
+ "settings.dialog.layout": {
+  "text": "פריסה",
+  "en": "Layout"
+ },
  "settings.dialog.put_the_settings_back_to_their": {
   "text": "להחזיר את ההגדרות לברירות המחדל?",
   "en": "Put the settings back to their defaults?"
@@ -3228,14 +3232,6 @@
   "text": "לפי המערכת",
   "en": "Follow system"
  },
- "settings.forest.forest_width": {
-  "text": "רוחב היער",
-  "en": "Forest width"
- },
- "settings.forest.layout": {
-  "text": "פריסה",
-  "en": "Layout"
- },
  "settings.forest.main_screen": {
   "text": "מסך ראשי",
   "en": "Main screen"
@@ -3279,14 +3275,6 @@
  "settings.forest.show_my_forest_on_my_phone": {
   "text": "להציג את היער שלי בטלפון שלי",
   "en": "Show my forest on my phone"
- },
- "settings.forest.where_it_shows": {
-  "text": "איפה הוא מוצג",
-  "en": "Where it shows"
- },
- "settings.forest.your_forest": {
-  "text": "היער שלך",
-  "en": "Your forest"
  },
  "settings.forest.your_forest_that_decks_trees_lit": {
   "text": "היער שלך, עם העצים של החפיסה מוארים",
@@ -3336,9 +3324,17 @@
   "text": "צבעים",
   "en": "Colours"
  },
- "settings.heatmap.deck_screens": {
-  "text": "מסכי החפיסות",
-  "en": "Deck screens"
+ "settings.heatmap.counts_from": {
+  "text": "נספר מ־",
+  "en": "Counts from"
+ },
+ "settings.heatmap.days": {
+  "text": "ימים",
+  "en": "Days"
+ },
+ "settings.heatmap.days_a_week": {
+  "text": "ימים בשבוע",
+  "en": "Days a week"
  },
  "settings.heatmap.every_day": {
   "text": "כל יום",
@@ -3371,14 +3367,6 @@
  "settings.heatmap.full_width": {
   "text": "רוחב מלא",
   "en": "Full width"
- },
- "settings.heatmap.layout": {
-  "text": "פריסה",
-  "en": "Layout"
- },
- "settings.heatmap.main_screen": {
-  "text": "מסך ראשי",
-  "en": "Main screen"
  },
  "settings.heatmap.mon": {
   "text": "ב׳",
@@ -3428,6 +3416,10 @@
   "text": "עשרה חודשים, עם ימים גדולים יותר שממלאים את הרוחב",
   "en": "Ten months, with bigger days to fill the width"
  },
+ "settings.heatmap.the_heatmap_is_hidden_show_it": {
+  "text": "מפת החום מוסתרת. אפשר להציג אותה בלשונית \"פריסה\".",
+  "en": "The heatmap is hidden. Show it on the Layout tab."
+ },
  "settings.heatmap.the_start_date": {
   "text": "תאריך ההתחלה",
   "en": "The start date"
@@ -3471,14 +3463,6 @@
  "settings.heatmap.your_forests_start_date_is_set": {
   "text": "את תאריך ההתחלה של היער קובעים בלשונית \"חפיסות\".",
   "en": "Your forest's start date is set on the Decks tab."
- },
- "settings.heatmap.your_streak_counts": {
-  "text": "הרצף שלך נספר",
-  "en": "Your streak counts"
- },
- "settings.heatmap.your_streak_counts_from": {
-  "text": "תחילת הרצף",
-  "en": "Your streak counts from"
  },
  "settings.heatmap.your_systems_first_day_of_the": {
   "text": "היום הראשון בשבוע לפי המערכת",
@@ -3579,6 +3563,10 @@
  "settings.layout.above_the_list": {
   "text": "מעל הרשימה",
   "en": "Above the list"
+ },
+ "settings.layout.around_the_deck_list": {
+  "text": "סביב רשימת החפיסות",
+  "en": "Around the deck list"
  },
  "settings.layout.background": {
   "text": "רקע",

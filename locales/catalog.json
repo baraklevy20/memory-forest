@@ -3423,6 +3423,12 @@
    "settings/dialog.py"
   ]
  },
+ "settings.dialog.layout": {
+  "web": false,
+  "where": [
+   "settings/dialog.py"
+  ]
+ },
  "settings.dialog.put_the_settings_back_to_their": {
   "web": false,
   "where": [
@@ -3456,13 +3462,13 @@
  "settings.forest.a_forest_of_that_decks_own": {
   "web": false,
   "where": [
-   "settings/forest_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.forest.adds_a_memory_forest_deck_with": {
   "web": false,
   "where": [
-   "settings/forest_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.forest.animate_the_forest": {
@@ -3474,13 +3480,13 @@
  "settings.forest.covers_the_forest_and_the_heatmap": {
   "web": false,
   "where": [
-   "settings/forest_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.forest.deck_screens": {
   "web": false,
   "where": [
-   "settings/forest_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.forest.follow_system": {
@@ -3489,22 +3495,10 @@
    "settings/forest_tab.py"
   ]
  },
- "settings.forest.forest_width": {
-  "web": false,
-  "where": [
-   "settings/forest_tab.py"
-  ]
- },
- "settings.forest.layout": {
-  "web": false,
-  "where": [
-   "settings/forest_tab.py"
-  ]
- },
  "settings.forest.main_screen": {
   "web": false,
   "where": [
-   "settings/forest_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.forest.motion_and_messages": {
@@ -3522,7 +3516,7 @@
  "settings.forest.no_forest": {
   "web": false,
   "where": [
-   "settings/forest_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.forest.off": {
@@ -3540,19 +3534,19 @@
  "settings.forest.on_finished_decks_too": {
   "web": false,
   "where": [
-   "settings/forest_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.forest.on_your_phone": {
   "web": false,
   "where": [
-   "settings/forest_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.forest.px": {
   "web": false,
   "where": [
-   "settings/forest_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.forest.show_a_message_when_todays_tree": {
@@ -3564,25 +3558,13 @@
  "settings.forest.show_my_forest_on_my_phone": {
   "web": false,
   "where": [
-   "settings/forest_tab.py"
-  ]
- },
- "settings.forest.where_it_shows": {
-  "web": false,
-  "where": [
-   "settings/forest_tab.py"
-  ]
- },
- "settings.forest.your_forest": {
-  "web": false,
-  "where": [
-   "settings/forest_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.forest.your_forest_that_decks_trees_lit": {
   "web": false,
   "where": [
-   "settings/forest_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.5_days_a_week": {
@@ -3594,7 +3576,7 @@
  "settings.heatmap.680_px_or_less_where_there": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.6_days_a_week": {
@@ -3606,13 +3588,13 @@
  "settings.heatmap.85_of_the_forests_width": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.85_of_the_room_it_has": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.a_day_off_keeps_your_streak": {
@@ -3636,13 +3618,13 @@
  "settings.heatmap.bigger_days": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.by_year_and_streak_always_fit": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.colours": {
@@ -3651,7 +3633,19 @@
    "settings/heatmap_tab.py"
   ]
  },
- "settings.heatmap.deck_screens": {
+ "settings.heatmap.counts_from": {
+  "web": false,
+  "where": [
+   "settings/heatmap_tab.py"
+  ]
+ },
+ "settings.heatmap.days": {
+  "web": false,
+  "where": [
+   "settings/heatmap_tab.py"
+  ]
+ },
+ "settings.heatmap.days_a_week": {
   "web": false,
   "where": [
    "settings/heatmap_tab.py"
@@ -3666,25 +3660,25 @@
  "settings.heatmap.every_day_the_same_size_a": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.fill_it_with": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.fixed": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.follow_the_forest": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.fri": {
@@ -3702,19 +3696,7 @@
  "settings.heatmap.full_width": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
-  ]
- },
- "settings.heatmap.layout": {
-  "web": false,
-  "where": [
-   "settings/heatmap_tab.py"
-  ]
- },
- "settings.heatmap.main_screen": {
-  "web": false,
-  "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.mon": {
@@ -3732,7 +3714,7 @@
  "settings.heatmap.more_months": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.sat": {
@@ -3750,7 +3732,7 @@
  "settings.heatmap.show_on": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.show_the_reviews_from_before_your": {
@@ -3784,6 +3766,12 @@
   ]
  },
  "settings.heatmap.ten_months_with_bigger_days_to": {
+  "web": false,
+  "where": [
+   "settings/layout_tab.py"
+  ]
+ },
+ "settings.heatmap.the_heatmap_is_hidden_show_it": {
   "web": false,
   "where": [
    "settings/heatmap_tab.py"
@@ -3840,7 +3828,7 @@
  "settings.heatmap.width": {
   "web": false,
   "where": [
-   "settings/heatmap_tab.py"
+   "settings/layout_tab.py"
   ]
  },
  "settings.heatmap.your_first_review": {
@@ -3850,18 +3838,6 @@
   ]
  },
  "settings.heatmap.your_forests_start_date_is_set": {
-  "web": false,
-  "where": [
-   "settings/heatmap_tab.py"
-  ]
- },
- "settings.heatmap.your_streak_counts": {
-  "web": false,
-  "where": [
-   "settings/heatmap_tab.py"
-  ]
- },
- "settings.heatmap.your_streak_counts_from": {
   "web": false,
   "where": [
    "settings/heatmap_tab.py"
@@ -4017,6 +3993,12 @@
    "settings/layout_picker.py"
   ]
  },
+ "settings.layout.around_the_deck_list": {
+  "web": false,
+  "where": [
+   "settings/layout_tab.py"
+  ]
+ },
  "settings.layout.background": {
   "web": false,
   "where": [
@@ -4044,13 +4026,15 @@
  "settings.layout.forest": {
   "web": false,
   "where": [
-   "settings/layout_picker.py"
+   "settings/layout_picker.py",
+   "settings/layout_tab.py"
   ]
  },
  "settings.layout.heatmap": {
   "web": false,
   "where": [
-   "settings/layout_picker.py"
+   "settings/layout_picker.py",
+   "settings/layout_tab.py"
   ]
  },
  "settings.layout.left": {

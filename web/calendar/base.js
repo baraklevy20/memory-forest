@@ -60,7 +60,7 @@ const TILE_VARIANTS = 4;
 const TILE_FACE = TILE - 1;  // a tile's face: all but its last row and column (a plain tile's edge, a scenery's own tile's gap)
 const DAY_MS = 86400000;
 const MONTHS_SHOWN = 10, MONTHS_MIN = 3, MONTHS_MOST = 24, TODAY_AT = 0.7;  // Timeline: ten months at its own size, more or fewer as its room holds; this month this far along
-// the heatmap's size (Heatmap tab: Width and Fill it with; cal.size {width, fill}), 2026-10-20.
+// the heatmap's size (Layout tab: Width and Fill it with; cal.size {width, fill}), 2026-10-20.
 // Width: fixed (FIXED_W), following the forest (85% of it, the default), or full (85% of the room
 // its place has), never wider than that room, and in its middle; By year always fits its year to it. Fill it with, for
 // Timeline: More months (the default): a day DAY_K times its pixels everywhere (about 12 css px, ten

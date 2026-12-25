@@ -1,6 +1,5 @@
-"""The Forest tab: how the forest behaves and where it shows - what plants a tree, Nature, the screens it is on,
-motion and the planting message, and the forest on your phone. The heatmap under it has a tab
-of its own (heatmap_tab.py)."""
+"""The Forest tab: how the forest behaves - what plants a tree, Nature, motion and the planting message.
+Where it shows is the Layout tab's (layout_tab.py)."""
 
 from __future__ import annotations
 
@@ -25,7 +24,6 @@ from aqt.qt import (
     QRect,
     QRectF,
     QSize,
-    QSpinBox,
     Qt,
     QVBoxLayout,
     QWidget,
@@ -44,22 +42,12 @@ from ..events import (
     own_rules,
 )
 from ..i18n import N_, t, tn, tx
-from ..phone_note import phone_on
-from ..state import (
-    ANIMATION_VALUES,
-    MAX_WIDTH_DEFAULT,
-    MAX_WIDTH_MAX,
-    MAX_WIDTH_MIN,
-    animation_mode,
-    shows_on_deck_list,
-    shows_on_finished,
-)
-from .layout_picker import LayoutControls
+from ..state import ANIMATION_VALUES, animation_mode
 from .nature_page import NaturePage
 from .palette import color
 from .planting_group import PlantingChoice
 from .scenery_picker import NAME_FONT, NAME_PAD, RING, TILE_RADIUS
-from .widgets import Choice, Link, Tab, bidi, form, group, hint, leading, resize_with
+from .widgets import Choice, Link, Tab, bidi, form, group, leading, resize_with
 
 NATURE_ICONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nature")
 # Nature's levels as picture tiles, each what that level does to a forest over the days: the real
@@ -74,22 +62,10 @@ NATURE_SHADE_H, NATURE_SHADE_ALPHA = 0.4, 150
 # system with Anki's Reduce motion on), the moment that tells the most, in ms from the start:
 # the fire at its height, the crater, the pond
 NATURE_STILL_MS = {"peaceful": 8000, "wild": 4800, "merciless": 4600}
-# what "On finished decks too" covers: both, so it is never greyed out by the Heatmap tab's deck screens
-# (SETTINGS_GUIDELINES.md: one tab's control never changes another's)
-FINISHED_NOTE = N_("settings.forest.covers_the_forest_and_the_heatmap")
-# (one line: SETTINGS_GUIDELINES.md)
-PHONE_NOTE = N_("settings.forest.adds_a_memory_forest_deck_with")
 ANIMATION_OPTIONS = [("on", N_("settings.forest.on")), ("off", N_("settings.forest.off")),
                      ("system", N_("settings.forest.follow_system"))]
-# where the forest shows: the same "No forest" in both, so the two rows read alike
-MAIN_OPTIONS = [(True, N_("settings.forest.your_forest")), (False, N_("settings.forest.no_forest"))]
-DECK_OPTIONS = [("highlight", N_("settings.forest.your_forest_that_decks_trees_lit")), ("own", N_("settings.forest.a_forest_of_that_decks_own")),
-                ("off", N_("settings.forest.no_forest"))]
-# points between two fields sharing a row (the deck screens' forest and "On finished decks too",
-# the heatmap's two screens), so the tab grows no taller (SETTINGS_GUIDELINES.md)
+# points between two fields sharing a row, so a tab grows no taller (SETTINGS_GUIDELINES.md)
 CALENDAR_GAP = 24
-WIDTH_STEP = 50
-WIDTH_BOX_W = 110
 
 
 def shown(options) -> list:
@@ -294,13 +270,12 @@ FOOT_GAP = 16  # points: between Customize Nature and the box beside it
 
 
 class ForestTab(Tab):
-    def __init__(self, cfg: dict, on_phone, phone_was: bool | None = None):
+    def __init__(self, cfg: dict):
         super().__init__()
         self._changed = None  # the dialog's, once connected
         self.planting_rule = PlantingChoice(cfg)  # what plants a tree
         self.short_days = QCheckBox(t("settings.planting.a_day_under_my_minimum_counts"))
         self.short_days.setChecked(cfg.get("plant_minimum_nature", False) not in tree_rule.OFF_VALUES)
-        self.on_phone = on_phone  # makes or takes away the phone's deck (actions.phone_switched)
         self.nature = NatureTiles(nature_level(cfg.get("nature")))
         # Customize, in the tiles' place while open (as the scenery's is): what the level brings, changed
         self.nature_page = NaturePage(self.nature.currentData(), cfg.get("nature_custom"), lambda: self.show_nature_page(False),
@@ -312,29 +287,10 @@ class ForestTab(Tab):
         self.nature_note.setWordWrap(True)
         self.nature_note.setAlignment(leading() | Qt.AlignmentFlag.AlignTop)  # (its room fits the longest level)
         self.nature_note.installEventFilter(self)
-        self.main_forest = Choice(shown(MAIN_OPTIONS), shows_on_deck_list(cfg), True)
-        self.deck_mode = Choice(shown(DECK_OPTIONS), cfg.get("deck_forest_mode", "highlight"), "highlight", vertical=True)
-        # the deck screens' forest and heatmap on a deck you have finished too (Anki's
-        # congratulations page), beside their choice
-        self.finished = QCheckBox(t("settings.forest.on_finished_decks_too"))
-        self.finished.setChecked(shows_on_finished(cfg))
-        self.max_width = QSpinBox(); self.max_width.setRange(MAX_WIDTH_MIN, MAX_WIDTH_MAX); self.max_width.setSingleStep(WIDTH_STEP); self.max_width.setSuffix(t("settings.forest.px"))
-        self.max_width.setMaximumWidth(WIDTH_BOX_W)
-        try:
-            self.max_width.setValue(int(cfg.get("max_width", MAX_WIDTH_DEFAULT)))
-        except (TypeError, ValueError):
-            self.max_width.setValue(MAX_WIDTH_DEFAULT)
         # On, Off, or Follow system (still while the system asks for reduced motion)
         self.animations = Choice(shown(ANIMATION_OPTIONS), animation_mode(cfg), "on")
         self.planting = QCheckBox(t("settings.forest.show_a_message_when_todays_tree"))
         self.planting.setChecked(bool(cfg.get("planting_tooltip", True)))
-        self.phone = QCheckBox(t("settings.forest.show_my_forest_on_my_phone"))
-        # not the add-on config's: whether the collection holds the note that takes the forest
-        # to your phone (phone.py), made or taken away as it is ticked, and put back on Cancel -
-        # as it was when the first of the dialogs opened, after Restore defaults reopened it
-        self.phone_was = phone_on() if phone_was is None else phone_was
-        self.phone.setChecked(phone_on())
-        self.phone.toggled.connect(self.on_phone)
 
         # the levels as picture tiles, what the chosen one does under them and the way to Customize;
         # or Customize in their place, the group as tall as the one in view
@@ -352,31 +308,11 @@ class ForestTab(Tab):
         nv = QVBoxLayout()
         nv.addWidget(self.nature_tiles)
         nv.addWidget(self.nature_page)
-        where = form()
-        # where the forest and the heatmap sit round the deck list: first, the row people look for
-        # here (layout_picker.py)
-        self.layout_pick = LayoutControls(cfg)
-        where.addRow(t("settings.forest.layout"), self.layout_pick.box)
-        self.layout_label = where.labelForField(self.layout_pick.box)  # (a note's NEW goes on it: news_targets)
-        where.addRow(t("settings.forest.main_screen"), self.main_forest)
-        finished = QWidget()  # (the box with its hint just under it, as heatmap_tab.with_hint has them)
-        fv = QVBoxLayout(finished)
-        fv.setContentsMargins(0, 0, 0, 0)
-        fv.setSpacing(4)
-        fv.addWidget(self.finished)
-        note = hint(tx(FINISHED_NOTE))
-        note.setWordWrap(False)  # (one short line: wrapped, it took the box's width and broke in two)
-        fv.addWidget(note)
-        where.addRow(t("settings.forest.deck_screens"), beside(self.deck_mode, finished, top=True))
-        where.addRow(t("settings.forest.forest_width"), self.max_width)
         motion = QVBoxLayout()
         animate = form()
         # (the planting message beside it, on one row: room for Nature's moving picture)
         animate.addRow(t("settings.forest.animate_the_forest"), beside(self.animations, self.planting))
         motion.addLayout(animate)
-        pv = QVBoxLayout()
-        pv.addWidget(self.phone)
-        pv.addWidget(hint(tx(PHONE_NOTE)))
         v = QVBoxLayout(self)
         plant = QVBoxLayout()
         plant.addWidget(self.planting_rule)
@@ -384,9 +320,7 @@ class ForestTab(Tab):
         v.addWidget(self.planting_group)
         self.nature_group = group(t("settings.forest.nature"), nv)
         v.addWidget(self.nature_group)
-        v.addWidget(group(t("settings.forest.where_it_shows"), where))
         v.addWidget(group(t("settings.forest.motion_and_messages"), motion))
-        v.addWidget(group(t("settings.forest.on_your_phone"), pv))
         v.addStretch(1)
         self.nature_page.setVisible(False)  # (it always opens on the tiles; hidden once in a layout)
 
@@ -405,28 +339,17 @@ class ForestTab(Tab):
     def customizing_nature(self) -> bool:
         return self.nature_page.isVisibleTo(self)
 
-    def put_phone_back(self) -> None:
-        """Cancel puts the phone setting back as the dialog found it, as it does the add-on
-        config."""
-        if phone_on() != self.phone_was:
-            self.on_phone(self.phone_was)
-
     def news_targets(self) -> dict:
         """The settings here a note can point at (news.py): key -> (widget, name)."""
         return {"plant_by": (self.planting_group.title, "Planting"), "plant_minimum_nature": (self.short_days, "A day under the minimum"),
-                "nature": (self.nature_group.title, "Nature"), "main_forest": (self.main_forest, "Main screen"),
-                "deck_forest_mode": (self.deck_mode, "Deck screens"), "finished_decks": (self.finished, "On finished decks too"),
-                "max_width": (self.max_width, "Forest width"), "layout": (self.layout_label, "Layout"),
+                "nature": (self.nature_group.title, "Nature"),
                 "animations": (self.animations, "Animate the forest"), "planting_tooltip": (self.planting, "The planting message"),
-                "phone": (self.phone, "Your forest on your phone"), "nature_custom": (self.nature_link, "Customize Nature")}
+                "nature_custom": (self.nature_link, "Customize Nature")}
 
     def connect(self, changed) -> None:
-        for choice in (self.animations, self.main_forest, self.deck_mode):
-            choice.on_change(changed)
-        self.max_width.valueChanged.connect(changed)
-        self.layout_pick.on_change(changed)
+        self.animations.on_change(changed)
         self.planting_rule.connect(changed)
-        for box in (self.planting, self.phone, self.finished, self.short_days):
+        for box in (self.planting, self.short_days):
             box.toggled.connect(changed)
         self.nature.on_change(changed)
         self._changed = changed
@@ -483,9 +406,4 @@ class ForestTab(Tab):
             "plant_minimum_nature": self.short_days.isChecked(),
             "nature": self.nature.currentData(),
             "nature_custom": self.nature_page.custom(),
-            "main_forest": self.main_forest.currentData(),
-            "deck_forest_mode": self.deck_mode.currentData(),
-            "finished_decks": self.finished.isChecked(),
-            "max_width": self.max_width.value(),
-            **self.layout_pick.values(),
         }

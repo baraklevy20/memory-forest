@@ -1,45 +1,33 @@
 """The Heatmap tab: the study heatmap under the forest, on one page. First its look, what people
 change most: whose colours its days take and its style (heatmap_look.py, chosen by eye:
-settings/heatmap_look.py); then the screens it shows on and the day its weeks start on; under
-Streak, how many days a week it counts; under Start date, the reviews from before the forest's start
-date and where your streak counts from. Its view (Timeline | By year | Streak) is the switch on the heatmap.
-Without a start date (Decks tab) the earlier reviews and the streak's start change nothing, so they
-are never greyed out for it: a hint says so. What the shades go by is the toggle on the heatmap
-itself, not repeated here."""
+settings/heatmap_look.py); then its days (the day its weeks start on, the reviews from before the
+forest's start date) and its streak (how many days a week it counts, and where from). Which screens
+it is on and its width are the Layout tab's; its view (Timeline | By year | Streak) is the switch on
+the heatmap. Without a start date (Decks tab) the earlier reviews and the streak's start change
+nothing, so they are never greyed out for it: a hint says so. What the shades go by is the toggle on
+the heatmap itself, not repeated here."""
 
 from __future__ import annotations
 
-from aqt.qt import QCheckBox, QLabel, QVBoxLayout, QWidget
+from aqt.qt import QCheckBox, QVBoxLayout
 
 from ..i18n import N_, t, tx
 from ..payload import week_start_day
 from ..scope import anki_today
 from ..state import (
     STREAK_WEEKS,
-    calendar_fill,
-    calendar_on,
-    calendar_width,
     shows_record,
     streak_from_start,
     streak_week,
     streak_week_since,
     week_start,
 )
-from .forest_tab import beside, shown
+from .forest_tab import shown
 from .heatmap_look import LookControls
-from .widgets import Choice, JoinedChoice, Tab, form, group, hint
+from .widgets import Choice, JoinedChoice, Tab, form, group, hint, tips, with_hint
 
-# its width (state.CALENDAR_WIDTHS) and what fills it (state.CALENDAR_FILLS)
-WIDTH_OPTIONS = [("fixed", N_("settings.heatmap.fixed")), ("forest", N_("settings.heatmap.follow_the_forest")),
-                 ("full", N_("settings.heatmap.full_width"))]
-WIDTH_TIPS = {"fixed": N_("settings.heatmap.680_px_or_less_where_there"),
-              "forest": N_("settings.heatmap.85_of_the_forests_width"),
-              "full": N_("settings.heatmap.85_of_the_room_it_has")}
-FILL_OPTIONS = [("more", N_("settings.heatmap.more_months")), ("bigger", N_("settings.heatmap.bigger_days"))]
-FILL_TIPS = {"more": N_("settings.heatmap.every_day_the_same_size_a"),
-             "bigger": N_("settings.heatmap.ten_months_with_bigger_days_to")}
-# (Fill it with is the Timeline's: never greyed out, as the view is switched on the heatmap itself)
-FILL_NOTE = N_("settings.heatmap.by_year_and_streak_always_fit")
+# shown nowhere, the tab is greyed out: why, and where to turn it on
+HIDDEN_NOTE = N_("settings.heatmap.the_heatmap_is_hidden_show_it")
 # the day its weeks start on
 WEEK_OPTIONS = [("system", N_("settings.heatmap.auto")), ("monday", N_("settings.heatmap.mon")),
                 ("sunday", N_("settings.heatmap.sun")), ("saturday", N_("settings.heatmap.sat"))]
@@ -62,25 +50,6 @@ STREAK_WEEK_OPTIONS = [(7, N_("settings.heatmap.every_day")), (6, N_("settings.h
                        (5, N_("settings.heatmap.5_days_a_week"))]
 # (one line: SETTINGS_GUIDELINES.md)
 STREAK_WEEK_NOTE = N_("settings.heatmap.a_day_off_keeps_your_streak")
-HINT_GAP = 4  # (between a field and its hint)
-
-
-def tips(texts: dict) -> dict:
-    """Tooltips in the reader's language (marked with N_)."""
-    return {k: tx(tip) for k, tip in texts.items()}
-
-
-def with_hint(field, text: str) -> QWidget:
-    """`field` with its hint just under it, as one field of a form row: a hint in a row of its own
-    took a form's row spacing and a wrapped label's room, a big gap under one line."""
-    box = QWidget()
-    v = QVBoxLayout(box)
-    v.setContentsMargins(0, 0, 0, 0)
-    v.setSpacing(HINT_GAP)
-    v.addWidget(field)
-    v.addWidget(hint(text))
-    return box
-
 
 class WeekChoice(JoinedChoice):
     """The day the heatmap's weeks start on, as a row of joined buttons: Auto (the system's),
@@ -101,15 +70,9 @@ class WeekChoice(JoinedChoice):
 class HeatmapTab(Tab):
     def __init__(self, cfg: dict):
         super().__init__()
-        # under the forest or without it: on which screens
-        self.calendar_main = QCheckBox(t("settings.heatmap.main_screen"))
-        self.calendar_main.setChecked(calendar_on("main", cfg))
-        self.calendar_decks = QCheckBox(t("settings.heatmap.deck_screens"))
-        self.calendar_decks.setChecked(calendar_on("decks", cfg))
+        self._shown = True  # (on some screen, the Layout tab: shown_on)
+        self.hidden_note = hint(tx(HIDDEN_NOTE))
         self.week = WeekChoice(week_start(cfg))
-        self.heat_width = JoinedChoice(shown(WIDTH_OPTIONS), calendar_width(cfg), "forest", tips(WIDTH_TIPS))
-        self.fill = JoinedChoice(shown(FILL_OPTIONS), calendar_fill(cfg), "more", tips(FILL_TIPS))
-        self.fill_label = QLabel(t("settings.heatmap.fill_it_with"))
         # the reviews from before the forest's start date, in the heatmap all the same
         self.record = QCheckBox(t("settings.heatmap.show_the_reviews_from_before_your"))
         self.record.setChecked(shows_record(cfg))
@@ -121,45 +84,33 @@ class HeatmapTab(Tab):
         self.streak_week = Choice(shown(STREAK_WEEK_OPTIONS), streak_week(cfg), 7)
         self.week_was = (self.streak_week.currentData(), streak_week_since(cfg))
 
-        # (where it shows: Layout's first row, not a group of one row: the tab was taller than a
-        # 720-pixel screen has room for, and the Look line at its foot went out of sight)
-        # (two groups named for what they hold, not one "Settings": what the heatmap shows, and how
-        # the streak counts, rest days and the start date's say in it)
-        layout = self.layout_form = form()
-        layout.addRow(t("settings.heatmap.show_on"), beside(self.calendar_main, self.calendar_decks))
-        # (Width with what fills it on one row: two parts of one size, each a word or two)
-        self.width_row = beside(self.heat_width, self.fill_label, self.fill)
-        width_box = self.width_box = QWidget()  # (the row with its hint just under it: with_hint, for a row of two)
-        wv = QVBoxLayout(width_box)
-        wv.setContentsMargins(0, 0, 0, 0)
-        wv.setSpacing(HINT_GAP)
-        wv.addLayout(self.width_row)
-        wv.addWidget(hint(tx(FILL_NOTE)))
-        layout.addRow(t("settings.heatmap.width"), width_box)
-        layout.addRow(t("settings.heatmap.week_starts_on"), self.week)
-        layout.addRow("", self.record)  # (in the fields' column, as every other field of the tab)
+        days = self.days_form = form()
+        days.addRow(t("settings.heatmap.week_starts_on"), self.week)
+        days.addRow("", self.record)  # (in the fields' column, as every other field of the tab)
         streak = self.start_form = form()
-        streak.addRow(t("settings.heatmap.your_streak_counts"), with_hint(self.streak_week, tx(STREAK_WEEK_NOTE)))
+        streak.addRow(t("settings.heatmap.days_a_week"), with_hint(self.streak_week, tx(STREAK_WEEK_NOTE)))
         # (its hint just under it, in the fields' column, as the days a week have theirs)
         self.streak_from_box = with_hint(self.streak_from, tx(START_NOTE))
-        streak.addRow(t("settings.heatmap.your_streak_counts_from"), self.streak_from_box)
+        streak.addRow(t("settings.heatmap.counts_from"), self.streak_from_box)
         # (the groups' fields start on one line: one fixed width, which a NEW tag on any of them
         # grows for all, whats_new._tag_label)
-        labels = [f.itemAt(r, f.ItemRole.LabelRole).widget() for f in (layout, streak) for r in range(f.rowCount())
+        labels = [f.itemAt(r, f.ItemRole.LabelRole).widget() for f in (days, streak) for r in range(f.rowCount())
                   if f.itemAt(r, f.ItemRole.LabelRole) and f.itemAt(r, f.ItemRole.LabelRole).widget()]
         widest = max(label.sizeHint().width() for label in labels)
         for label in labels:
             label.setFixedWidth(widest)
         # its look first, what people change most: whose colours (Scenery, the ready ramps, your
-        # own) and its style; then where it shows, its weeks, the streak and the start date
+        # own) and its style; then its days and the streak
         self.look = LookControls(cfg)
         v = QVBoxLayout(self)
+        v.addWidget(self.hidden_note)
+        self.hidden_note.setVisible(False)
         self.colours_group = group(t("settings.heatmap.colours"), self.look.colours)
         v.addWidget(self.colours_group)
         self.tiles_group = group(t("settings.heatmap.style"), self.look.tiles_box)
         v.addWidget(self.tiles_group)
-        self.layout_group = group(t("settings.heatmap.layout"), layout)
-        v.addWidget(self.layout_group)
+        self.days_group = group(t("settings.heatmap.days"), days)
+        v.addWidget(self.days_group)
         v.addWidget(group(t("settings.heatmap.streak"), streak))
         v.addStretch(1)  # (in a taller window the groups keep together, the room left under them)
 
@@ -168,24 +119,27 @@ class HeatmapTab(Tab):
 
     def news_targets(self) -> dict:
         """The settings here a note can point at (news.py): key -> (widget, name)."""
-        return {"calendar": (self.layout_group.title, "Study heatmap"),
-                "streak_from_start": (self.streak_from, "Your streak counts from"),
-                "streak_week": (self.streak_week, "Your streak counts"),
+        return {"calendar": (self.days_group.title, "Study heatmap"),
+                "streak_from_start": (self.streak_from, "Streak: Counts from"),
+                "streak_week": (self.streak_week, "Streak: Days a week"),
                 "calendar_colours": (self.colours_group.title, "Heatmap colours"),
-                "calendar_tiles": (self.tiles_group.title, "Heatmap style"),
-                "calendar_width": (self.heat_width, "Width"), "calendar_fill": (self.fill, "Fill it with")}
+                "calendar_tiles": (self.tiles_group.title, "Heatmap style")}
 
     def connect(self, changed) -> None:
-        for choice in (self.week, self.heat_width, self.fill, self.streak_from, self.streak_week):
+        for choice in (self.week, self.streak_from, self.streak_week):
             choice.on_change(changed)
-        for box in (self.calendar_main, self.calendar_decks, self.record):
-            box.toggled.connect(changed)
+        self.record.toggled.connect(changed)
         self.look.on_change(changed)
 
     def set_scenery(self, key: str, edition_cfg: dict) -> None:
         """The scenery the Scenery tab has chosen, and the edition the Debug tab pretends this is:
         Match the scenery shows its picture, and the Plus sceneries are locked as the picker's are."""
         self.look.set_scenery(key, edition_cfg)
+
+    def shown_on(self, on: bool) -> None:
+        """Whether the heatmap is on any screen (the Layout tab's boxes): how it looks and counts its
+        weeks only matters then."""
+        self._shown = on
 
     def trees_kept(self, kept: bool) -> None:
         """Whether the Decks tab keeps the trees from before the start date: the heatmap then shows
@@ -195,14 +149,12 @@ class HeatmapTab(Tab):
 
     def sync(self) -> None:
         # (how it shows only matters while it shows somewhere)
-        on = self.calendar_main.isChecked() or self.calendar_decks.isChecked()
+        on = self._shown
+        self.hidden_note.setVisible(not on)
         self.week.setEnabled(on); self.record.setEnabled(on)
-        for w in (self.heat_width, self.fill_label, self.fill):
-            w.setEnabled(on)
-        for field in (self.width_box, self.week):
-            label = self.layout_form.labelForField(field)  # (its label greys out with it)
-            if label is not None:
-                label.setEnabled(on)
+        label = self.days_form.labelForField(self.week)  # (its label greys out with it)
+        if label is not None:
+            label.setEnabled(on)
         # (a heatmap that leaves out the reviews before the start date counts the streak from it
         # too: shown as such while it can't be changed, and back to your own pick after)
         # (with the heatmap shown nowhere the box is greyed, and the streak counts as your pick:
@@ -226,10 +178,6 @@ class HeatmapTab(Tab):
     def values(self) -> dict:
         return {
             "calendar_week_start": self.week.currentData(),
-            "calendar_width": self.heat_width.currentData(),
-            "calendar_fill": self.fill.currentData(),
-            "calendar_main": self.calendar_main.isChecked(),
-            "calendar_decks": self.calendar_decks.isChecked(),
             "calendar_record": self.record.isChecked(),
             # (your own pick kept while the start date decides it)
             "streak_from_start": self.streak_from.currentData() if self._streak_free else self._streak_pick,

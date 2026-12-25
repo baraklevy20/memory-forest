@@ -122,7 +122,7 @@ def _load():
     sys.modules[PACKAGE] = pkg  # (its __init__.py, which hooks into Anki, is never run)
     for name in ("state", "seasons", "news", "presets", "edition", "scope", "heatmap_look", "settings"):
         setattr(pkg, name, importlib.import_module(f"{PACKAGE}.{name}"))
-    for name in ("dialog", "forest_tab", "heatmap_tab", "heatmap_look", "decks", "scenery_tab", "scenery_picker",
+    for name in ("dialog", "forest_tab", "heatmap_tab", "layout_tab", "heatmap_look", "decks", "scenery_tab", "scenery_picker",
                  "customize", "surprise_page", "widgets", "whats_new", "debug", "about"):
         setattr(pkg, "s_" + name, importlib.import_module(f"{PACKAGE}.settings.{name}"))
     tmp = tempfile.mkdtemp(prefix="memory-forest-qt-test-")
@@ -243,10 +243,10 @@ class QtCase(unittest.TestCase):
         # whether the phone's note is in the collection (phone_note.phone_on), made or taken away
         # as on_phone is called, as actions.phone_switched does
         self.phone = False
-        forest_tab = addon.s_forest_tab
-        phone_on_was = forest_tab.phone_on
-        forest_tab.phone_on = lambda: self.phone
-        self.addCleanup(setattr, forest_tab, "phone_on", phone_on_was)
+        layout_tab = addon.s_layout_tab
+        phone_on_was = layout_tab.phone_on
+        layout_tab.phone_on = lambda: self.phone
+        self.addCleanup(setattr, layout_tab, "phone_on", phone_on_was)
         self.dialogs: list = []
         self.addCleanup(self._close_all)
         reset()

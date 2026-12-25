@@ -1,4 +1,4 @@
-"""Layout (Forest tab, Where it shows): where the forest and the heatmap sit round the deck list,
+"""Layout (the Layout tab, Around the deck list): where the forest and the heatmap sit round the deck list,
 chosen by picture (state.LAYOUTS): both under it, both beside it, the First beside it and the other
 under it, the First above it and the other under it, or the forest behind the list (filling the
 window, the list and the heatmap on frosted cards over it: web/core.js AF.arrange). Then on one row the Side a column beside the

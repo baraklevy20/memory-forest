@@ -19,6 +19,7 @@ from .about import AboutTab
 from .decks import DecksTab
 from .forest_tab import ForestTab
 from .heatmap_tab import HeatmapTab
+from .layout_tab import LayoutTab
 from .scenery_picker import ROW_H, ROWS_FEWEST, ROWS_SHOWN
 from .scenery_tab import SceneryTab
 from .widgets import Scrolled, follow_direction, mirror
@@ -117,13 +118,15 @@ class SettingsDialog(QDialog):
         self.scenery = SceneryTab(cfg, [k for k, t in tags.items() if t == "new"], [k for k, t in tags.items() if t == "improved"])
         self.custom = self.scenery.custom
         self.heatmap = HeatmapTab(cfg)
-        self.forest = ForestTab(cfg, on_phone, carry.get("phone_was"))
+        self.forest = ForestTab(cfg)
+        self.layout_tab = LayoutTab(cfg, on_phone, carry.get("phone_was"))
         self.decks = DecksTab(cfg, self.original)
         # the made-up test forest and the event switches are a developer's tool: their tab is
         # only there while debug is on (its values are still kept, so they wait for next time)
         self.debug = debug_tab(cfg)
         shown = [(self.scenery, t("settings.dialog.scenery")), (self.forest, t("settings.dialog.forest")),
-                 (self.heatmap, t("settings.dialog.heatmap")), (self.decks, t("settings.dialog.decks"))]
+                 (self.heatmap, t("settings.dialog.heatmap")), (self.layout_tab, t("settings.dialog.layout")),
+                 (self.decks, t("settings.dialog.decks"))]
         if not isinstance(self.debug, NoDebugTab):
             self.setMinimumWidth(DEBUG_MIN_WIDTH)
             shown.append((self.debug, "Debug"))  # (a developer's tool: stays English)
@@ -134,12 +137,10 @@ class SettingsDialog(QDialog):
         tabs = self.tabs = QTabWidget()
         tabs.currentChanged.connect(self._show_whole)
         self.about = AboutTab(cfg)
-        # the Forest, Heatmap and Debug tabs scroll on a screen too short for them (widgets.Scrolled);
+        # the Forest, Heatmap, Layout and Debug tabs scroll on a screen too short for them (widgets.Scrolled);
         # the others fit (Scenery by showing fewer rows of tiles: fit_screen)
-        # (the Heatmap tab, the longest, asks for no more than Forest: shown, the dialog grows to
-        # show it whole where the screen has room, _show_whole, rather than every tab being as tall)
-        self.pages = {self.forest: Scrolled(self.forest)}
-        self.pages[self.heatmap] = Scrolled(self.heatmap, cap=lambda: self.pages[self.forest].sizeHint().height())
+        # (each is shorter than Scenery, so the dialog keeps one height as the tabs change: SETTINGS_GUIDELINES.md)
+        self.pages = {tab: Scrolled(tab) for tab in (self.forest, self.heatmap, self.layout_tab)}
         if not isinstance(self.debug, NoDebugTab):
             # (the Debug tab, the longest by far, asks for no more than Forest either, and never grows
             # the dialog when shown: the dialog is as tall with debug on as without, Debug scrolls)
@@ -168,7 +169,7 @@ class SettingsDialog(QDialog):
         self.scenery.real_sky.toggled.connect(self._real_sky_toggled)
         # the tiles move unless the forest is still (Qt can't tell what the system asks for)
         self.forest.animations.on_change(lambda: self.scenery.picker.animate(self.forest.animations.currentData() != "off"))
-        for tab in (self.scenery, self.forest, self.heatmap, self.decks, self.about, self.debug):
+        for tab in (self.scenery, self.forest, self.heatmap, self.layout_tab, self.decks, self.about, self.debug):
             tab.connect(self._changed)
         # another language: its words (and maybe its direction) are set as the dialog is built
         self.about.language.currentIndexChanged.connect(lambda _i: QTimer.singleShot(0, self._reopen_here))
@@ -270,7 +271,7 @@ class SettingsDialog(QDialog):
         return self.pages.get(tab, tab)
 
     def tab_widgets(self) -> dict:
-        return {"scenery": self.scenery, "forest": self.forest, "heatmap": self.heatmap, "decks": self.decks, "debug": self.debug, "about": self.about}
+        return {"scenery": self.scenery, "forest": self.forest, "heatmap": self.heatmap, "layout": self.layout_tab, "decks": self.decks, "debug": self.debug, "about": self.about}
 
     def show_tab(self, key: str) -> bool:
         tab = self.tab_widgets().get(OLD_TAB_KEYS.get(key, key))
@@ -285,12 +286,12 @@ class SettingsDialog(QDialog):
 
     def news_targets(self) -> dict:
         """Every setting a note can point at: key -> (its tab, the widget, its name)."""
-        return {key: (tab, widget, name) for tab in (self.scenery, self.forest, self.heatmap, self.decks, self.about)
+        return {key: (tab, widget, name) for tab in (self.scenery, self.forest, self.heatmap, self.layout_tab, self.decks, self.about)
                 for key, (widget, name) in tab.news_targets().items()}
 
     def show_news(self, focus: str) -> None:
         """Go where a note's button points (news.opens): a tab ("scenery", "forest", "heatmap",
-        "decks", "about"), or a setting (news_targets), shown tagged NEW."""
+        "layout", "decks", "about"), or a setting (news_targets), shown tagged NEW."""
         if not focus or self.show_tab(focus):
             return
         target = self.news_targets().get(focus)
@@ -343,6 +344,8 @@ class SettingsDialog(QDialog):
             env = self.custom.look().get("environment")
             key = next((p.key for p in presets.FOREST_PRESETS if p.environment == env), presets.FOREST_PRESETS[0].key)
         self.heatmap.set_scenery(key, dict(self._current(), **self.scenery.values(), **self.debug.values()))
+        self.layout_tab.sync()
+        self.heatmap.shown_on(self.layout_tab.heatmap_shows())
         self.heatmap.trees_kept(self.decks.since_on.isChecked() and self.decks.keep_trees.isChecked())
         self.heatmap.sync()
         self.decks.set_rule(self.forest.planting_rule.rule())
@@ -358,7 +361,7 @@ class SettingsDialog(QDialog):
         known = mw.addonManager.addonConfigDefaults(self.module) or {}
         cfg = {k: v for k, v in self.opened.items() if k in known and k not in OUTSIDE_KEYS}
         cfg.update({k: v for k, v in self._current().items() if k in OUTSIDE_KEYS})
-        for tab in (self.scenery, self.forest, self.heatmap, self.about, self.debug):
+        for tab in (self.scenery, self.forest, self.heatmap, self.layout_tab, self.about, self.debug):
             cfg.update(tab.values())
         cfg.update(self.decks.values(self._current()))
         # anything still at its default stays unset, so a better default in a later
@@ -426,7 +429,7 @@ class SettingsDialog(QDialog):
         self.close()
         # the next dialog's Cancel goes back to how this one found things, as any change's would
         self.reopen(self.module, self.on_change, self.on_phone,
-                    carry={"original": self.original, "phone_was": self.forest.phone_was})
+                    carry={"original": self.original, "phone_was": self.layout_tab.phone_was})
 
     def _release(self, *_args) -> None:
         """Remember the tab it was left on, then let go of the Decks tab's tree days: the
@@ -462,7 +465,7 @@ class SettingsDialog(QDialog):
         geometry = self.saveGeometry()
         self.close()
         self.reopen(self.module, self.on_change, self.on_phone,
-                    carry={"original": self.original, "phone_was": self.forest.phone_was, "geometry": geometry})
+                    carry={"original": self.original, "phone_was": self.layout_tab.phone_was, "geometry": geometry})
 
     def accept(self) -> None:
         self._debounce.stop()
@@ -484,6 +487,6 @@ class SettingsDialog(QDialog):
                 cfg["excluded_decks"] = self.decks.cancelled()
             mw.addonManager.writeConfig(self.module, {k: v for k, v in cfg.items()
                                                       if k in known and known.get(k) != v})
-            self.forest.put_phone_back()
+            self.layout_tab.put_phone_back()
             self.on_change()
         super().reject()

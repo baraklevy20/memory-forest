@@ -678,7 +678,7 @@ def _log_day(cfg: dict, day: _dt.date, today: _dt.date, mood: dict, forest: dict
 def _with_look(cal: dict | None, cfg: dict, mood: dict) -> dict | None:
     """The calendar with the Heatmap tab's colours and tiles (heatmap_look.page_look): the
     scenery's own unless chosen, whichever scenery is on."""
-    # (its width and what fills it, Heatmap tab)
+    # (its width and what fills it, Layout tab)
     size = {"width": calendar_width(cfg), "fill": calendar_fill(cfg)}
     return None if cal is None else dict(cal, look=heatmap_look.page_look(cfg, mood), size=size)
 

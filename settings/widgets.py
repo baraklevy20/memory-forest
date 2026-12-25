@@ -43,6 +43,7 @@ from aqt.qt import (
 )
 
 from .. import i18n
+from ..i18n import tx
 from .palette import ERROR, HINT, LINK, chevron, color, radius, readable
 
 # a choice drawn as a picture and a word (Nature's levels, the heatmap's colours and styles): the
@@ -610,6 +611,29 @@ def hint(text: str) -> QLabel:
     label.setWordWrap(True)
     label.setStyleSheet(hint_style())
     return label
+
+
+def tips(texts: dict) -> dict:
+    """Tooltips in the reader's language (marked with N_)."""
+    return {k: tx(tip) for k, tip in texts.items()}
+
+
+HINT_GAP = 4  # (between a field and its hint)
+
+
+def with_hint(field, text: str) -> QWidget:
+    """`field` (a widget, or a row's layout) with its hint just under it, as one field of a form row: a
+    hint in a row of its own took a form's row spacing and a wrapped label's room, a big gap under one line."""
+    box = QWidget()
+    v = QVBoxLayout(box)
+    v.setContentsMargins(0, 0, 0, 0)
+    v.setSpacing(HINT_GAP)
+    if isinstance(field, QWidget):
+        v.addWidget(field)
+    else:
+        v.addLayout(field)
+    v.addWidget(hint(text))
+    return box
 
 
 def set_options(box: QComboBox, options) -> None:

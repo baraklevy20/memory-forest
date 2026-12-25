@@ -2922,6 +2922,10 @@
   "text": "热力图",
   "en": "Heatmap"
  },
+ "settings.dialog.layout": {
+  "text": "布局",
+  "en": "Layout"
+ },
  "settings.dialog.put_the_settings_back_to_their": {
   "text": "将设置恢复为默认值？",
   "en": "Put the settings back to their defaults?"
@@ -2966,14 +2970,6 @@
   "text": "跟随系统",
   "en": "Follow system"
  },
- "settings.forest.forest_width": {
-  "text": "森林宽度",
-  "en": "Forest width"
- },
- "settings.forest.layout": {
-  "text": "布局",
-  "en": "Layout"
- },
  "settings.forest.main_screen": {
   "text": "主界面",
   "en": "Main screen"
@@ -3017,14 +3013,6 @@
  "settings.forest.show_my_forest_on_my_phone": {
   "text": "在手机上显示我的森林",
   "en": "Show my forest on my phone"
- },
- "settings.forest.where_it_shows": {
-  "text": "显示位置",
-  "en": "Where it shows"
- },
- "settings.forest.your_forest": {
-  "text": "您的森林",
-  "en": "Your forest"
  },
  "settings.forest.your_forest_that_decks_trees_lit": {
   "text": "您的森林，突出该牌组的树",
@@ -3074,9 +3062,17 @@
   "text": "颜色",
   "en": "Colours"
  },
- "settings.heatmap.deck_screens": {
-  "text": "牌组界面",
-  "en": "Deck screens"
+ "settings.heatmap.counts_from": {
+  "text": "起算于",
+  "en": "Counts from"
+ },
+ "settings.heatmap.days": {
+  "text": "日期",
+  "en": "Days"
+ },
+ "settings.heatmap.days_a_week": {
+  "text": "每周天数",
+  "en": "Days a week"
  },
  "settings.heatmap.every_day": {
   "text": "每天",
@@ -3109,14 +3105,6 @@
  "settings.heatmap.full_width": {
   "text": "全宽",
   "en": "Full width"
- },
- "settings.heatmap.layout": {
-  "text": "布局",
-  "en": "Layout"
- },
- "settings.heatmap.main_screen": {
-  "text": "主界面",
-  "en": "Main screen"
  },
  "settings.heatmap.mon": {
   "text": "周一",
@@ -3166,6 +3154,10 @@
   "text": "十个月，放大日格以占满宽度",
   "en": "Ten months, with bigger days to fill the width"
  },
+ "settings.heatmap.the_heatmap_is_hidden_show_it": {
+  "text": "热力图已隐藏。可在“布局”选项卡中显示。",
+  "en": "The heatmap is hidden. Show it on the Layout tab."
+ },
  "settings.heatmap.the_start_date": {
   "text": "起始日期",
   "en": "The start date"
@@ -3209,14 +3201,6 @@
  "settings.heatmap.your_forests_start_date_is_set": {
   "text": "森林的起始日期在“牌组”选项卡中设置。",
   "en": "Your forest's start date is set on the Decks tab."
- },
- "settings.heatmap.your_streak_counts": {
-  "text": "连续学习要求",
-  "en": "Your streak counts"
- },
- "settings.heatmap.your_streak_counts_from": {
-  "text": "连续学习起算于",
-  "en": "Your streak counts from"
  },
  "settings.heatmap.your_systems_first_day_of_the": {
   "text": "系统设置的每周第一天",
@@ -3317,6 +3301,10 @@
  "settings.layout.above_the_list": {
   "text": "列表上方",
   "en": "Above the list"
+ },
+ "settings.layout.around_the_deck_list": {
+  "text": "牌组列表周围",
+  "en": "Around the deck list"
  },
  "settings.layout.background": {
   "text": "背景",

@@ -322,7 +322,7 @@ RESIZE_MS = 1500  # for the page to lay out again and the forest to be built at 
 
 
 def beside():
-    """The forest and the heatmap beside the deck list (Forest tab, Layout: Beside it), set in the
+    """The forest and the heatmap beside the deck list (Layout tab: Beside it), set in the
     config as the settings write it: in a wide window they stand right of the deck table, the heatmap
     under the forest, both painted; in a narrow one they fall under the list. Then the layout and the window go back as
     they were, and the steps after go on as before."""
@@ -385,7 +385,7 @@ def beside():
 
 
 def behind():
-    """The forest behind the deck list (Forest tab, Layout: Background): it fills the window's
+    """The forest behind the deck list (Layout tab: Background): it fills the window's
     width with its foot on the window's foot, painted, the deck table on a tinted card with no blur
     behind it, the heatmap under the list, painted. Then the
     layout goes back as it was."""

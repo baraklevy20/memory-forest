@@ -18,7 +18,7 @@ MODULE = mw.addonManager.addonFromModule(__name__)
 # The numbers a config can hold, however it was edited; the settings dialog offers the same ranges.
 MAX_WIDTH_DEFAULT, MAX_WIDTH_MIN, MAX_WIDTH_MAX = 800, 400, 2000
 TEST_TREES_DEFAULT, TEST_TREES_MAX = 150, 5000
-# where the forest and the heatmap sit round the deck list (Forest tab, Layout): both under it (as it
+# where the forest and the heatmap sit round the deck list (Layout tab): both under it (as it
 # has always been), both beside it (on Layout's Side), one beside it and the other under it, or one
 # above it and the other under it. First (layout_first, the forest unless chosen) is the one that gets
 # the place: beside the list or above it; and their order wherever they stand together (under or
@@ -38,7 +38,7 @@ LAYOUT_DEFAULT, LAYOUT_SIDES, LAYOUT_FIRST = "under", ("right", "left"), ("fores
 # foot) or beside it on Side, the two side by side over the sky (a Patreon comment, 2026-11-09: on a
 # fullscreen window the heatmap under the list hid the forest's front rows)
 LAYOUT_BEHIND_HEAT, LAYOUT_BEHIND_HEAT_DEFAULT = ("under", "beside"), "under"
-# the heatmap's size (Heatmap tab, Layout: Width and Fill it with). Width: fixed (680 px, 85% of the
+# the heatmap's size (Layout tab: Width and Fill it with). Width: fixed (680 px, 85% of the
 # default Forest width), the forest's (the default), or full (all the room its place has); never wider
 # than its room. Fill it with: more days (its days one size, Timeline showing as many months as its
 # width holds) or bigger days (ten months, or the year, stretched over its width)
@@ -270,7 +270,7 @@ def layout(cfg: dict | None = None, deck_screen: bool = False) -> dict:
     """Where the page puts the forest and the heatmap (web/core.js AF.arrange): each one's place
     round the deck list ("below", "above", "left" or "right"), the First's from the layout's first
     place, and which comes first where they stand together. Their widths come from the Forest width
-    and the Heatmap tab's Width (web/core.js). A deck's screen, the finished-deck page, Onigiri's tile
+    and the Layout tab's Width (web/core.js). A deck's screen, the finished-deck page, Onigiri's tile
     and the phone keep them stacked under what they have, in the First order, so a deck screen is sent
     no other place; but Background, which a deck's screen and its finished page have too."""
     cfg = cfg if cfg is not None else config()

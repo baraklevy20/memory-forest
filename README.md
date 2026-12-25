@@ -75,13 +75,13 @@ Switch back at any time and your forest is just as it was.
 
 <p align="center"><img src="docs/layout.png" width="600" alt="A Japanese deck list with a chalkboard forest beside it on the right, and the study heatmap across the full width below"></p>
 
-Choose where the forest and the heatmap sit on the Forest tab of the settings.
+Choose where the forest and the heatmap sit on the Layout tab of the settings.
 
 ## On your phone
 
 <p align="center"><img src="docs/phone.gif" width="480" alt="The forest filling a phone screen, turned sideways, animated"></p>
 
-Turn on "Show my forest on my phone" on the Forest tab. After your next sync, a Memory Forest deck
+Turn on "Show my forest on my phone" on the Layout tab. After your next sync, a Memory Forest deck
 in AnkiDroid shows your forest and heatmap. Your computer draws this copy, so it updates whenever
 Anki syncs there.
 

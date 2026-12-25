@@ -3053,6 +3053,10 @@
   "text": "Mapa de calor",
   "en": "Heatmap"
  },
+ "settings.dialog.layout": {
+  "text": "Disposición",
+  "en": "Layout"
+ },
  "settings.dialog.put_the_settings_back_to_their": {
   "text": "¿Restablecer los ajustes predeterminados?",
   "en": "Put the settings back to their defaults?"
@@ -3097,14 +3101,6 @@
   "text": "Según el sistema",
   "en": "Follow system"
  },
- "settings.forest.forest_width": {
-  "text": "Anchura del bosque",
-  "en": "Forest width"
- },
- "settings.forest.layout": {
-  "text": "Disposición",
-  "en": "Layout"
- },
  "settings.forest.main_screen": {
   "text": "Pantalla principal",
   "en": "Main screen"
@@ -3148,14 +3144,6 @@
  "settings.forest.show_my_forest_on_my_phone": {
   "text": "Mostrar mi bosque en mi teléfono",
   "en": "Show my forest on my phone"
- },
- "settings.forest.where_it_shows": {
-  "text": "Dónde se muestra",
-  "en": "Where it shows"
- },
- "settings.forest.your_forest": {
-  "text": "Tu bosque",
-  "en": "Your forest"
  },
  "settings.forest.your_forest_that_decks_trees_lit": {
   "text": "Tu bosque, con los árboles de ese mazo iluminados",
@@ -3205,9 +3193,17 @@
   "text": "Colores",
   "en": "Colours"
  },
- "settings.heatmap.deck_screens": {
-  "text": "Pantallas de mazo",
-  "en": "Deck screens"
+ "settings.heatmap.counts_from": {
+  "text": "Cuenta desde",
+  "en": "Counts from"
+ },
+ "settings.heatmap.days": {
+  "text": "Días",
+  "en": "Days"
+ },
+ "settings.heatmap.days_a_week": {
+  "text": "Días por semana",
+  "en": "Days a week"
  },
  "settings.heatmap.every_day": {
   "text": "Todos los días",
@@ -3240,14 +3236,6 @@
  "settings.heatmap.full_width": {
   "text": "Anchura completa",
   "en": "Full width"
- },
- "settings.heatmap.layout": {
-  "text": "Disposición",
-  "en": "Layout"
- },
- "settings.heatmap.main_screen": {
-  "text": "Pantalla principal",
-  "en": "Main screen"
  },
  "settings.heatmap.mon": {
   "text": "Lun",
@@ -3297,6 +3285,10 @@
   "text": "Diez meses, con días más grandes para llenar la anchura",
   "en": "Ten months, with bigger days to fill the width"
  },
+ "settings.heatmap.the_heatmap_is_hidden_show_it": {
+  "text": "El mapa de calor está oculto. Muéstralo en la pestaña «Disposición».",
+  "en": "The heatmap is hidden. Show it on the Layout tab."
+ },
  "settings.heatmap.the_start_date": {
   "text": "La fecha de inicio",
   "en": "The start date"
@@ -3340,14 +3332,6 @@
  "settings.heatmap.your_forests_start_date_is_set": {
   "text": "La fecha de inicio de tu bosque se elige en la pestaña «Mazos».",
   "en": "Your forest's start date is set on the Decks tab."
- },
- "settings.heatmap.your_streak_counts": {
-  "text": "Tu racha cuenta",
-  "en": "Your streak counts"
- },
- "settings.heatmap.your_streak_counts_from": {
-  "text": "Tu racha cuenta desde",
-  "en": "Your streak counts from"
  },
  "settings.heatmap.your_systems_first_day_of_the": {
   "text": "El primer día de la semana de tu sistema",
@@ -3448,6 +3432,10 @@
  "settings.layout.above_the_list": {
   "text": "Encima de la lista",
   "en": "Above the list"
+ },
+ "settings.layout.around_the_deck_list": {
+  "text": "Alrededor de la lista de mazos",
+  "en": "Around the deck list"
  },
  "settings.layout.background": {
   "text": "Fondo",

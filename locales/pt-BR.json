@@ -3053,6 +3053,10 @@
   "text": "Mapa de calor",
   "en": "Heatmap"
  },
+ "settings.dialog.layout": {
+  "text": "Disposição",
+  "en": "Layout"
+ },
  "settings.dialog.put_the_settings_back_to_their": {
   "text": "Voltar as configurações ao padrão?",
   "en": "Put the settings back to their defaults?"
@@ -3097,14 +3101,6 @@
   "text": "Conforme o sistema",
   "en": "Follow system"
  },
- "settings.forest.forest_width": {
-  "text": "Largura da floresta",
-  "en": "Forest width"
- },
- "settings.forest.layout": {
-  "text": "Disposição",
-  "en": "Layout"
- },
  "settings.forest.main_screen": {
   "text": "Tela principal",
   "en": "Main screen"
@@ -3148,14 +3144,6 @@
  "settings.forest.show_my_forest_on_my_phone": {
   "text": "Mostrar minha floresta no meu celular",
   "en": "Show my forest on my phone"
- },
- "settings.forest.where_it_shows": {
-  "text": "Onde aparece",
-  "en": "Where it shows"
- },
- "settings.forest.your_forest": {
-  "text": "Sua floresta",
-  "en": "Your forest"
  },
  "settings.forest.your_forest_that_decks_trees_lit": {
   "text": "Sua floresta, com as árvores daquele baralho em destaque",
@@ -3205,9 +3193,17 @@
   "text": "Cores",
   "en": "Colours"
  },
- "settings.heatmap.deck_screens": {
-  "text": "Telas de baralho",
-  "en": "Deck screens"
+ "settings.heatmap.counts_from": {
+  "text": "Conta desde",
+  "en": "Counts from"
+ },
+ "settings.heatmap.days": {
+  "text": "Dias",
+  "en": "Days"
+ },
+ "settings.heatmap.days_a_week": {
+  "text": "Dias por semana",
+  "en": "Days a week"
  },
  "settings.heatmap.every_day": {
   "text": "Todos os dias",
@@ -3240,14 +3236,6 @@
  "settings.heatmap.full_width": {
   "text": "Largura total",
   "en": "Full width"
- },
- "settings.heatmap.layout": {
-  "text": "Disposição",
-  "en": "Layout"
- },
- "settings.heatmap.main_screen": {
-  "text": "Tela principal",
-  "en": "Main screen"
  },
  "settings.heatmap.mon": {
   "text": "seg",
@@ -3297,6 +3285,10 @@
   "text": "Dez meses, com dias maiores para preencher a largura",
   "en": "Ten months, with bigger days to fill the width"
  },
+ "settings.heatmap.the_heatmap_is_hidden_show_it": {
+  "text": "O mapa de calor está oculto. Mostre-o na aba Disposição.",
+  "en": "The heatmap is hidden. Show it on the Layout tab."
+ },
  "settings.heatmap.the_start_date": {
   "text": "A data de início",
   "en": "The start date"
@@ -3340,14 +3332,6 @@
  "settings.heatmap.your_forests_start_date_is_set": {
   "text": "A data de início da sua floresta é definida na aba Baralhos.",
   "en": "Your forest's start date is set on the Decks tab."
- },
- "settings.heatmap.your_streak_counts": {
-  "text": "Sua sequência conta",
-  "en": "Your streak counts"
- },
- "settings.heatmap.your_streak_counts_from": {
-  "text": "Sua sequência conta desde",
-  "en": "Your streak counts from"
  },
  "settings.heatmap.your_systems_first_day_of_the": {
   "text": "O primeiro dia da semana do seu sistema",
@@ -3448,6 +3432,10 @@
  "settings.layout.above_the_list": {
   "text": "Acima da lista",
   "en": "Above the list"
+ },
+ "settings.layout.around_the_deck_list": {
+  "text": "Em volta da lista de baralhos",
+  "en": "Around the deck list"
  },
  "settings.layout.background": {
   "text": "Plano de fundo",

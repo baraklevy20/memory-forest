@@ -3577,6 +3577,10 @@
   "text": "الخريطة الحرارية",
   "en": "Heatmap"
  },
+ "settings.dialog.layout": {
+  "text": "التخطيط",
+  "en": "Layout"
+ },
  "settings.dialog.put_the_settings_back_to_their": {
   "text": "إعادة الإعدادات إلى قيمها الافتراضية؟",
   "en": "Put the settings back to their defaults?"
@@ -3621,14 +3625,6 @@
   "text": "حسب النظام",
   "en": "Follow system"
  },
- "settings.forest.forest_width": {
-  "text": "عرض الغابة",
-  "en": "Forest width"
- },
- "settings.forest.layout": {
-  "text": "التخطيط",
-  "en": "Layout"
- },
  "settings.forest.main_screen": {
   "text": "الشاشة الرئيسية",
   "en": "Main screen"
@@ -3672,14 +3668,6 @@
  "settings.forest.show_my_forest_on_my_phone": {
   "text": "إظهار غابتي على هاتفي",
   "en": "Show my forest on my phone"
- },
- "settings.forest.where_it_shows": {
-  "text": "مكان الظهور",
-  "en": "Where it shows"
- },
- "settings.forest.your_forest": {
-  "text": "غابتك",
-  "en": "Your forest"
  },
  "settings.forest.your_forest_that_decks_trees_lit": {
   "text": "غابتك، مع إضاءة أشجار تلك الرزمة",
@@ -3729,9 +3717,17 @@
   "text": "الألوان",
   "en": "Colours"
  },
- "settings.heatmap.deck_screens": {
-  "text": "شاشات الرزم",
-  "en": "Deck screens"
+ "settings.heatmap.counts_from": {
+  "text": "يبدأ من",
+  "en": "Counts from"
+ },
+ "settings.heatmap.days": {
+  "text": "الأيام",
+  "en": "Days"
+ },
+ "settings.heatmap.days_a_week": {
+  "text": "أيام في الأسبوع",
+  "en": "Days a week"
  },
  "settings.heatmap.every_day": {
   "text": "كل يوم",
@@ -3764,14 +3760,6 @@
  "settings.heatmap.full_width": {
   "text": "العرض الكامل",
   "en": "Full width"
- },
- "settings.heatmap.layout": {
-  "text": "التخطيط",
-  "en": "Layout"
- },
- "settings.heatmap.main_screen": {
-  "text": "الشاشة الرئيسية",
-  "en": "Main screen"
  },
  "settings.heatmap.mon": {
   "text": "اثنين",
@@ -3821,6 +3809,10 @@
   "text": "عشرة أشهر، بأيام أكبر تملأ العرض",
   "en": "Ten months, with bigger days to fill the width"
  },
+ "settings.heatmap.the_heatmap_is_hidden_show_it": {
+  "text": "الخريطة الحرارية مخفية. يمكن إظهارها من تبويب «التخطيط».",
+  "en": "The heatmap is hidden. Show it on the Layout tab."
+ },
  "settings.heatmap.the_start_date": {
   "text": "تاريخ البدء",
   "en": "The start date"
@@ -3864,14 +3856,6 @@
  "settings.heatmap.your_forests_start_date_is_set": {
   "text": "يُضبط تاريخ بدء غابتك في تبويب «الرزم».",
   "en": "Your forest's start date is set on the Decks tab."
- },
- "settings.heatmap.your_streak_counts": {
-  "text": "حساب السلسلة",
-  "en": "Your streak counts"
- },
- "settings.heatmap.your_streak_counts_from": {
-  "text": "بداية حساب السلسلة",
-  "en": "Your streak counts from"
  },
  "settings.heatmap.your_systems_first_day_of_the": {
   "text": "أول أيام الأسبوع في نظامك",
@@ -3972,6 +3956,10 @@
  "settings.layout.above_the_list": {
   "text": "فوق القائمة",
   "en": "Above the list"
+ },
+ "settings.layout.around_the_deck_list": {
+  "text": "حول قائمة الرزم",
+  "en": "Around the deck list"
  },
  "settings.layout.background": {
   "text": "خلفية",
