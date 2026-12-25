@@ -54,7 +54,7 @@ class OutsideTests(unittest.TestCase):
         kept = {k: v for k, v in opened.items() if k not in dialog.OUTSIDE_KEYS}
         kept.update({k: v for k, v in now.items() if k in dialog.OUTSIDE_KEYS})
         self.assertEqual(kept, {"calendar_shade": "time", "nature": "peaceful"})
-        self.assertNotIn("calendar_shade", dialog.DATA_KEYS)  # (Restore defaults still resets it)
+        self.assertNotIn("calendar_shade", dialog.DATA_KEYS)  # (Restore defaults keeps it all the same: OUTSIDE_KEYS)
 
 
     def test_the_heatmaps_view_switch_outlives_the_dialog(self):
@@ -66,9 +66,9 @@ class RestoreDefaultsTests(unittest.TestCase):
     def test_it_says_what_it_keeps(self):
         note = dialog.restore_note(mw.addonManager.addonConfigDefaults("x"))
         self.assertIn("Peaceful", note)
-        for kept in ("what plants a tree", "decks you left out", "start date", "suspended", "phone", "language"):
+        for kept in ("what plants a tree", "your decks", "start date", "suspended", "hidden animals", "phone", "view and shading", "language"):
             self.assertIn(kept, note)
-        self.assertIn("its width and what fills it", note.split("Keeps:")[0])  # (the Heatmap tab's Width and Fill it with: reset)
+        self.assertIn("the layout", note.split("\n\n")[0])  # (the Layout tab: reset)
 
     def test_what_it_says_it_keeps_is_what_it_keeps(self):
         self.assertEqual(set(dialog.DATA_KEYS), {"excluded_decks", "ignore_before", "keep_earlier_trees", "keep_suspended", "calendar_record",

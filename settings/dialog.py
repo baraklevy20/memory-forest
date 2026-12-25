@@ -24,7 +24,10 @@ from .scenery_picker import ROW_H, ROWS_FEWEST, ROWS_SHOWN
 from .scenery_tab import SceneryTab
 from .widgets import Scrolled, follow_direction, mirror
 
-DIALOG_MIN_WIDTH = 460
+# (as wide as the English one was with two settings on one row: Nature's words keep to two lines at it.
+# Some languages ask for more, French 830 to Portuguese 852)
+DIALOG_MIN_WIDTH = 778
+TAB_MARGINS = (12, 12, 12, 12)  # (one for every tab: macOS gave the scrolling ones less, and the groups shifted from tab to tab)
 # the Debug tab's timeline buttons need more room than the dialog's usual width
 DEBUG_MIN_WIDTH = 760
 # the dialog saves this long after the last change, so dragging a slider is one redraw
@@ -45,13 +48,14 @@ DATA_KEYS = ("excluded_decks", "ignore_before", "keep_earlier_trees", "keep_susp
 # the dialog is open: saved as it is now, never as the dialog found it, and Cancel leaves it be (the
 # view had a row here too until 2026-10-16: the switch on the heatmap is where it is changed)
 # (and the animals hidden from the forest: clicks in the field guide, saved by actions.py hide_visitor)
+# Restore defaults keeps them too: Cancel, which leaves them be, could not have put them back
 OUTSIDE_KEYS = ("calendar_shade", "calendar", "hidden_visitors")
 
 
 RESTORE_TITLE = N_("settings.dialog.restore_defaults")
 RESTORE_BUTTON = N_("settings.dialog.restore_defaults_2")  # (it asks first)
 RESTORE_QUESTION = N_("settings.dialog.put_the_settings_back_to_their")
-RESTORE_NOTE = N_("settings.dialog.resets_the_scenery_customize_and_surprise")  # (one key: {nature} is a Nature level's name)
+RESTORE_NOTE = N_("settings.dialog.resets_how_things_look_and_behave")  # (one key: {nature} is a Nature level's name)
 # the tab the dialog was left on, for the next time it opens while Anki is: kept in memory
 # only, so Anki starts again on the Scenery tab (not the config either: it is no setting)
 _last_tab = ""
@@ -61,7 +65,7 @@ OLD_TAB_KEYS = {"general": "scenery", "fine": "scenery", "history": "decks"}
 
 def restore_note(defaults: dict) -> str:
     """What Restore defaults asks before it does anything: what it resets, and what it keeps
-    (DATA_KEYS)."""
+    (DATA_KEYS and OUTSIDE_KEYS)."""
     return tx(RESTORE_NOTE, nature=tx(NATURE_LABELS[nature_level(defaults.get("nature"))]))
 
 
@@ -134,6 +138,8 @@ class SettingsDialog(QDialog):
         self._whole = QTimer(self); self._whole.setSingleShot(True); self._whole.setInterval(0)
         self._whole.timeout.connect(self._show_whole_step)
         self._whole_tries = 0
+        self._grown = 0  # points it grew by for a page inside a tab (show_page_whole)
+        self.forest.on_page = self.show_page_whole
         tabs = self.tabs = QTabWidget()
         tabs.currentChanged.connect(self._show_whole)
         self.about = AboutTab(cfg)
@@ -146,6 +152,7 @@ class SettingsDialog(QDialog):
             # the dialog when shown: the dialog is as tall with debug on as without, Debug scrolls)
             self.pages[self.debug] = Scrolled(self.debug, cap=lambda: self.pages[self.forest].sizeHint().height())
         for widget, name in shown + [(self.about, t("settings.dialog.about"))]:
+            widget.layout().setContentsMargins(*TAB_MARGINS)
             tabs.addTab(self._page(widget), name)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
@@ -245,19 +252,33 @@ class SettingsDialog(QDialog):
         self._whole_tries = SHOW_WHOLE_TRIES
         self._whole.start()
 
+    def show_page_whole(self, on: bool) -> None:
+        """A page opened in a scrolling tab (Nature's Customize), or closed again: the dialog as much
+        taller as the page needs, then back, keeping any room the user added meanwhile."""
+        if on:
+            self._grown = 0
+            self._show_whole()
+        elif self._grown:
+            self._whole.stop()
+            self.resize(self.width(), max(self.minimumHeight(), self.height() - self._grown))
+            self._grown = 0
+
     def _show_whole_step(self) -> None:
         page = self.tabs.currentWidget()
         if not isinstance(page, Scrolled) or page.widget() is self.debug:
             return
         over, room = page.verticalScrollBar().maximum(), self._room()
         if over > 0 and room is not None and self.height() < room:
-            self.resize(self.width(), min(room, self.height() + over))
+            was = self.height()
+            self.resize(self.width(), min(room, was + over))
+            self._grown += self.height() - was
         if self._whole_tries > 0:
             self._whole_tries -= 1
             self._whole.start()
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
+        QTimer.singleShot(0, self.scenery.picker.show_chosen)  # (once the tiles are laid out)
         self._show_whole()
 
     def _shrink_to(self, height: int, tries: int) -> None:
@@ -349,6 +370,7 @@ class SettingsDialog(QDialog):
         self.heatmap.trees_kept(self.decks.since_on.isChecked() and self.decks.keep_trees.isChecked())
         self.heatmap.sync()
         self.decks.set_rule(self.forest.planting_rule.rule())
+        self.decks.set_heatmap(self.layout_tab.heatmap_shows() and self.heatmap.record.isChecked())
         self.decks.sync()
         self.debug.sync()
 
@@ -424,7 +446,7 @@ class SettingsDialog(QDialog):
         self._reverting = False  # closing must not write the pre-click config back
         # the kept settings as the dialog has them, a change not saved yet included (values()
         # leaves out what is at its default)
-        mw.addonManager.writeConfig(self.module, {k: v for k, v in self.values().items() if k in DATA_KEYS})
+        mw.addonManager.writeConfig(self.module, {k: v for k, v in self.values().items() if k in DATA_KEYS + OUTSIDE_KEYS})
         self.on_change()
         self.close()
         # the next dialog's Cancel goes back to how this one found things, as any change's would

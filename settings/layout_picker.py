@@ -162,7 +162,7 @@ class LayoutChoice(Choice):
         b.setAccessibleName(label)
         b.setStyleSheet(picture_button_style(bold=False))
         v = QVBoxLayout(b)
-        v.setContentsMargins(8, 6, 8, 6)
+        v.setContentsMargins(8, 6, 8, 4)
         v.setSpacing(4)
         pic, name = QLabel(), QLabel(label)
         for w in (pic, name):
@@ -173,7 +173,7 @@ class LayoutChoice(Choice):
         v.addWidget(pic)
         v.addWidget(name)
         b.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
-        b.setMinimumSize(v.sizeHint().width() + 4, PIC_H + 40)
+        b.setMinimumSize(v.sizeHint().width() + 4, PIC_H + 32)
         self.pictures[key] = pic
         return b
 

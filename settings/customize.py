@@ -20,7 +20,7 @@ from ..i18n import N_, t, tx
 from ..scene import ENVIRONMENTS, LANDMARKS, LANDSCAPES, TIME_LABELS, WEATHER_LABELS
 from ..seasons import offer_day
 from .scenery_picker import mosaic, picture
-from .widgets import Link, combo, hint, set_options, set_quietly
+from .widgets import Link, combo, hint, no_wheel, set_options, set_quietly
 
 DAILY_OPTION = (presets.DAILY, N_("preset.daily"))
 ENV_OPTIONS = [DAILY_OPTION] + [(k, f"env.{k}") for k in ENVIRONMENTS]  # (names: ids, shown with tx)
@@ -71,6 +71,7 @@ class Customize(QWidget):
         self.weather = combo(shown(WEATHER_OPTIONS), cfg.get("weather", base.weather), base.weather)
         self.time = combo(shown(TIME_OPTIONS), cfg.get("time_of_day", base.time), base.time)
 
+        no_wheel(self.environment, self.landscape, self.landmark, self.weather, self.time)
         self.back = Link(tx(BACK), on_back)
         self.thumb = QLabel()
         self.thumb.setFixedSize(THUMB_W, THUMB_H)
@@ -99,6 +100,8 @@ class Customize(QWidget):
             policy = reset.sizePolicy(); policy.setRetainSizeWhenHidden(True); reset.setSizePolicy(policy)
             reset.setVisible(False)
             reset.clicked.connect(lambda _checked=False, f=field: self._reset(f))
+            box.setAccessibleName(tx(FIELD_NAMES[field]))
+            reset.setAccessibleName(f"{tx(FIELD_NAMES[field])}: {reset.toolTip()}")
             self.resets[field] = reset
             row = QHBoxLayout(); row.setSpacing(RESET_GAP)
             row.addWidget(box, 1); row.addWidget(reset)

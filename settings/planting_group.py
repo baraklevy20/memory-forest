@@ -3,11 +3,11 @@ them with an amount in the sentence itself ("Each day I study at least [15] [min
 
 from __future__ import annotations
 
-from aqt.qt import QButtonGroup, QEvent, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QRadioButton, QSpinBox, Qt, QVBoxLayout, QWidget
+from aqt.qt import QButtonGroup, QGraphicsOpacityEffect, QHBoxLayout, QLabel, QRadioButton, QSpinBox, Qt, QVBoxLayout, QWidget
 
 from .. import planting_words, tree_rule
 from ..i18n import N_, t, tx
-from .widgets import CHOICE_ROW_GAP, combo, hint, unmarked
+from .widgets import CHOICE_ROW_GAP, combo, hint, no_wheel, unmarked
 
 ROW_LABELS = {tree_rule.STUDY: N_("settings.planting.each_day_i_study_at_least"), tree_rule.EVERY: N_("settings.planting.every_amount")}
 NOTES = {tree_rule.NEW: N_("settings.planting.days_with_only_reviews_plant_nothing"),
@@ -113,9 +113,7 @@ class PlantingChoice(QWidget):
             b.setAccessibleDescription(t("settings.planting.plant_a_tree"))  # (the words over the three)
         # scrolling the tab with the pointer over a number must not change it, and the rule with it: the
         # wheel turns only the one you are in
-        for w in (self.study.number, self.study.unit, self.every.number, self.every.unit):
-            w.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-            w.installEventFilter(self)
+        no_wheel(self.study.number, self.study.unit, self.every.number, self.every.unit)
         self.buttons[kept].setChecked(True)
         self.note = hint("")
         self.note.setAlignment(self.note.alignment() | Qt.AlignmentFlag.AlignTop)
@@ -130,12 +128,6 @@ class PlantingChoice(QWidget):
         v.addLayout(self.every.box)
         v.addWidget(self.note)
         self.sync()
-
-    def eventFilter(self, obj, event) -> bool:
-        if event.type() == QEvent.Type.Wheel and not obj.hasFocus():
-            event.ignore()  # (the tab scrolls)
-            return True
-        return super().eventFilter(obj, event)
 
     def currentData(self) -> str:
         return next(k for k, b in self.buttons.items() if b.isChecked())

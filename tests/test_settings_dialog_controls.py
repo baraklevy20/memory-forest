@@ -13,8 +13,9 @@ import settings_qt as Q
 from settings_qt import QtCase, addon, needs_editions, saved
 
 if Q.HAVE_QT:
-    from PyQt6.QtCore import QDate, Qt
-    from PyQt6.QtGui import QColor
+    from PyQt6.QtCore import QDate, QPoint, QPointF, Qt
+    from PyQt6.QtGui import QColor, QWheelEvent
+    from PyQt6.QtTest import QTest
     from PyQt6.QtWidgets import QLabel, QMenu
 
 
@@ -35,6 +36,168 @@ def look_of(key) -> dict:
 
 def pills(widget) -> list:
     return [w for w in widget.findChildren(QLabel) if w.text() == "NEW" or "NEW&nbsp;" in w.text()]
+
+
+def wheel(widget) -> None:
+    """A notch of the wheel over `widget`, the pointer only passing over it."""
+    at = QPointF(widget.rect().center())
+    Q.app.sendEvent(widget, QWheelEvent(at, QPointF(widget.mapToGlobal(widget.rect().center())), QPoint(0, 0), QPoint(0, -120),
+                                        Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False))
+    Q.settle()
+
+
+class PolishTests(QtCase):
+    """What the review of 2026-12-25 found: SETTINGS_GUIDELINES.md."""
+
+    def test_the_wheel_changes_no_field_it_only_passes_over(self):
+        d = self.open_dialog({"nature": "wild"})
+        custom, page = d.scenery.custom, d.forest.nature_page
+        fields = [d.layout_tab.max_width, d.about.language, custom.environment, custom.landscape, custom.landmark, custom.weather,
+                  custom.time, *page.spins.values(), d.forest.planting_rule.every.number, d.forest.planting_rule.every.unit]
+
+        def value(w):
+            return w.value() if hasattr(w, "value") else w.currentIndex()
+        for w in fields:
+            was = value(w)
+            wheel(w)
+            self.assertEqual(value(w), was, w.accessibleName())
+
+    def test_customize_on_a_mix_is_no_taller_than_on_a_scenery(self):
+        d = self.open_dialog()
+        d.scenery.show_customize(True)
+        Q.settle(20)
+        own = d.height()
+        self.cancel(d)
+        d = self.open_dialog({"weather": "rain"})
+        d.scenery.show_customize(True)
+        Q.settle(20)
+        self.assertLessEqual(d.height(), own + 2)
+
+    def test_natures_customize_shows_whole_and_the_dialog_goes_back(self):
+        d = self.open_dialog({"nature": "wild"})
+        d._room = lambda: 1100
+        self.tab(d, "Forest")
+        Q.wait(100)
+        was = d.height()
+        d.forest.show_nature_page(True)
+        Q.wait(200)
+        self.assertEqual(d.tabs.currentWidget().verticalScrollBar().maximum(), 0)
+        self.assertGreater(d.height(), was)
+        d.resize(d.width(), d.height() + 30)  # (room the user adds is kept)
+        d.forest.show_nature_page(False)
+        Q.wait(200)
+        self.assertEqual(d.height(), was + 30)
+
+    def test_natures_words_go_by_the_minimum(self):
+        d = self.open_dialog({"nature": "wild", "plant_by": "study", "plant_minimum_nature": True})
+        f = d.forest
+        self.assertIn("2 days in a row under your minimum", f.nature_note.text())
+        self.assertIn("until you reach your minimum on 7 days", f.nature_note.text())
+        self.assertEqual((f.nature_page.spins["fire_heal"].text(), f.nature_page.heal_words.text()), ("7 days", "at your minimum"))
+        f.nature.buttons["peaceful"].click()
+        self.assertTrue(f.nature_note.text().startswith("A day under your minimum: nothing is lost."))
+        f.short_days.click()
+        self.assertTrue(f.nature_note.text().startswith("Miss a day: nothing is lost."))
+        self.assertEqual(f.nature_page.heal_words.text(), "")
+        self.assertIn("study", f.nature_page.spins["fire_heal"].text())
+
+    def test_bad_habits_are_not_named_for_a_grass_that_cannot_grow(self):
+        d = self.open_dialog()
+        f = d.forest
+        for mark, box in f.nature_page.boxes.items():
+            box.setChecked(mark == "grass")
+        self.assertIn("Bad habits", f.nature_note.text())
+        f.planting_rule.study.radio.click()
+        self.assertNotIn("Bad habits", f.nature_note.text())
+
+    def test_the_start_dates_hint_follows_the_heatmap(self):
+        d = self.open_dialog({"ignore_before": "2026-09-01"})
+        self.assertIn("The heatmap still shows them", d.decks.since_hint.text())
+        d.heatmap.record.click()
+        self.assertNotIn("heatmap", d.decks.since_hint.text())
+        d.heatmap.record.click()
+        self.assertIn("heatmap", d.decks.since_hint.text())
+        d.layout_tab.calendar_main.click()
+        d.layout_tab.calendar_decks.click()
+        self.assertNotIn("heatmap", d.decks.since_hint.text())
+
+    def test_counts_from_says_why_it_is_greyed(self):
+        d = self.open_dialog({"ignore_before": "2026-09-01"})
+        words = d.heatmap.streak_from_box.layout().itemAt(1).widget()
+        self.assertIn("set on the Decks tab", words.text())
+        d.heatmap.record.click()
+        self.assertFalse(d.heatmap.streak_from.isEnabled())
+        self.assertIn("while the reviews from before it are hidden", words.text())
+
+    def test_what_does_nothing_is_greyed_on_layout(self):
+        d = self.open_dialog()
+        lay = d.layout_tab
+        self.assertTrue(lay.finished.isEnabled() and lay.max_width.isEnabled())
+        lay.main_forest.click()
+        lay.deck_mode.buttons["off"].click()
+        self.assertTrue(lay.finished.isEnabled())  # (the decks' heatmap)
+        self.assertTrue(lay.max_width.isEnabled())  # (the heatmap goes by it)
+        lay.calendar_decks.click()
+        self.assertFalse(lay.finished.isEnabled())
+        lay.heat_width.buttons["fixed"].click()
+        self.assertFalse(lay.max_width.isEnabled())
+
+    def test_escape_clears_the_search_then_cancels(self):
+        d = self.open_dialog()
+        search = d.scenery.picker.search
+        sky = d.scenery.real_sky.mapTo(d, QPoint(0, 0)).y()
+        search.setText("zzz")
+        Q.settle()
+        self.assertEqual(d.scenery.real_sky.mapTo(d, QPoint(0, 0)).y(), sky)  # (the rows below stay put)
+        QTest.keyClick(search, Qt.Key.Key_Escape)
+        self.assertEqual((search.text(), d.isVisible()), ("", True))
+        QTest.keyClick(search, Qt.Key.Key_Escape)
+        self.assertFalse(d.isVisible())
+
+    def test_the_tiles_are_one_tab_stop_with_the_arrow_keys_between_them(self):
+        d = self.open_dialog()
+        picker = d.scenery.picker
+
+        def stops():
+            return [t.preset.key for t in picker.tiles if not t.isHidden() and t.focusPolicy() == Qt.FocusPolicy.StrongFocus]
+        self.assertEqual(stops(), [picker.current])
+        first = tile(d, picker.current)
+        first.setFocus()
+        QTest.keyClick(first, Qt.Key.Key_Right)
+        after = stops()
+        self.assertEqual(len(after), 1)
+        self.assertNotEqual(after, [first.preset.key])
+        self.assertEqual(d.scenery.preset.currentData(), first.preset.key)  # (moved to, not picked)
+        QTest.keyClick(tile(d, after[0]), Qt.Key.Key_Space)
+        self.assertEqual(d.scenery.preset.currentData(), after[0])
+        picker.search.setText("aurora")  # (a search that hides it: the stop goes to one in view)
+        Q.settle()
+        self.assertEqual(len(stops()), 1)
+        self.assertFalse(tile(d, stops()[0]).isHidden())
+
+    def test_the_chosen_scenery_is_in_view_as_the_dialog_opens(self):
+        last = [t.preset.key for t in self.open_dialog().scenery.picker.tiles if not t.locked][-1]
+        self.cancel()
+        d = self.open_dialog(look_of(last))
+        Q.settle(20)
+        t, view = tile(d, last), d.scenery.picker.scroll.viewport()
+        y = t.mapTo(view, QPoint(0, 0)).y()
+        self.assertTrue(y >= 0 and y + t.height() <= view.height() + 2, (y, t.height(), view.height()))
+
+    def test_every_field_has_a_name_for_a_screen_reader(self):
+        d = self.open_dialog()
+        s, page = d.scenery, d.forest.nature_page
+        fields = [*s.picker.tiles, s.picker.search, s.city, d.decks.since, d.decks.decks, d.layout_tab.max_width, d.about.language,
+                  *(box for box, _f in s.custom._look_boxes()), *s.custom.resets.values(), *page.spins.values(), *page.resets.values(),
+                  d.heatmap.look.first, d.heatmap.look.second]
+        for w in fields:
+            self.assertTrue(w.accessibleName(), w)
+
+    def test_natures_arrow_keys_follow_the_way_it_reads(self):
+        d = self.open_dialog({"language": "he"})
+        tiles = d.forest.nature
+        QTest.keyClick(tiles.buttons["peaceful"], Qt.Key.Key_Left)
+        self.assertEqual(tiles.currentData(), "wild")
 
 
 class SceneryTests(QtCase):
@@ -1131,7 +1294,7 @@ class SurpriseTests(QtCase):
         d = self.open_dialog(dict(DAILY, surprise_left_out=["synthwave"]))
 
         def choose(box):
-            self.assertIn("Surprise me daily's sceneries", box.informativeText())
+            self.assertIn("the scenery", box.informativeText())
             next(b for b in box.buttons() if box.buttonRole(b) == QMessageBox.ButtonRole.AcceptRole).click()
         Q.answer_modal(choose)
         self.button(d, QDialogButtonBox.StandardButton.RestoreDefaults).click()

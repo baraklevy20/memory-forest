@@ -567,6 +567,7 @@ class LookControls(QObject):
             b.setIconSize(QSize(SWATCH_W, SWATCH_H))
             b.setAutoDefault(False)
             b.setToolTip(tip)
+            b.setAccessibleName(tip)
             b.setCursor(Qt.CursorShape.PointingHandCursor)
             b.clicked.connect(lambda _c=False, i=i: self._pick_colour(i))
         self.blend = QCheckBox(t("settings.heatmap_look.blend_into"))
@@ -698,6 +699,8 @@ class LookControls(QObject):
             self.tile_pick.set_key(HL.TILE_FOLLOW)
             self.tile_choice.set_quietly(HL.TILE_FOLLOW)
         self.refresh()
+        # (Custom as wide as the buttons above it, once each has its picture)
+        self.yours.setMinimumWidth(max(b.sizeHint().width() for b in (self.scenery, *self.ready.values(), self.yours)))
 
     def _scenery_choices(self) -> list:
         """The scenery dropdown's list: the scenery's own (they follow it), then every scenery's colours

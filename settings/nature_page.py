@@ -16,7 +16,7 @@ from ..events import NATURE_LABELS, NUMBERS
 from ..i18n import N_, t, tn, tx
 from .customize import HEADER_GAP, RESET_GAP, RESET_STYLE
 from .palette import color
-from .widgets import Link, hint, hint_style
+from .widgets import Link, hint, hint_style, no_wheel
 
 BACK = N_("settings.nature.back")
 OWN_NOTE = N_("settings.customize.change_anything_here_to_make_it")  # (the scenery's Customize says it so too)
@@ -65,6 +65,10 @@ class Unit(QSpinBox):
 
     def _unit(self, n: int) -> None:
         self.setSuffix(" " + (tn("settings.nature.n_days_of_study", n) if self.unit == "study" else tn("settings.nature.n_days", n)))
+
+    def set_unit(self, unit: str) -> None:
+        self.unit = unit
+        self._unit(self.value())
 
     def room(self) -> int:
         """The width its longest text needs ("30 days of study"), with room for the arrows."""
@@ -155,6 +159,15 @@ class NaturePage(QWidget):
         width = max(spin.room() for spin in self.spins.values())
         for spin in self.spins.values():
             spin.setMinimumWidth(width)
+        no_wheel(*self.spins.values())
+        self._name_all()
+
+    def _name_all(self) -> None:
+        """For a screen reader: each number by the words before it, each ↺ by its row."""
+        for key, spin in self.spins.items():
+            spin.setAccessibleName(tx(ROWS[key][0]))
+        for key, reset in self.resets.items():
+            reset.setAccessibleName(f"{tx(COST_TITLES[key] if key in COST_TITLES else MARK_LABELS[key])}: {tx(RESET_TIP)}")
 
     # ---------- building ----------
 
@@ -212,6 +225,10 @@ class NaturePage(QWidget):
             self.grid.addWidget(out[-1], self._row, 3)
             if key in ("strike_after", "fire_from"):
                 self.missed_words.append(out[-1])
+        if key == "fire_heal":
+            self.heal_words = QLabel("")  # (set_planting: "at your minimum")
+            out.append(self.heal_words)
+            self.grid.addWidget(self.heal_words, self._row, 3)
         self._row += 1
         if note:
             out.append(self._hint(tx(note)))
@@ -251,6 +268,8 @@ class NaturePage(QWidget):
         self.by_new, self.short = by_new, short
         for label in self.missed_words:
             label.setText(tx(SHORT_WORDS if short else ROWS["strike_after"][2]))
+        self.spins["fire_heal"].set_unit("days" if short else "study")
+        self.heal_words.setText(t("settings.nature.at_your_minimum") if short else "")
         self.strike_hint.setText(tx(SHORT_NOTE if short else ROWS["strike_after"][3]))
 
     def set_level(self, level: str) -> None:

@@ -7,11 +7,11 @@ import datetime as _dt
 from aqt import mw
 from aqt.qt import (
     QCheckBox,
+    QColor,
     QDate,
     QHBoxLayout,
     QHeaderView,
     QLabel,
-    QPalette,
     Qt,
     QTimer,
     QTreeWidget,
@@ -24,12 +24,14 @@ from ..i18n import N_, t, tn, tx
 from ..phone_note import phone_cards, phone_decks
 from ..scope import anki_today, day_cutoff
 from ..state import OFF_VALUES, keeps_earlier_trees, log
+from .palette import HINT, readable
 from .widgets import Tab, date_field, group, grow_window, hint
 
 DECK_ROLE = Qt.ItemDataRole.UserRole
 DATE_FORMAT = "d MMMM yyyy"  # (the Debug tab's, in English; the Decks tab's is its language's: settings.decks.date_format)
 DECKS_NOTE = N_("settings.decks.unticked_decks_grow_no_trees_you")
 SINCE_NOTE = N_("settings.decks.days_before_date_grow_no_trees")
+SINCE_HIDDEN_NOTE = N_("settings.decks.days_before_date_no_trees")  # (the heatmap leaves them out, or shows nowhere)
 KEEP_NOTE = N_("settings.decks.your_trees_from_before_it_stay")
 SINCE_OFF_NOTE = N_("settings.decks.your_forest_starts_on_your_first")
 SUSPENDED_NOTE = N_("settings.decks.they_keep_their_trees_size_but")
@@ -38,6 +40,7 @@ COUNTING = N_("settings.decks.counting_your_trees")
 UNFOLD_UNDER = 15
 # room between the start date and the suspended cards, now they share a group
 WHAT_COUNTS_GAP = 8
+SCROLL_ROOM = 12  # points at the end of the deck list's rows
 # how far in the checkbox under the start date sits: under the start date's own label
 KEEP_INDENT = 22
 
@@ -84,14 +87,20 @@ class DecksTab(Tab):
         # itself, each deck's study day by day, read the first time one is chosen
         self.rule, self.study = tree_rule.from_config(cfg), None
         self.today = anki_today()
+        self._heatmap_shows = True  # (set_heatmap)
         self.decks = QTreeWidget()
+        self.decks.setAccessibleName(t("settings.decks.decks"))
         self.decks.setHeaderHidden(True)
-        # each deck's tree count sits on the right, in the second column
-        self.decks.setColumnCount(2)
+        # each deck's tree count sits on the right, in the second column; the third is room for a Mac's
+        # scroll bar, which lies over the list
+        self.decks.setColumnCount(3)
         header = self.decks.header()
         header.setStretchLastSection(False)
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        header.setMinimumSectionSize(1)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Fixed)
+        header.resizeSection(2, SCROLL_ROOM)
         self._fill_decks()
         since = None
         try:
@@ -101,6 +110,7 @@ class DecksTab(Tab):
         self.since_on = QCheckBox(t("settings.decks.start_the_forest_on"))
         self.since_on.setChecked(since is not None)
         self.since = date_field(t("settings.decks.date_format"))
+        self.since.setAccessibleName(self.since_on.text())
         # Anki's today, not the calendar's: after midnight, until the rollover hour, the
         # calendar's is Anki's tomorrow, and a forest started then would be empty
         today = QDate(self.today.year, self.today.month, self.today.day)
@@ -255,7 +265,7 @@ class DecksTab(Tab):
             log(f"decks: tree counts unavailable ({e!r})")
             return
 
-        dim = self.decks.palette().color(QPalette.ColorRole.PlaceholderText)
+        dim = QColor(readable(HINT))
         self.decks.blockSignals(True)
         root = self.decks.invisibleRootItem()
         for i in range(root.childCount()):
@@ -309,7 +319,13 @@ class DecksTab(Tab):
 
     def _since_note(self) -> str:
         chosen = self.since.date().toPyDate()  # (the date itself: "this date" read as today)
-        return tx(KEEP_NOTE if self.keep_trees.isChecked() else SINCE_NOTE, date=i18n.day_month_year(chosen))
+        note = KEEP_NOTE if self.keep_trees.isChecked() else SINCE_NOTE if self._heatmap_shows else SINCE_HIDDEN_NOTE
+        return tx(note, date=i18n.day_month_year(chosen))
+
+    def set_heatmap(self, shows: bool) -> None:
+        """Whether the heatmap shows the days before the start date, as the Heatmap and Layout tabs stand now."""
+        self._heatmap_shows = shows
+        self._show_hint()
 
     def news_targets(self) -> dict:
         """The settings here a note can point at (news.py): key -> (widget, name)."""

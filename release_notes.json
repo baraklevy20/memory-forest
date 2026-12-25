@@ -20,7 +20,11 @@
         }
       ],
       "improved": [
-        "The settings for where the forest and the heatmap show moved to a tab of their own, Layout, and so did your forest on your phone."
+        "The settings are rearranged and tidied up, so things are easier to find."
+      ],
+      "fixed": [
+        "Cancel after Restore defaults puts back everything, your hidden animals too.",
+        "Scrolling the settings no longer changes a number the pointer passes over."
       ]
     },
     {

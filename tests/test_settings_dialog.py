@@ -377,7 +377,7 @@ class RestoreDefaultsTests(QtCase):
         d = self.open_dialog(self.SETTINGS)
         seen = self.restore(d, confirm=False)
         self.assertEqual(seen["text"], "Put the settings back to their defaults?")
-        self.assertIn("Keeps: what plants a tree, the decks you left out", seen["more"])
+        self.assertIn("Keeps what is about your study: what plants a tree, your decks", seen["more"])
         self.assertTrue(d.isVisible())
         self.assertEqual(saved(), self.SETTINGS)
 
@@ -409,6 +409,15 @@ class RestoreDefaultsTests(QtCase):
         self.cancel(self.dialog)
         self.assertEqual(saved(), self.SETTINGS)
         self.assertEqual(self.phone_calls, [True, False])  # (the phone too, as the first dialog found it)
+
+    def test_restore_defaults_keeps_what_is_set_outside_the_dialog(self):
+        # (Cancel leaves these be, so once reset nothing could have put them back)
+        outside = {"hidden_visitors": ["fox", "owl"], "calendar": "year", "calendar_shade": "time"}
+        d = self.open_dialog(dict(outside, nature="wild"))
+        self.restore(d)
+        self.assertEqual(saved(), outside)
+        self.cancel(self.dialog)
+        self.assertEqual(saved(), dict(outside, nature="wild"))
 
     def test_done_after_restore_defaults_keeps_the_defaults(self):
         d = self.open_dialog(self.SETTINGS)

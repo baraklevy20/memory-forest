@@ -21,7 +21,7 @@ from ..edition import is_plus, manifest
 from ..i18n import N_, t, tx
 from ..state import ADDON_DIR, config
 from .patreon import HEART, PATREON, TREE, pixel_label
-from .widgets import combo, group
+from .widgets import combo, group, no_wheel
 
 # the newest versions the What's new group lists (the release notes link has the rest)
 NEWS_VERSIONS = 1
@@ -123,6 +123,8 @@ class AboutTab(QWidget):
         plus = is_plus()
         # the language it speaks rather than Anki's (edition.language): the dialog opens again in it
         self.language = combo(language_options(), (cfg or {}).get("language") or "", "")
+        self.language.setAccessibleName(t("settings.about.language"))
+        no_wheel(self.language)
         how = QVBoxLayout()
         how.addWidget(text("<br><br>".join(tx(p) for p in HOW)))
         av = QVBoxLayout(self)

@@ -47,7 +47,7 @@ from .nature_page import NaturePage
 from .palette import color
 from .planting_group import PlantingChoice
 from .scenery_picker import NAME_FONT, NAME_PAD, RING, TILE_RADIUS
-from .widgets import Choice, Link, Tab, bidi, form, group, leading, resize_with
+from .widgets import Choice, Link, Tab, bidi, form, forward, group, leading, resize_with
 
 NATURE_ICONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nature")
 # Nature's levels as picture tiles, each what that level does to a forest over the days: the real
@@ -73,13 +73,19 @@ def shown(options) -> list:
     return [(k, tx(label)) for k, label in options]
 
 
-def nature_note(level: str, rules: dict | None = None, short: bool = False) -> str:
+def nature_note(level: str, rules: dict | None = None, short: bool = False, by_new: bool = True) -> str:
     """What a Nature level does, its numbers as `rules` (events.rules) has them, the level's own
     if not given, and for a level that takes trees away, that switching back brings them again
     (each sentence its own). The bad habits are spoken of only while one of them is on. `short`: a
-    day under the daily minimum counts as missed, so a review alone no longer turns an asteroid back."""
+    day under the daily minimum counts as missed, so the words go by the minimum. `by_new`: new cards plant
+    the trees; by the other rules no grass grows, so ticked alone it leaves no mark."""
     rules = rules or own_rules(level)
-    if level == "wild":
+    if level == "wild" and short:
+        if rules["fire_from"] == 1:
+            parts = [t("events.smoke_rises_each_day_until_minimum"), tn("events.a_day_under_it_a_fire_spreads", rules["fire_heal"])]
+        else:
+            parts = [tn("events.n_days_under_your_minimum_smoke", rules["fire_from"] - 1), tn("events.one_more_a_fire_spreads_until_minimum", rules["fire_heal"])]
+    elif level == "wild":
         if rules["fire_from"] == 1:  # (no days before it to warn after: smoke each day until you study)
             parts = [t("events.smoke_rises_each_day_until_you"),
                      tn("events.miss_a_day_a_fire_spreads_until", rules["fire_heal"])]
@@ -90,8 +96,8 @@ def nature_note(level: str, rules: dict | None = None, short: bool = False) -> s
         parts = [tn("events.miss_n_days_under_your_minimum_an_asteroid", rules["strike_after"]) if short
                  else tn("events.miss_n_days_of_reviews_an_asteroid", rules["strike_after"])]
     else:
-        parts = [tx(NATURE_NOTES[level])]
-    if any(rules[m] for m in MARKS):
+        parts = [t("events.a_day_under_your_minimum_nothing") if short else tx(NATURE_NOTES[level])]
+    if any(rules[m] for m in MARKS if m != "grass" or by_new):
         parts.append(tx(BAD_HABITS_NOTE))
     note = " ".join(parts)
     return note if calm(level) else f"{note} {tx(NATURE_SWITCH_NOTE)}"
@@ -242,7 +248,7 @@ class NatureTiles(Choice):
     def eventFilter(self, obj, event):
         if event.type() == event.Type.KeyPress and event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down):
             keys = list(self.buttons)
-            at = keys.index(self.currentData()) + (1 if event.key() in (Qt.Key.Key_Right, Qt.Key.Key_Down) else -1)
+            at = keys.index(self.currentData()) + forward(self, event.key())
             if 0 <= at < len(keys):
                 self.buttons[keys[at]].setChecked(True)
                 self.buttons[keys[at]].setFocus()
@@ -273,6 +279,7 @@ class ForestTab(Tab):
     def __init__(self, cfg: dict):
         super().__init__()
         self._changed = None  # the dialog's, once connected
+        self.on_page = None  # (on): Customize opened or closed, the dialog's (show_page_whole)
         self.planting_rule = PlantingChoice(cfg)  # what plants a tree
         self.short_days = QCheckBox(t("settings.planting.a_day_under_my_minimum_counts"))
         self.short_days.setChecked(cfg.get("plant_minimum_nature", False) not in tree_rule.OFF_VALUES)
@@ -310,8 +317,11 @@ class ForestTab(Tab):
         nv.addWidget(self.nature_page)
         motion = QVBoxLayout()
         animate = form()
-        # (the planting message beside it, on one row: room for Nature's moving picture)
-        animate.addRow(t("settings.forest.animate_the_forest"), beside(self.animations, self.planting))
+        animate.addRow(t("settings.forest.animate_the_forest"), self.animations)
+        message = QHBoxLayout()  # (a row of its own, which a NEW tag goes after)
+        message.addWidget(self.planting)
+        message.addStretch(1)
+        animate.addRow("", message)  # (on its own row: beside it, it made the window 900 wide in German)
         motion.addLayout(animate)
         v = QVBoxLayout(self)
         plant = QVBoxLayout()
@@ -333,7 +343,8 @@ class ForestTab(Tab):
         def turn() -> None:
             self.nature_tiles.setVisible(not on)
             self.nature_page.setVisible(on)
-        resize_with(self, turn)
+        # (a scrolling tab asks its window for the same least height whatever is in it: the dialog grows it)
+        resize_with(self, turn, then=lambda: self.on_page and self.on_page(on))
         (self.nature_page.back if on else self.nature_link).setFocus()
 
     def customizing_nature(self) -> bool:
@@ -368,7 +379,7 @@ class ForestTab(Tab):
         self.short_days.setToolTip("" if kind == tree_rule.STUDY else t("settings.planting.needs_a_daily_minimum"))
         self.nature_page.set_planting(self.planting_rule.rule().unit == tree_rule.NEW_CARDS, self.short())
         self.nature_page.sync()
-        self.nature_note.setText(nature_note(level, self.nature_page.rules(), self.short()))
+        self.nature_note.setText(nature_note(level, self.nature_page.rules(), self.short(), self.nature_page.by_new))
         self.nature_link.setText(self.nature_page.link_text())
         self.nature.set_moving(nature_moves(self.animations.currentData()))
         self.fit()

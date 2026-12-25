@@ -34,6 +34,17 @@ def preset_options(day, chosen: str | None, edition: str = "") -> list:
                                  or (presets.unlocked(p, day) and (ships is None or p.key in ships))))
 
 
+class _TilesPage(QWidget):
+    """The tiles and the links under them: a page of the stack."""
+
+    def heightForWidth(self, width: int) -> int:
+        """None while another page is in view, as SurprisePage: the note under a mix of your own made
+        Customize as tall as the tiles."""
+        if self.sizePolicy().verticalPolicy() == QSizePolicy.Policy.Ignored:
+            return -1
+        return super().heightForWidth(width)
+
+
 class SceneryTab(Tab):
     def __init__(self, cfg: dict, new_keys=(), improved_keys=()):
         super().__init__()
@@ -52,6 +63,7 @@ class SceneryTab(Tab):
         self.real_sky.setChecked(presets.follows_real_sky(cfg))
         self.city = QLineEdit(cfg.get("city", ""))
         self.city.setPlaceholderText(t("settings.scenery.your_city_e_g_berlin"))
+        self.city.setAccessibleName(self.city.placeholderText())
         self.city.setMinimumWidth(CITY_MIN_W)
         self.city_status = hint("")
         self.city_status.setStyleSheet(error_style())
@@ -67,7 +79,7 @@ class SceneryTab(Tab):
         # the tiles with the way to Customize under them, or Customize in their place: one
         # page or the other, the stack as tall as the one in view (the dialog resizes to it, as
         # a Mac's own settings window does to each of its panes)
-        tiles = QWidget()
+        tiles = _TilesPage()
         tv = QVBoxLayout(tiles)
         tv.setContentsMargins(0, 0, 0, 0)
         tv.addWidget(self.picker)
@@ -112,7 +124,7 @@ class SceneryTab(Tab):
             self.stack.setCurrentIndex(page)
             self._size_to_page()
             self.picker.allow_search(page == TILES)
-        resize_with(self, turn)
+        resize_with(self, turn, then=self.picker.show_chosen if page == TILES else None)
         {CUSTOMIZE: self.custom.back, SURPRISE: self.surprise.back}.get(
             page, self.customize if was == CUSTOMIZE else self.surprise_link).setFocus()
 

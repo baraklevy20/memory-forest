@@ -689,6 +689,24 @@
    "other": "<b>Review hell</b>: {n} reviews overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away."
   }
  },
+ "events.a_day_under_it_a_fire_spreads": {
+  "text": {
+   "zero": "يوم دونه: ينتشر حريق حتى تبلغ الحد الأدنى في {n} يوم.",
+   "one": "يوم دونه: ينتشر حريق حتى تبلغ الحد الأدنى في يوم واحد.",
+   "two": "يوم دونه: ينتشر حريق حتى تبلغ الحد الأدنى في يومين.",
+   "few": "يوم دونه: ينتشر حريق حتى تبلغ الحد الأدنى في {n} أيام.",
+   "many": "يوم دونه: ينتشر حريق حتى تبلغ الحد الأدنى في {n} يومًا.",
+   "other": "يوم دونه: ينتشر حريق حتى تبلغ الحد الأدنى في {n} يوم."
+  },
+  "en": {
+   "one": "A day under it: a fire spreads until you reach your minimum on a day.",
+   "other": "A day under it: a fire spreads until you reach your minimum on {n} days."
+  }
+ },
+ "events.a_day_under_your_minimum_nothing": {
+  "text": "يوم دون الحد الأدنى: لا يضيع شيء. أسبوع أو أكثر على هذه الحال يترك بركة في الغابة.",
+  "en": "A day under your minimum: nothing is lost. A week or more of them leaves a pond in the forest."
+ },
  "events.a_fire_broke_out_after_days_under": {
   "text": {
    "zero": "اندلع حريق: {trees} شجرة تحترق. يلزم بلوغ الحد الأدنى في {days} أيام لإطفائه.",
@@ -813,6 +831,34 @@
    "other": "Miss one more: a fire spreads until {n} days of study put it out."
   }
  },
+ "events.n_days_under_your_minimum_smoke": {
+  "text": {
+   "zero": "{n} يوم متتالٍ دون الحد الأدنى: يتصاعد الدخان تحذيرًا.",
+   "one": "يوم دون الحد الأدنى: يتصاعد الدخان تحذيرًا.",
+   "two": "يومان متتاليان دون الحد الأدنى: يتصاعد الدخان تحذيرًا.",
+   "few": "{n} أيام متتالية دون الحد الأدنى: يتصاعد الدخان تحذيرًا.",
+   "many": "{n} يومًا متتاليًا دون الحد الأدنى: يتصاعد الدخان تحذيرًا.",
+   "other": "{n} يوم متتالٍ دون الحد الأدنى: يتصاعد الدخان تحذيرًا."
+  },
+  "en": {
+   "one": "A day under your minimum: smoke rises as a warning.",
+   "other": "{n} days in a row under your minimum: smoke rises as a warning."
+  }
+ },
+ "events.one_more_a_fire_spreads_until_minimum": {
+  "text": {
+   "zero": "يوم آخر كهذا: ينتشر حريق حتى تبلغ الحد الأدنى في {n} يوم.",
+   "one": "يوم آخر كهذا: ينتشر حريق حتى تبلغ الحد الأدنى في يوم واحد.",
+   "two": "يوم آخر كهذا: ينتشر حريق حتى تبلغ الحد الأدنى في يومين.",
+   "few": "يوم آخر كهذا: ينتشر حريق حتى تبلغ الحد الأدنى في {n} أيام.",
+   "many": "يوم آخر كهذا: ينتشر حريق حتى تبلغ الحد الأدنى في {n} يومًا.",
+   "other": "يوم آخر كهذا: ينتشر حريق حتى تبلغ الحد الأدنى في {n} يوم."
+  },
+  "en": {
+   "one": "One more: a fire spreads until you reach your minimum on a day.",
+   "other": "One more: a fire spreads until you reach your minimum on {n} days."
+  }
+ },
  "events.peaceful": {
   "text": "هادئة",
   "en": "Peaceful"
@@ -834,6 +880,10 @@
  "events.smoke_is_rising_from_your_forest_study": {
   "text": "يتصاعد الدخان من غابتك. إن لم تكن هناك دراسة اليوم، تشتعل فيها النار.",
   "en": "Smoke is rising from your forest. Study today, or it catches fire."
+ },
+ "events.smoke_rises_each_day_until_minimum": {
+  "text": "كل يوم يتصاعد الدخان تحذيرًا حتى تبلغ الحد الأدنى.",
+  "en": "Each day, smoke rises as a warning until you reach your minimum."
  },
  "events.smoke_rises_each_day_until_you": {
   "text": "كل يوم يتصاعد الدخان تحذيرًا حتى تدرس.",
@@ -3495,6 +3545,10 @@
   "text": "الأيام التي تسبق {date} لا تُنبت أشجارًا. ولا تزال الخريطة الحرارية تعرضها (تبويب «الخريطة الحرارية»).",
   "en": "Days before {date} grow no trees. The heatmap still shows them (Heatmap tab)."
  },
+ "settings.decks.days_before_date_no_trees": {
+  "text": "الأيام التي تسبق {date} لا تُنبت أشجارًا.",
+  "en": "Days before {date} grow no trees."
+ },
  "settings.decks.decks": {
   "text": "الرزم",
   "en": "Decks"
@@ -3585,9 +3639,9 @@
   "text": "إعادة الإعدادات إلى قيمها الافتراضية؟",
   "en": "Put the settings back to their defaults?"
  },
- "settings.dialog.resets_the_scenery_customize_and_surprise": {
-  "text": "يُعاد تعيين: المنظر، ومناظر «تخصيص» و«مفاجأة كل يوم»، و«الطبيعة» (إلى «{nature}»)، ومدينتك، ومكان ظهور الغابة والخريطة الحرارية (في الرزم المنتهية أيضًا) وتخطيطهما، وطريقة عرض الخريطة الحرارية وعرضها وما يملؤها، وبداية الأسبوع، وأساس درجاتها اللونية، وألوانها (و«الأيام الأكثر نشاطًا» أيضًا) ونمطها، والتحريك، ورسالة الغرس.\n\nيُحتفظ بـ: ما يغرس شجرة، والرزم التي استبعدتها، وتاريخ البدء (وهل تبقى الأشجار التي تسبقه، وكيف تتعامل معه الخريطة الحرارية وسلسلتك)، وأيام سلسلتك في الأسبوع، والبطاقات المعلّقة، وأيامك المعلَّمة، والغابة على هاتفك، واللغة.\n\nولا يزال «إلغاء» يُرجع الإعدادات التي كانت لديك من قبل.",
-  "en": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: what plants a tree, the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before."
+ "settings.dialog.resets_how_things_look_and_behave": {
+  "text": "يُعاد تعيين المظهر والسلوك: المنظر ومدينتك، و«الطبيعة» (إلى «{nature}»)، والتخطيط، وألوان الخريطة الحرارية ونمطها وبداية أسبوعها، والتحريك والرسائل.\n\nيُحتفظ بما يخص دراستك: ما يغرس شجرة، ورزمك، وتاريخ البدء، والبطاقات المعلّقة، وإعدادات سلسلتك، وأيامك المعلَّمة، والحيوانات المخفية. وتبقى أيضًا الغابة على هاتفك، وطريقة عرض الخريطة الحرارية ودرجاتها، واللغة.\n\nولا يزال «إلغاء» يُرجع الإعدادات التي كانت لديك من قبل.",
+  "en": "Resets how things look and behave: the scenery and your city, Nature (to {nature}), the layout, the heatmap's colours, style and week start, motion and messages.\n\nKeeps what is about your study: what plants a tree, your decks, the start date, suspended cards, your streak's settings, your marked days and hidden animals. The forest on your phone, the heatmap's view and shading, and the language stay too.\n\nCancel still puts back the settings you had before."
  },
  "settings.dialog.restore_defaults": {
   "text": "استعادة الافتراضيات",
@@ -3653,10 +3707,6 @@
   "text": "في الرزم المنتهية أيضًا",
   "en": "On finished decks too"
  },
- "settings.forest.on_your_phone": {
-  "text": "على هاتفك",
-  "en": "On your phone"
- },
  "settings.forest.px": {
   "text": " بكسل",
   "en": " px"
@@ -3720,6 +3770,10 @@
  "settings.heatmap.counts_from": {
   "text": "يبدأ من",
   "en": "Counts from"
+ },
+ "settings.heatmap.counts_from_the_start_date_while": {
+  "text": "يبدأ من تاريخ البدء ما دامت المراجعات التي تسبقه مخفية.",
+  "en": "Counts from the start date while the reviews from before it are hidden."
  },
  "settings.heatmap.days": {
   "text": "الأيام",
@@ -4029,6 +4083,10 @@
   "text": "تحت القائمة",
   "en": "Under the list"
  },
+ "settings.layout.your_phone": {
+  "text": "هاتفك",
+  "en": "Your phone"
+ },
  "settings.nature.a_week_or_more_away_leaves": {
   "text": "الغياب أسبوعًا أو أكثر يترك بركة. لا يضيع شيء.",
   "en": "A week or more away leaves a pond. Nothing is lost."
@@ -4044,6 +4102,10 @@
  "settings.nature.asteroid": {
   "text": "الكويكب",
   "en": "Asteroid"
+ },
+ "settings.nature.at_your_minimum": {
+  "text": "مع بلوغ الحد الأدنى",
+  "en": "at your minimum"
  },
  "settings.nature.back": {
   "text": "‹ الطبيعة",

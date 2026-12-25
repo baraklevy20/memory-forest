@@ -24,7 +24,7 @@ from ..state import (
 )
 from .forest_tab import shown
 from .heatmap_look import LookControls
-from .widgets import Choice, JoinedChoice, Tab, form, group, hint, tips, with_hint
+from .widgets import Choice, JoinedChoice, Tab, form, group, hint, tips, top_label, with_hint
 
 # shown nowhere, the tab is greyed out: why, and where to turn it on
 HIDDEN_NOTE = N_("settings.heatmap.the_heatmap_is_hidden_show_it")
@@ -45,6 +45,7 @@ STREAK_FROM_OPTIONS = [(False, N_("settings.heatmap.your_first_review")), (True,
 # "Tiles", which could as well be the tiles' colours: one word, as Colours is, and shape or texture
 # alike, which "Pattern" was not for Flat and Round)
 START_NOTE = N_("settings.heatmap.your_forests_start_date_is_set")
+FORCED_NOTE = N_("settings.heatmap.counts_from_the_start_date_while")  # (why it is greyed out)
 # how many days a week it counts: a week's other days, missed, pass as a day with nothing due does
 STREAK_WEEK_OPTIONS = [(7, N_("settings.heatmap.every_day")), (6, N_("settings.heatmap.6_days_a_week")),
                        (5, N_("settings.heatmap.5_days_a_week"))]
@@ -101,6 +102,8 @@ class HeatmapTab(Tab):
             label.setFixedWidth(widest)
         # its look first, what people change most: whose colours (Scenery, the ready ramps, your
         # own) and its style; then its days and the streak
+        for r in range(streak.rowCount()):
+            top_label(streak.itemAt(r, streak.ItemRole.LabelRole).widget())
         self.look = LookControls(cfg)
         v = QVBoxLayout(self)
         v.addWidget(self.hidden_note)
@@ -168,6 +171,7 @@ class HeatmapTab(Tab):
             self.streak_from.set_quietly(True)
         self.streak_from.setEnabled(record)
         self._streak_free = record
+        self.streak_from_box.layout().itemAt(1).widget().setText(tx(START_NOTE if record else FORCED_NOTE))
         label = self.start_form.labelForField(self.streak_from_box)
         if label is not None:
             label.setEnabled(record)

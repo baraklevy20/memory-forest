@@ -175,6 +175,11 @@
   "one": "<b>Review hell</b>: {n} review overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away.",
   "other": "<b>Review hell</b>: {n} reviews overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away."
  },
+ "events.a_day_under_it_a_fire_spreads": {
+  "one": "A day under it: a fire spreads until you reach your minimum on a day.",
+  "other": "A day under it: a fire spreads until you reach your minimum on {n} days."
+ },
+ "events.a_day_under_your_minimum_nothing": "A day under your minimum: nothing is lost. A week or more of them leaves a pond in the forest.",
  "events.a_fire_broke_out_after_days_under": {
   "one": "A fire broke out: {trees} tree is burning. Reach your minimum on {days} days to put it out.",
   "other": "A fire broke out: {trees} trees are burning. Reach your minimum on {days} days to put it out."
@@ -210,12 +215,21 @@
   "one": "Miss one more: a fire spreads until a day of study puts it out.",
   "other": "Miss one more: a fire spreads until {n} days of study put it out."
  },
+ "events.n_days_under_your_minimum_smoke": {
+  "one": "A day under your minimum: smoke rises as a warning.",
+  "other": "{n} days in a row under your minimum: smoke rises as a warning."
+ },
+ "events.one_more_a_fire_spreads_until_minimum": {
+  "one": "One more: a fire spreads until you reach your minimum on a day.",
+  "other": "One more: a fire spreads until you reach your minimum on {n} days."
+ },
  "events.peaceful": "Peaceful",
  "events.smoke_is_rising_from_your_forest_n": {
   "one": "Smoke is rising from your forest after a day without reviews. Study today, or it catches fire.",
   "other": "Smoke is rising from your forest after {n} days without reviews. Study today, or it catches fire."
  },
  "events.smoke_is_rising_from_your_forest_study": "Smoke is rising from your forest. Study today, or it catches fire.",
+ "events.smoke_rises_each_day_until_minimum": "Each day, smoke rises as a warning until you reach your minimum.",
  "events.smoke_rises_each_day_until_you": "Each day, smoke rises as a warning until you study.",
  "events.switch_back_any_time_and_every": "Switch back any time and every tree is there again.",
  "events.the_last_of_the_fire_is": "The last of the fire is out. Your forest is green again.",
@@ -861,6 +875,7 @@
  "settings.decks.counting_your_trees": "Counting your trees…",
  "settings.decks.date_format": "d MMMM yyyy",
  "settings.decks.days_before_date_grow_no_trees": "Days before {date} grow no trees. The heatmap still shows them (Heatmap tab).",
+ "settings.decks.days_before_date_no_trees": "Days before {date} grow no trees.",
  "settings.decks.decks": "Decks",
  "settings.decks.keep_suspended_cards_in_their_trees": "Keep suspended cards in their trees",
  "settings.decks.keep_the_trees_from_before_it": "Keep the trees from before it",
@@ -884,7 +899,7 @@
  "settings.dialog.heatmap": "Heatmap",
  "settings.dialog.layout": "Layout",
  "settings.dialog.put_the_settings_back_to_their": "Put the settings back to their defaults?",
- "settings.dialog.resets_the_scenery_customize_and_surprise": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: what plants a tree, the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before.",
+ "settings.dialog.resets_how_things_look_and_behave": "Resets how things look and behave: the scenery and your city, Nature (to {nature}), the layout, the heatmap's colours, style and week start, motion and messages.\n\nKeeps what is about your study: what plants a tree, your decks, the start date, suspended cards, your streak's settings, your marked days and hidden animals. The forest on your phone, the heatmap's view and shading, and the language stay too.\n\nCancel still puts back the settings you had before.",
  "settings.dialog.restore_defaults": "Restore defaults",
  "settings.dialog.restore_defaults_2": "Restore defaults…",
  "settings.dialog.scenery": "Scenery",
@@ -901,7 +916,6 @@
  "settings.forest.off": "Off",
  "settings.forest.on": "On",
  "settings.forest.on_finished_decks_too": "On finished decks too",
- "settings.forest.on_your_phone": "On your phone",
  "settings.forest.px": " px",
  "settings.forest.show_a_message_when_todays_tree": "Show a message when today's tree is planted",
  "settings.forest.show_my_forest_on_my_phone": "Show my forest on my phone",
@@ -918,6 +932,7 @@
  "settings.heatmap.by_year_and_streak_always_fit": "By year and Streak always fit a year to the width.",
  "settings.heatmap.colours": "Colours",
  "settings.heatmap.counts_from": "Counts from",
+ "settings.heatmap.counts_from_the_start_date_while": "Counts from the start date while the reviews from before it are hidden.",
  "settings.heatmap.days": "Days",
  "settings.heatmap.days_a_week": "Days a week",
  "settings.heatmap.every_day": "Every day",
@@ -995,10 +1010,12 @@
  "settings.layout.the_forest_as_the_window_s_background": "The forest as the window's background, and the heatmap under the deck list",
  "settings.layout.the_one_that_goes_beside_or": "The one that goes beside or above the deck list, and comes first where they stand together. Deck screens follow it too.",
  "settings.layout.under_the_list": "Under the list",
+ "settings.layout.your_phone": "Your phone",
  "settings.nature.a_week_or_more_away_leaves": "A week or more away leaves a pond. Nothing is lost.",
  "settings.nature.after": "After",
  "settings.nature.ankis_leech_threshold_in_deck_options": "Anki's Leech threshold, in Deck Options, says when a card is a leech.",
  "settings.nature.asteroid": "Asteroid",
+ "settings.nature.at_your_minimum": "at your minimum",
  "settings.nature.back": "‹ Nature",
  "settings.nature.breaks_out_after": "Breaks out after",
  "settings.nature.crows_on_leeches": "Crows on leeches",

@@ -242,7 +242,12 @@ def last_day(preset, day) -> str:
 class _Search(QLineEdit):
     def keyPressEvent(self, event) -> None:
         """Enter picks the first scenery found (returnPressed) and goes no further: let through,
-        it would press the dialog's Done as well."""
+        it would press the dialog's Done as well. Escape clears what was typed; only with nothing
+        typed is it the dialog's Cancel."""
+        if event.key() == Qt.Key.Key_Escape and self.text():
+            self.clear()
+            event.accept()
+            return
         super().keyPressEvent(event)
         if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             event.accept()
@@ -261,6 +266,7 @@ class _Tile(QAbstractButton):
         # ticks or unticks it, and `keep()` says when it must stay ticked (the last one)
         self.many = False
         self.keep = None
+        self.stop = False  # the tiles' one Tab stop (the picker's _tab_stop)
         self.movie = None
         self.playing = False  # whether it moves while it can be seen
         if gif:
@@ -277,6 +283,7 @@ class _Tile(QAbstractButton):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         if self.locked:
             self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setAccessibleName(tx(preset.name))
         self.setToolTip(tx(preset.name))  # (its whole name: a long one is cut short on the picture)
         font = self.font()
         font.setPixelSize(NAME_FONT)
@@ -529,6 +536,8 @@ class SceneryPicker(QWidget):
             for t in self.tiles:
                 if not t.locked:
                     t.setChecked(t.preset.key == key)
+                    if t.isChecked() and not t.isHidden():
+                        self._tab_stop(t)
         self._show_line()
 
     def set_ticked(self, keys) -> None:
@@ -581,8 +590,7 @@ class SceneryPicker(QWidget):
                              i18n.t("settings.picker.until_date", date=last_day(p, day)) if p.season else "")
                 tile.many = self.many
                 tile.keep = lambda: len(self.ticked()) <= 1
-                if self.many:
-                    tile.installEventFilter(self)
+                tile.installEventFilter(self)
                 tile.new = not tile.locked and p.key in self.new_keys
                 tile.improved = not tile.locked and p.key in self.improved_keys
                 if tile.locked:
@@ -611,28 +619,43 @@ class SceneryPicker(QWidget):
         self.scroll.setWidget(body)  # (the old tiles go with the old body)
         mirror(body)  # (the section titles, right to left)
         self.search.setPlaceholderText(tn("settings.picker.search_n_sceneries", len(self.tiles)))
+        self.search.setAccessibleName(self.search.placeholderText())
         self.search_wanted = len(self.tiles) > SEARCH_FROM
         self.allow_search(self.search_allowed)
         self.columns = 0
         self._layout()
         for t in self.tiles:
             t.animate(self.animated)
-        if self.many and self.tiles:
-            self._tab_stop(self.tiles[0])
+        self._keep_stop()
 
     def _tab_stop(self, tile) -> None:
-        """With `many`, the tiles are one Tab stop, the one last in focus, as widgets.JoinedChoice
-        is: the arrow keys go from tile to tile, and Space ticks or unticks the one in focus."""
-        for t in self.tiles:
-            t.setFocusPolicy(Qt.FocusPolicy.StrongFocus if t is tile else Qt.FocusPolicy.ClickFocus)
+        """The tiles are one Tab stop, the one last in focus, as widgets.JoinedChoice is: the arrow
+        keys go from tile to tile, and Space picks the one in focus (with `many`, ticks or unticks
+        it). Not on the arrow key itself: each pick draws the whole forest again."""
+        for t in self._open_tiles():
+            t.stop = t is tile
+            t.setFocusPolicy(Qt.FocusPolicy.StrongFocus if t.stop else Qt.FocusPolicy.ClickFocus)
+
+    def _open_tiles(self) -> list:
+        """The tiles that can be picked (a Plus one is only looked at)."""
+        return [t for t in self.tiles if not t.locked]
+
+    def _keep_stop(self) -> None:
+        """A Tab stop among the tiles in view: the chosen one, or the first, once the one it was is gone."""
+        shown = [t for t in self._open_tiles() if not t.isHidden()]
+        stop = next((t for t in shown if t.stop), None)
+        if stop is None and shown:
+            stop = next((t for t in shown if not self.many and t.preset.key == self.current), shown[0])
+        if stop is not None:
+            self._tab_stop(stop)
 
     def eventFilter(self, obj, event):
-        if not (self.many and isinstance(obj, _Tile)):
+        if not isinstance(obj, _Tile) or obj.locked:
             return False
         if event.type() == QEvent.Type.FocusIn:
             self._tab_stop(obj)
         elif event.type() == QEvent.Type.KeyPress and event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down):
-            shown = [t for t in self.tiles if t.isVisible()]
+            shown = [t for t in self._open_tiles() if t.isVisible()]
             if obj in shown:
                 at = shown.index(obj) + forward(obj, event.key())
                 if 0 <= at < len(shown):
@@ -641,6 +664,13 @@ class SceneryPicker(QWidget):
                     self.scroll.ensureWidgetVisible(shown[at])
             return True
         return False
+
+    def show_chosen(self) -> None:
+        """The chosen scenery in view as the tiles open, never on a click; not while a NEW one waits at
+        the top."""
+        tile = next((t for t in self.tiles if t.preset.key == self.current), None)
+        if tile is not None and not any(t.new for t in self.tiles):
+            self.scroll.ensureWidgetVisible(tile, 0, ROW_GAP)
 
     def _pick(self, key: str) -> None:
         self.invite = None
@@ -689,10 +719,11 @@ class SceneryPicker(QWidget):
             label.setVisible(bool(shown) and len(self.sections) > 1)
             found += len(shown)
         self.none_found.setVisible(not found)
-        # as tall as the tiles, up to max_h; and the room left over split either side of them
+        self._keep_stop()
+        # as tall as the tiles, up to max_h (while searching as tall as it was: the rows below stay put); and the room left over split either side of them
         # (the section titles move in with them, so they stay in line)
         need = self.scroll.widget().sizeHint().height()
-        self.scroll.setFixedHeight(min(need, self.max_h))
+        self.scroll.setFixedHeight(self.max_h if want else min(need, self.max_h))
         used = self.columns * tile_w - COLUMN_GAP + 2 * RING
         spare = max(0, self.width() - (scrollbar if need > self.max_h else 0) - used)
         self.body_layout.setContentsMargins(spare // 2, 0, spare - spare // 2, 0)

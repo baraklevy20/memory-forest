@@ -575,14 +575,16 @@ def grow_window(widget: QWidget) -> None:
         win.resize(win.width(), need)
 
 
-def resize_with(widget: QWidget, change, tries: int = 5) -> None:
+def resize_with(widget: QWidget, change, tries: int = 5, then=None) -> None:
     """Call `change()`, which makes the window `widget` is in want another height (a page of a
     different height in view), then resize the window to it, keeping any room the user added
     by resizing it. Qt takes a turn or two of the event loop to update a window's minimum size,
-    and until then it won't get shorter, so this waits for them."""
+    and until then it won't get shorter, so this waits for them, and calls `then` once it is done."""
     win = widget.window()
     if win is widget:  # (not in a window yet: nothing to resize)
         change()
+        if then:
+            then()
         return
     # (a window not shown yet, as the dialog opens on Customize, is fitted once it is up)
     old = win.minimumSizeHint().height()
@@ -594,6 +596,8 @@ def resize_with(widget: QWidget, change, tries: int = 5) -> None:
             QTimer.singleShot(0, lambda: fit(left - 1))
             return
         win.resize(win.width(), max(want, win.minimumHeight()))
+        if then:
+            then()
     change()
     QTimer.singleShot(0, lambda: fit(tries))
 
@@ -611,6 +615,24 @@ def hint(text: str) -> QLabel:
     label.setWordWrap(True)
     label.setStyleSheet(hint_style())
     return label
+
+
+class _WheelGuard(QObject):
+    """Keeps the wheel from a field without the focus (no_wheel)."""
+
+    def eventFilter(self, obj, event) -> bool:
+        if event.type() == QEvent.Type.Wheel and not obj.hasFocus():
+            event.ignore()
+            return True
+        return False
+
+
+def no_wheel(*fields) -> None:
+    """The wheel changes these only once you are in them: over one in passing, the tab scrolls."""
+    for w in fields:
+        w.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        w._guard = _WheelGuard(w)
+        w.installEventFilter(w._guard)
 
 
 def tips(texts: dict) -> dict:
@@ -634,6 +656,14 @@ def with_hint(field, text: str) -> QWidget:
         v.addLayout(field)
     v.addWidget(hint(text))
     return box
+
+
+def top_label(label: QLabel, down: int = 2) -> None:
+    """A form row's label on the first line of a field with more under it (a hint, more choices): a form
+    gives it more height than its words, and they stood in the middle of it. `down`: the points from the
+    field's top to its words' (4 for joined buttons, taller than a box or a radio button)."""
+    label.setAlignment(leading(label) | Qt.AlignmentFlag.AlignTop)
+    label.setContentsMargins(0, down, 0, 0)
 
 
 def set_options(box: QComboBox, options) -> None:

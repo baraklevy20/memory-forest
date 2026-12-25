@@ -1,5 +1,5 @@
 """The Layout tab: where the forest and the heatmap show - round the deck list (layout_picker.py), on
-which screens, how wide - and the forest on your phone. How the forest behaves is the Forest tab's,
+which screens and your phone, and how wide. How the forest behaves is the Forest tab's,
 how the heatmap looks and counts the Heatmap tab's."""
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from ..state import (
 )
 from .forest_tab import beside, shown
 from .layout_picker import LayoutControls
-from .widgets import Choice, JoinedChoice, Tab, form, group, hint, tips, with_hint
+from .widgets import Choice, JoinedChoice, Tab, form, group, no_wheel, tips, top_label, with_hint
 
 # what "On finished decks too" covers: the forest and the heatmap both
 FINISHED_NOTE = N_("settings.forest.covers_the_forest_and_the_heatmap")
@@ -69,6 +69,8 @@ class LayoutTab(Tab):
         self.finished.setToolTip(tx(FINISHED_NOTE))
         self.max_width = QSpinBox(); self.max_width.setRange(MAX_WIDTH_MIN, MAX_WIDTH_MAX); self.max_width.setSingleStep(WIDTH_STEP); self.max_width.setSuffix(t("settings.forest.px"))
         self.max_width.setMaximumWidth(WIDTH_BOX_W)
+        self.max_width.setAccessibleName(f"{t('settings.heatmap.width')}: {t('settings.layout.forest')}")
+        no_wheel(self.max_width)
         try:
             self.max_width.setValue(int(cfg.get("max_width", MAX_WIDTH_DEFAULT)))
         except (TypeError, ValueError):
@@ -95,25 +97,26 @@ class LayoutTab(Tab):
         av.addWidget(self.calendar_decks)
         av.addWidget(self.finished)
         show.addRow(decks, beside(self.deck_mode, also, top=True))
+        # (one more place the forest shows: a group of its own made the tab scroll on a small laptop)
+        show.addRow(t("settings.layout.your_phone"), with_hint(self.phone, tx(PHONE_NOTE)))
         wide = self.width_form = form()
         wide.addRow(forest, self.max_width)
         # (the heatmap's width with what fills it on one row: two parts of one size, each a word or two)
         self.width_box = with_hint(beside(self.heat_width, self.fill_label, self.fill), tx(FILL_NOTE))
         wide.addRow(heatmap, self.width_box)
+        for row in (1, 2):  # (Deck screens and Your phone)
+            top_label(show.itemAt(row, show.ItemRole.LabelRole).widget())
+        top_label(wide.labelForField(self.width_box), 4)
         # (the two groups' fields start on one line)
         labels = [f.itemAt(r, f.ItemRole.LabelRole).widget() for f in (show, wide) for r in range(f.rowCount())]
         widest = max(label.sizeHint().width() for label in labels)
         for label in labels:
             label.setFixedWidth(widest)
-        pv = QVBoxLayout()
-        pv.addWidget(self.phone)
-        pv.addWidget(hint(tx(PHONE_NOTE)))
         v = QVBoxLayout(self)
         self.around_group = group(t("settings.layout.around_the_deck_list"), around)
         v.addWidget(self.around_group)
         v.addWidget(group(t("settings.heatmap.show_on"), show))
         v.addWidget(group(t("settings.heatmap.width"), wide))
-        v.addWidget(group(t("settings.forest.on_your_phone"), pv))
         v.addStretch(1)
 
     def news_targets(self) -> dict:
@@ -140,6 +143,13 @@ class LayoutTab(Tab):
         on = self.heatmap_shows()  # (its width only matters while it shows somewhere)
         for w in (self.heat_width, self.fill_label, self.fill, self.width_form.labelForField(self.width_box)):
             w.setEnabled(on)
+        # (nothing on a deck's screen, nothing on a finished one's)
+        self.finished.setEnabled(self.deck_mode.currentData() != "off" or self.calendar_decks.isChecked())
+        # (the forest's width: while it shows somewhere, or the heatmap goes by it)
+        forest = (self.main_forest.isChecked() or self.deck_mode.currentData() != "off" or self.phone.isChecked()
+                  or (on and self.heat_width.currentData() == "forest"))
+        self.max_width.setEnabled(forest)
+        self.width_form.labelForField(self.max_width).setEnabled(forest)
         self.fit()
 
     def put_phone_back(self) -> None:

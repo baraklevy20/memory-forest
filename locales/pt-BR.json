@@ -581,6 +581,20 @@
    "other": "<b>Review hell</b>: {n} reviews overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away."
   }
  },
+ "events.a_day_under_it_a_fire_spreads": {
+  "text": {
+   "one": "Um dia abaixo dele: um incêndio se espalha até você atingir o seu mínimo em um dia.",
+   "other": "Um dia abaixo dele: um incêndio se espalha até você atingir o seu mínimo em {n} dias."
+  },
+  "en": {
+   "one": "A day under it: a fire spreads until you reach your minimum on a day.",
+   "other": "A day under it: a fire spreads until you reach your minimum on {n} days."
+  }
+ },
+ "events.a_day_under_your_minimum_nothing": {
+  "text": "Um dia abaixo do seu mínimo: nada se perde. Uma semana ou mais assim deixa uma lagoa na floresta.",
+  "en": "A day under your minimum: nothing is lost. A week or more of them leaves a pond in the forest."
+ },
  "events.a_fire_broke_out_after_days_under": {
   "text": {
    "one": "Começou um incêndio: {trees} árvore está queimando. Atinja seu mínimo em {days} dias para apagá-lo.",
@@ -673,6 +687,26 @@
    "other": "Miss one more: a fire spreads until {n} days of study put it out."
   }
  },
+ "events.n_days_under_your_minimum_smoke": {
+  "text": {
+   "one": "Um dia abaixo do seu mínimo: sobe fumaça como aviso.",
+   "other": "{n} dias seguidos abaixo do seu mínimo: sobe fumaça como aviso."
+  },
+  "en": {
+   "one": "A day under your minimum: smoke rises as a warning.",
+   "other": "{n} days in a row under your minimum: smoke rises as a warning."
+  }
+ },
+ "events.one_more_a_fire_spreads_until_minimum": {
+  "text": {
+   "one": "Mais um: um incêndio se espalha até você atingir o seu mínimo em um dia.",
+   "other": "Mais um: um incêndio se espalha até você atingir o seu mínimo em {n} dias."
+  },
+  "en": {
+   "one": "One more: a fire spreads until you reach your minimum on a day.",
+   "other": "One more: a fire spreads until you reach your minimum on {n} days."
+  }
+ },
  "events.peaceful": {
   "text": "Pacífico",
   "en": "Peaceful"
@@ -690,6 +724,10 @@
  "events.smoke_is_rising_from_your_forest_study": {
   "text": "Está subindo fumaça da sua floresta. Estude hoje, ou ela pega fogo.",
   "en": "Smoke is rising from your forest. Study today, or it catches fire."
+ },
+ "events.smoke_rises_each_day_until_minimum": {
+  "text": "Todo dia sobe fumaça como aviso até você atingir o seu mínimo.",
+  "en": "Each day, smoke rises as a warning until you reach your minimum."
  },
  "events.smoke_rises_each_day_until_you": {
   "text": "Todo dia sobe fumaça como aviso até você estudar.",
@@ -2975,6 +3013,10 @@
   "text": "Os dias antes de {date} não dão árvores. O mapa de calor ainda os mostra (aba Mapa de calor).",
   "en": "Days before {date} grow no trees. The heatmap still shows them (Heatmap tab)."
  },
+ "settings.decks.days_before_date_no_trees": {
+  "text": "Os dias antes de {date} não dão árvores.",
+  "en": "Days before {date} grow no trees."
+ },
  "settings.decks.decks": {
   "text": "Baralhos",
   "en": "Decks"
@@ -3061,9 +3103,9 @@
   "text": "Voltar as configurações ao padrão?",
   "en": "Put the settings back to their defaults?"
  },
- "settings.dialog.resets_the_scenery_customize_and_surprise": {
-  "text": "Redefine: o cenário, os cenários de Personalizar e de Surpreenda-me todo dia, a Natureza (para {nature}), sua cidade, onde a floresta e o mapa de calor aparecem (inclusive em baralhos concluídos) e a disposição deles, a visão do mapa de calor, sua largura e o que a preenche, o início da semana, pelo que os tons se guiam, as cores (inclusive Dias mais cheios) e o estilo, a animação e a mensagem de plantio.\n\nMantém: o que planta uma árvore, os baralhos que você deixou de fora, a data de início (se as árvores de antes ficam e como o mapa de calor e sua sequência se guiam por ela), os dias por semana da sua sequência, os cartões suspensos, seus dias marcados, a floresta no seu celular e o idioma.\n\nCancelar continua trazendo de volta as configurações que você tinha antes.",
-  "en": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: what plants a tree, the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before."
+ "settings.dialog.resets_how_things_look_and_behave": {
+  "text": "Redefine a aparência e o comportamento: o cenário e sua cidade, a Natureza (para {nature}), a disposição, as cores, o estilo e o início da semana do mapa de calor, o movimento e as mensagens.\n\nMantém o que diz respeito ao seu estudo: o que planta uma árvore, seus baralhos, a data de início, os cartões suspensos, as configurações da sua sequência, seus dias marcados e os animais ocultos. A floresta no seu celular, a visão e os tons do mapa de calor e o idioma também ficam.\n\nCancelar continua trazendo de volta as configurações que você tinha antes.",
+  "en": "Resets how things look and behave: the scenery and your city, Nature (to {nature}), the layout, the heatmap's colours, style and week start, motion and messages.\n\nKeeps what is about your study: what plants a tree, your decks, the start date, suspended cards, your streak's settings, your marked days and hidden animals. The forest on your phone, the heatmap's view and shading, and the language stay too.\n\nCancel still puts back the settings you had before."
  },
  "settings.dialog.restore_defaults": {
   "text": "Restaurar padrões",
@@ -3129,10 +3171,6 @@
   "text": "Também em baralhos concluídos",
   "en": "On finished decks too"
  },
- "settings.forest.on_your_phone": {
-  "text": "No seu celular",
-  "en": "On your phone"
- },
  "settings.forest.px": {
   "text": " px",
   "en": " px"
@@ -3196,6 +3234,10 @@
  "settings.heatmap.counts_from": {
   "text": "Conta desde",
   "en": "Counts from"
+ },
+ "settings.heatmap.counts_from_the_start_date_while": {
+  "text": "Conta desde a data de início enquanto as revisões de antes dela estiverem ocultas.",
+  "en": "Counts from the start date while the reviews from before it are hidden."
  },
  "settings.heatmap.days": {
   "text": "Dias",
@@ -3505,6 +3547,10 @@
   "text": "Abaixo da lista",
   "en": "Under the list"
  },
+ "settings.layout.your_phone": {
+  "text": "Seu celular",
+  "en": "Your phone"
+ },
  "settings.nature.a_week_or_more_away_leaves": {
   "text": "Uma semana ou mais fora deixa uma lagoa. Nada se perde.",
   "en": "A week or more away leaves a pond. Nothing is lost."
@@ -3520,6 +3566,10 @@
  "settings.nature.asteroid": {
   "text": "Asteroide",
   "en": "Asteroid"
+ },
+ "settings.nature.at_your_minimum": {
+  "text": "com o seu mínimo atingido",
+  "en": "at your minimum"
  },
  "settings.nature.back": {
   "text": "‹ Natureza",

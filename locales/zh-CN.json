@@ -554,6 +554,19 @@
    "other": "<b>Review hell</b>: {n} reviews overdue, where a usual day has {usual}. Clear them and the tumbleweeds blow away."
   }
  },
+ "events.a_day_under_it_a_fire_spreads": {
+  "text": {
+   "other": "一天未达到：大火蔓延，直到有 {n} 天达到最低学习量才会熄灭。"
+  },
+  "en": {
+   "one": "A day under it: a fire spreads until you reach your minimum on a day.",
+   "other": "A day under it: a fire spreads until you reach your minimum on {n} days."
+  }
+ },
+ "events.a_day_under_your_minimum_nothing": {
+  "text": "一天未达到最低学习量：什么都不会失去。连续一周或更久，森林里会留下一个池塘。",
+  "en": "A day under your minimum: nothing is lost. A week or more of them leaves a pond in the forest."
+ },
  "events.a_fire_broke_out_after_days_under": {
   "text": {
    "other": "森林起火了：{trees} 棵树正在燃烧。有 {days} 天达到最低学习量即可将火扑灭。"
@@ -638,6 +651,24 @@
    "other": "Miss one more: a fire spreads until {n} days of study put it out."
   }
  },
+ "events.n_days_under_your_minimum_smoke": {
+  "text": {
+   "other": "连续 {n} 天未达到最低学习量：冒起烟雾以示警告。"
+  },
+  "en": {
+   "one": "A day under your minimum: smoke rises as a warning.",
+   "other": "{n} days in a row under your minimum: smoke rises as a warning."
+  }
+ },
+ "events.one_more_a_fire_spreads_until_minimum": {
+  "text": {
+   "other": "再有一天：大火蔓延，直到有 {n} 天达到最低学习量才会熄灭。"
+  },
+  "en": {
+   "one": "One more: a fire spreads until you reach your minimum on a day.",
+   "other": "One more: a fire spreads until you reach your minimum on {n} days."
+  }
+ },
  "events.peaceful": {
   "text": "平和",
   "en": "Peaceful"
@@ -654,6 +685,10 @@
  "events.smoke_is_rising_from_your_forest_study": {
   "text": "您的森林冒起了烟。今天去学习，否则它就会着火。",
   "en": "Smoke is rising from your forest. Study today, or it catches fire."
+ },
+ "events.smoke_rises_each_day_until_minimum": {
+  "text": "每天在您达到最低学习量之前，都会冒起烟雾以示警告。",
+  "en": "Each day, smoke rises as a warning until you reach your minimum."
  },
  "events.smoke_rises_each_day_until_you": {
   "text": "每天在您学习之前，都会冒起烟雾以示警告。",
@@ -2845,6 +2880,10 @@
   "text": "{date}之前的日子不会长出树。热力图仍会显示它们（“热力图”选项卡）。",
   "en": "Days before {date} grow no trees. The heatmap still shows them (Heatmap tab)."
  },
+ "settings.decks.days_before_date_no_trees": {
+  "text": "{date}之前的日子不会长出树。",
+  "en": "Days before {date} grow no trees."
+ },
  "settings.decks.decks": {
   "text": "牌组",
   "en": "Decks"
@@ -2930,9 +2969,9 @@
   "text": "将设置恢复为默认值？",
   "en": "Put the settings back to their defaults?"
  },
- "settings.dialog.resets_the_scenery_customize_and_surprise": {
-  "text": "将重置：场景、“自定义”和“每日惊喜”的场景、自然（恢复为{nature}）、您的城市、森林和热力图的显示位置（包括已完成的牌组）及其布局、热力图的视图、宽度和填充方式、每周起始日、着色依据、颜色（包括“繁忙日”）和样式、动画以及种树提示。\n\n将保留：种树的条件、您排除的牌组、起始日期（包括是否保留此前的树，以及热力图和连续学习是否以它为准）、连续学习的每周天数、已暂停的卡片、您标记的日子、手机上的森林，以及语言。\n\n点击“取消”仍会恢复您之前的设置。",
-  "en": "Resets: the scenery, Customize and Surprise me daily's sceneries, Nature (to {nature}), your city, where the forest and the heatmap show (finished decks too) and their layout, the heatmap's view, its width and what fills it, week start, what its shades go by, its colours (Busier days too) and style, animation and the planting message.\n\nKeeps: what plants a tree, the decks you left out, the start date (whether the trees from before it stay, and how the heatmap and your streak go by it), your streak's days a week, suspended cards, your marked days, the forest on your phone and the language.\n\nCancel still puts back the settings you had before."
+ "settings.dialog.resets_how_things_look_and_behave": {
+  "text": "将重置外观和行为：场景和您的城市、自然（恢复为{nature}）、布局、热力图的颜色、样式和每周起始日、动画和提示。\n\n将保留与学习有关的内容：种树的条件、您的牌组、起始日期、已暂停的卡片、连续学习的设置、您标记的日子和隐藏的动物。手机上的森林、热力图的视图和着色，以及语言也会保留。\n\n点击“取消”仍会恢复您之前的设置。",
+  "en": "Resets how things look and behave: the scenery and your city, Nature (to {nature}), the layout, the heatmap's colours, style and week start, motion and messages.\n\nKeeps what is about your study: what plants a tree, your decks, the start date, suspended cards, your streak's settings, your marked days and hidden animals. The forest on your phone, the heatmap's view and shading, and the language stay too.\n\nCancel still puts back the settings you had before."
  },
  "settings.dialog.restore_defaults": {
   "text": "恢复默认",
@@ -2998,10 +3037,6 @@
   "text": "已完成的牌组也显示",
   "en": "On finished decks too"
  },
- "settings.forest.on_your_phone": {
-  "text": "手机上",
-  "en": "On your phone"
- },
  "settings.forest.px": {
   "text": " px",
   "en": " px"
@@ -3065,6 +3100,10 @@
  "settings.heatmap.counts_from": {
   "text": "起算于",
   "en": "Counts from"
+ },
+ "settings.heatmap.counts_from_the_start_date_while": {
+  "text": "隐藏起始日期之前的复习时，从起始日期算起。",
+  "en": "Counts from the start date while the reviews from before it are hidden."
  },
  "settings.heatmap.days": {
   "text": "日期",
@@ -3374,6 +3413,10 @@
   "text": "列表下方",
   "en": "Under the list"
  },
+ "settings.layout.your_phone": {
+  "text": "您的手机",
+  "en": "Your phone"
+ },
  "settings.nature.a_week_or_more_away_leaves": {
   "text": "离开一周或更久会留下一个池塘。什么都不会失去。",
   "en": "A week or more away leaves a pond. Nothing is lost."
@@ -3389,6 +3432,10 @@
  "settings.nature.asteroid": {
   "text": "小行星",
   "en": "Asteroid"
+ },
+ "settings.nature.at_your_minimum": {
+  "text": "达到最低学习量",
+  "en": "at your minimum"
  },
  "settings.nature.back": {
   "text": "‹ 自然",

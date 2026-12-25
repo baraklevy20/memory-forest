@@ -132,7 +132,7 @@ def tag(root: QWidget, widget: QWidget) -> bool:
     if widget.property("af_new"):
         return True
     label = widget if isinstance(widget, QLabel) else _form_label(root, widget)
-    if label is not None:
+    if isinstance(label, QLabel) and (label is widget or label.text()):  # (a row without a label: beside the field)
         _tag_label(root, label)
     else:
         box = _box(root, widget)
