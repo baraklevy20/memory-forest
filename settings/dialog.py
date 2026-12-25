@@ -24,12 +24,10 @@ from .scenery_picker import ROW_H, ROWS_FEWEST, ROWS_SHOWN
 from .scenery_tab import SceneryTab
 from .widgets import Scrolled, follow_direction, mirror
 
-# (as wide as the English one was with two settings on one row: Nature's words keep to two lines at it.
-# Some languages ask for more, French 830 to Portuguese 852)
-DIALOG_MIN_WIDTH = 778
+# (what three sceneries side by side ask for: every tab fits it, the Debug one too. Some languages ask for
+# more, French 830 to Portuguese 852)
+DIALOG_MIN_WIDTH = 745
 TAB_MARGINS = (12, 12, 12, 12)  # (one for every tab: macOS gave the scrolling ones less, and the groups shifted from tab to tab)
-# the Debug tab's timeline buttons need more room than the dialog's usual width
-DEBUG_MIN_WIDTH = 760
 # the dialog saves this long after the last change, so dragging a slider is one redraw
 APPLY_DEBOUNCE_MS = 250
 # a new city is looked up in the background; check back for a problem after this long
@@ -132,7 +130,6 @@ class SettingsDialog(QDialog):
                  (self.heatmap, t("settings.dialog.heatmap")), (self.layout_tab, t("settings.dialog.layout")),
                  (self.decks, t("settings.dialog.decks"))]
         if not isinstance(self.debug, NoDebugTab):
-            self.setMinimumWidth(DEBUG_MIN_WIDTH)
             shown.append((self.debug, "Debug"))  # (a developer's tool: stays English)
         # (the dialog's own timer, as below: a closed dialog is never called back)
         self._whole = QTimer(self); self._whole.setSingleShot(True); self._whole.setInterval(0)
