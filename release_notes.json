@@ -20,7 +20,8 @@
         }
       ],
       "improved": [
-        "The settings are rearranged and tidied up, so things are easier to find."
+        "The settings are rearranged and tidied up, so things are easier to find.",
+        "The settings are easier to use with the keyboard and a screen reader."
       ],
       "fixed": [
         "Cancel after Restore defaults puts back everything, your hidden animals too.",
