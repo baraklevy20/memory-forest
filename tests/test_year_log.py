@@ -9,6 +9,7 @@ import unittest
 from unittest import mock
 
 from fake_anki import addon, mw, reset
+from helpers import FixedDate
 
 year_log = importlib.import_module(addon.__name__ + ".year_log")
 payload = addon.payload
@@ -84,6 +85,12 @@ class RecordTests(unittest.TestCase):
 
 
 class FromThePanelTests(unittest.TestCase):
+    def setUp(self):
+        # (a day is kept only when the scenery's date is the real one: both are the day fake_anki pins)
+        real = mock.patch.object(payload, "_dt", mock.Mock(wraps=dt, date=FixedDate))
+        real.start()
+        self.addCleanup(real.stop)
+
     def kept(self) -> dict:
         return {k: v for k, v in mw.col.conf.items() if k.startswith(year_log.PREFIX)}
 

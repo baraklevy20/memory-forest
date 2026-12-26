@@ -14,6 +14,7 @@ user_files/.
 from __future__ import annotations
 
 import atexit
+import datetime as dt
 import importlib.util
 import itertools
 import json
@@ -25,7 +26,7 @@ import tempfile
 import types
 import weakref
 
-from helpers import CUTOFF, TODAY, ms
+from helpers import CUTOFF, TODAY, FixedDate, ms
 
 ADDON_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKAGE = "memory_forest_under_test"
@@ -284,6 +285,10 @@ addon.state.STATE_PATH = os.path.join(_tmp, "state.json")
 # the seasonal record too: never the real user_files, and fresh for every test
 addon.seasons.SEASON_PATH = os.path.join(_tmp, "season.json")
 addon.news.NEWS_PATH = os.path.join(_tmp, "news.json")  # what's new, seen or not
+# and "today" is helpers.TODAY's day whatever the real one is, out of every seasonal week: in Christmas's the
+# forest would wear Frozen market in place of the scenery a test (or an e2e check) set. A test of a week sets
+# its own date (debug_date, or a day handed to follow_season)
+addon.seasons._dt = types.SimpleNamespace(date=FixedDate, timedelta=dt.timedelta)
 addon.payload.log = lambda _msg: None  # "built N trees in M ms", on every build
 
 

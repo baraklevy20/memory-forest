@@ -7,13 +7,14 @@ import unittest
 from unittest import mock
 
 from fake_anki import addon
+from helpers import FixedDate
 
 edition, seasons = addon.edition, addon.seasons
 
 
 class TodayTests(unittest.TestCase):
     def test_the_scenery_date_is_today_unless_debug_says_otherwise(self):
-        real = dt.date.today()
+        real = FixedDate.today()  # (fake_anki pins the day)
         self.assertEqual(seasons.today({"debug_date": "2026-10-24"}), real)  # debug off: ignored
         on = {"debug": True, "debug_date": "2026-10-24"}
         self.assertEqual(seasons.today(on), dt.date(2026, 10, 24))
@@ -38,7 +39,7 @@ class OfferDayTests(unittest.TestCase):
         return {p.key for p in addon.presets.available(day)}
 
     def test_debug_with_no_date_offers_every_season(self):
-        self.assertEqual(seasons.offer_day({}), dt.date.today())  # debug off: today, as ever
+        self.assertEqual(seasons.offer_day({}), FixedDate.today())  # debug off: today, as ever
         self.assertIsNone(seasons.offer_day({"debug": True}))
         self.assertTrue({"pumpkin_patch", "frozen_market"} <= self.keys(None))
 
