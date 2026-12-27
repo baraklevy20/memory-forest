@@ -75,6 +75,10 @@ AF.mount = function (root, data, opts) {
     AF.calendarFit(cal, data.calendar, null, data.maxWidth, data.inAnki);  // (its own width, which sets its scale: measured at the panel's it kept too much)
     cal.style.minHeight = AF.calendarHeight(data.calendar, cal.clientWidth, root) + 'px';
   } else AF.arrange(root, data);
+  // (the canvas's room before its first build: the build waits for an idle moment, and an empty
+  // canvas would otherwise grow the panel then, pushing the heatmap and Anki's lines down)
+  if (!root.afBehind) sizeCanvas(null);
+  if (root.afStick) root.afStick();
   hookCog(root, data);
 
   // the whole forest's layout, and the one being drawn: it, or a visit's close-up (web/visit.js)
@@ -87,15 +91,20 @@ AF.mount = function (root, data, opts) {
   // zoomed in, the trees' sprites are kept between redraws (AF.spriteCache)
   const sprites = AF.spriteCache(), zoomOn = () => !!(root.afVisits && root.afVisits.on);
 
-  function build() {
-    clearTimeout(refining);
+  function sizeCanvas(cover) {
     // (Layout's Background: the scene covers the window and Anki's bars, AF.cover; elsewhere the
     // Forest width, or the room it has)
-    const cover = root.afBehind ? AF.cover() : null;
     const cssW = cover ? cover.w : Math.max(MIN_CSS_W, Math.min(sceneEl.clientWidth || data.maxWidth, data.maxWidth));
     const k = Math.max(MIN_PIXEL_SCALE, Math.floor(cssW / CSS_W_PER_SCALE));
     const W = cover ? Math.ceil(cssW / k) : Math.floor(cssW / k), H = Math.floor(W / ASPECT);
     canvas.style.width = W * k + 'px'; canvas.style.height = H * k + 'px';
+    return { W, H, k };
+  }
+
+  function build() {
+    clearTimeout(refining);
+    const cover = root.afBehind ? AF.cover() : null;
+    const { W, H, k } = sizeCanvas(cover);
     if (cover) {
       // (its sides past the window's, for the buttons kept at the window's corner)
       AF.coverVars(root, W * k, H * k);
