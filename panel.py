@@ -153,13 +153,9 @@ def _schedule_warm(did: int | None, highlight: bool, show_forest: bool, cfg: dic
     current = _warming.get(key)
     if current is not None and current["compat"] == compat and current["data"] == data:
         return True
-    # (another screen's warm already reading this same data: wait for it and use its caches
-    # rather than reading the whole review log again on a cold cache; when it finishes, the
-    # screen still showing is warmed from those caches)
-    for active in _warming.values():
-        if active["compat"] == compat and active["data"] == data:
-            active["waiting"][key] = (cfg, changed)
-            return True
+    # (a different screen's warm is not waited for: opening a deck while the deck list is
+    # still reading a cold cache starts the deck's own warm at once, off its own copy, so the
+    # deck does not wait behind the whole main forest's calendar queries)
     _warm_counter += 1
     token = _warm_counter
     try:
@@ -167,7 +163,7 @@ def _schedule_warm(did: int | None, highlight: bool, show_forest: bool, cfg: dic
     except Exception:
         log("could not prepare the forest in the background:\n" + traceback.format_exc())
         return False
-    _warming[key] = {"token": token, "compat": compat, "data": data, "waiting": {}}
+    _warming[key] = {"token": token, "compat": compat, "data": data}
 
     def copy_task():
         return collection_snapshot.copy_to_temp(prepared["source"])
@@ -265,25 +261,14 @@ def _warm_done(key: tuple, token: int, compat: str, data: str, future) -> None:
         log("could not check the forest prepared in the background:\n" + traceback.format_exc())
         return
     if compat_now != compat or data_now != data:
-        waiting = dict(current.get("waiting") or {})
         _warming.pop(key, None)  # the study data (or config, profile or day) moved on meanwhile
         _warmed.pop(key, None)
-        # (still showing one of the screens waiting on this warm: work out the current data
-        # instead, once for the screen that is showing)
-        for wanted, (wanted_cfg, wanted_changed) in waiting.items():
-            if wanted == key or not _showing(wanted):
-                continue
-            try:
-                _schedule_warm(wanted[0], wanted[1], wanted[2], wanted_cfg, compat_now, data_now, changed)
-            except Exception:
-                log("could not prepare the forest in the background:\n" + traceback.format_exc())
         if _showing(key):  # (still showing it: work out the current data instead)
             try:
                 _schedule_warm(key[0], key[1], key[2], cfg, compat_now, data_now, changed)
             except Exception:
                 log("could not prepare the forest in the background:\n" + traceback.format_exc())
         return
-    waiting = dict(current.get("waiting") or {})
     try:
         payload_module.take_warm(warmed)
     except Exception:
@@ -294,15 +279,6 @@ def _warm_done(key: tuple, token: int, compat: str, data: str, future) -> None:
     while len(_warmed) > _WARMED_KEPT:
         _warmed.pop(next(iter(_warmed)))
     _warming.pop(key, None)
-    # (a deck screen opened while this warm ran waited for its caches: warm it now from them)
-    for wanted, (wanted_cfg, wanted_changed) in waiting.items():
-        if wanted == key or not _showing(wanted):
-            continue
-        try:
-            if not _schedule_warm(wanted[0], wanted[1], wanted[2], wanted_cfg, compat, data, wanted_changed):
-                refresh()
-        except Exception:
-            log("could not prepare the forest in the background:\n" + traceback.format_exc())
     try:
         if _showing(key):
             refresh()

@@ -328,9 +328,12 @@ def _due_levels(db, day_cutoff: int, only: str):
     are due from it: summed from today back, how many are due on each) - see load_free_days - or
     None with no review log."""
     day, spans = _spans(day_cutoff, only)
-    oldest = db.all(f"select max({day}) from revlog where id < ? and not {PREVIEW}{only}", day_cutoff * 1000)[0][0]
-    if oldest is None:
+    # (the days go down as the ids go up: the oldest is the first row, not a scan of them all)
+    first = db.all(f"select {day} from revlog where id < ? and not {PREVIEW}{only} order by id asc limit 1",
+                   day_cutoff * 1000)
+    if not first:
         return None
+    oldest = first[0][0]
     studied = {d for (d,) in db.all(f"select distinct {day} from revlog where {ANSWERED} and id < ?{only}",
                                     day_cutoff * 1000)}
     # due from due_on back to the day after the next answer, or (its last answer) to today while
@@ -403,10 +406,19 @@ def load_deleted_cards(db, day_cutoff: int, excluded: Iterable | None = None, sk
     which the study calendar counts, but the browser a day's click opens can only list cards that
     still exist. (A deck's own count reads only the cards it holds now: no deleted ones.)"""
     _in_decks, only = _filters(None, excluded, skip)
-    return {day: (gone, cards) for day, gone, cards in db.all(
-        f"select (? - 1 - id / 1000) / {DAY_SECS}, count(distinct case when cid not in (select id from cards) then cid end) as gone, "
-        f"count(distinct cid) from revlog where {ANSWERED} and id < ?{only} group by 1 having gone > 0",
-        day_cutoff, day_cutoff * 1000)}
+    existing = {str(cid) for (cid,) in db.all("select id from cards")}
+    out = {}
+    # (one line of card ids a day rather than the database counting distinct cids against the
+    # cards table for every review: about twice as fast on a big log)
+    for day, cids in db.all(
+            f"select (? - 1 - id / 1000) / {DAY_SECS} as ago, group_concat(distinct cid) "
+            f"from revlog where {ANSWERED} and id < ?{only} group by ago",
+            day_cutoff, day_cutoff * 1000):
+        seen = set(cids.split(","))
+        gone = len(seen - existing)
+        if gone:
+            out[day] = (gone, len(seen))
+    return out
 
 
 def load_day_counts(db, day_cutoff: int, dids: list | None, excluded: Iterable | None = None,
@@ -485,13 +497,32 @@ def load_day_answer_time(db, day_cutoff: int, dids: list | None, excluded: Itera
     excluded. The database takes each day's median: a big collection has hundreds of thousands."""
     _in_decks, only = _filters(dids, excluded, skip)
     since = f" and id >= {int(since_ms)}" if since_ms else ""
-    answers = (f"select (? - 1 - id / 1000) / {DAY_SECS} as ago, time from revlog "
-               f"where {ANSWERED} and id < ?{only}{since}")
-    ranked = (f"select ago, time, row_number() over (partition by ago order by time) as r, "
-              f"count() over (partition by ago) as n from ({answers})")
-    return {ago: ms / 1000 for ago, ms in db.all(
-        f"select ago, avg(time) from ({ranked}) where r in ((n + 1) / 2, (n + 2) / 2) group by ago",
-        day_cutoff, day_cutoff * 1000)}
+    day = f"(({int(day_cutoff)} - 1 - id / 1000) / {DAY_SECS})"
+    where = f"{ANSWERED} and id < ?{only}{since}"
+    try:
+        # (SQLite 3.44 and later can sort each day's times in the aggregate itself: one row a
+        # day, no window sort over the whole log)
+        rows = db.all(
+            f"select {day} as ago, group_concat(time order by time) from revlog where {where} group by ago",
+            day_cutoff * 1000)
+    except Exception:
+        # (older SQLite has no ordered aggregate: read the times and take the middle two here)
+        by_day = {}
+        for ago, took in db.all(f"select {day} as ago, time from revlog where {where}",
+                                day_cutoff * 1000):
+            by_day.setdefault(ago, []).append(took)
+        out = {}
+        for ago, times in by_day.items():
+            times.sort()
+            n = len(times)
+            out[ago] = (times[(n - 1) // 2] + times[n // 2]) / 2000
+        return out
+    out = {}
+    for ago, times in rows:
+        parts = times.split(",")
+        n = len(parts)
+        out[ago] = (int(parts[(n - 1) // 2]) + int(parts[n // 2])) / 2000
+    return out
 
 
 class AnswerTimes:

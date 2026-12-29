@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import sqlite3
 from array import array
 import time
 import unittest
@@ -276,6 +277,24 @@ class AnswerTimeTests(unittest.TestCase):
         self.assertEqual(times.read(db, CUTOFF, None), {1: 4.0, 0: 8.0})
         db.con.execute("delete from revlog where id = ?", (ms(0, 9),))
         self.assertEqual(times.read(db, CUTOFF, None), {1: 4.0})
+
+    def test_answer_times_fall_back_when_sqlite_has_no_ordered_aggregates(self):
+        db = a_db()
+        for i, took in enumerate((1000, 9000, 3000, 5000)):
+            review(db, ms(2) + i, 1, took=took)
+        for i, took in enumerate((2000, 60000, 4000)):
+            review(db, ms(1) + i, 1, took=took)
+
+        class OldSQLite:
+            def __init__(self, inner):
+                self.inner = inner
+
+            def all(self, sql, *args):
+                if "group_concat(time order by time)" in sql:
+                    raise sqlite3.OperationalError('near "order": syntax error')
+                return self.inner.all(sql, *args)
+
+        self.assertEqual(study_log.load_day_answer_time(OldSQLite(db), CUTOFF, None), {2: 4.0, 1: 4.0})
 
 
 class CloneTests(unittest.TestCase):

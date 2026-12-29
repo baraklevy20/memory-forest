@@ -411,7 +411,7 @@ class PanelCacheTests(CacheTestCase):
         self.assertEqual((shown(second.table)["deckId"], shown(second.table)["highlight"]), (10, True))
         self.assertFalse(os.path.exists(state.PANEL_PATH))
 
-    def test_a_deck_screen_opened_during_a_warm_waits_for_its_caches_instead_of_reading_again(self):
+    def test_a_deck_screen_opened_during_a_warm_starts_its_own_warm_at_once(self):
         self.render_list()
         add_card(3, 2)
         # (a fresh process: the last session's main payload on disk, the caches empty)
@@ -443,29 +443,38 @@ class PanelCacheTests(CacheTestCase):
             # (the main deck list's warm starts reading the cold caches)
             self.assertEqual(self.render_list()["stats"]["trees"], 2)
             self.assertEqual(len(self.runner.pending), 1)
-            # deck 10, then deck 20, then back to deck 10 while that warm is still running:
-            # none starts a second cold read; each draws the cached main panel meanwhile; only
-            # the screen showing when it ends is warmed after it
+            # deck 10 opens while that warm is still running: it starts its own copy and warm
+            # at once (not waiting for the whole main forest's calendar queries), drawing the
+            # cached main panel meanwhile
             mw.state = "overview"
-            for did in (10, 20, 10):
-                mw.col.decks.current_id = did
-                content = types.SimpleNamespace(table="")
-                panel.on_overview(None, content)
-                self.assertNotEqual(content.table, "")  # (the cached main panel, at once)
-                self.assertIsNone(shown(content.table)["deckId"])
-                self.assertEqual(len(self.runner.pending), 1)
-            self.finish_warm_tasks()  # (the main deck list's copy and warm)
-            self.assertEqual(len(self.runner.pending), 1)  # (deck 10's warm, from those caches)
-            self.assertEqual(made.call_count, 0)
-            self.finish_warm_tasks()  # (deck 10's copy and warm; no second cold read or build)
-            self.assertEqual(len(self.runner.pending), 0)
-            self.assertEqual(made.call_count, 1)  # (the redraw, cheaply from the warm caches)
+            mw.col.decks.current_id = 10
+            content = types.SimpleNamespace(table="")
+            panel.on_overview(None, content)
+            self.assertNotEqual(content.table, "")
+            self.assertIsNone(shown(content.table)["deckId"])
+            self.assertEqual(len(self.runner.pending), 2)
+            # (the deck's warm finishes first, off its own copy, while the main warm is pending)
+            deck_copy = self.runner.pending.pop(1)
+            self.assertTrue(deck_copy.uses_collection)
+            deck_copy.run(threaded=True)
+            self.assertIsNone(deck_copy.future.exception())
+            deck_copy.finish()
+            deck_warm = self.runner.pending.pop(1)
+            self.assertFalse(deck_warm.uses_collection)
+            deck_warm.run(threaded=True)
+            self.assertIsNone(deck_warm.future.exception())
+            deck_warm.finish()
+            self.assertEqual(made.call_count, 1)  # (the redraw, from the deck's warm caches)
             self.assertTrue(self.overview_web.evaluated)
             again = types.SimpleNamespace(table="")
             panel.on_overview(None, again)
-            self.assertEqual(made.call_count, 1)
             self.assertEqual(shown(again.table)["deckId"], 10)
-        self.assertEqual((len(reads), len(builds)), (1, 1))
+            self.assertEqual(made.call_count, 1)
+            # (the main deck list's warm is still running and finishes on its own)
+            self.assertEqual(len(self.runner.pending), 1)
+            self.finish_warm_tasks()
+            self.assertEqual(len(self.runner.pending), 0)
+        self.assertEqual((len(reads), len(builds)), (2, 2))  # (one cold read for each warm)
 
     def test_a_deck_screen_shows_the_cached_main_panel_while_it_warms_in_the_background(self):
         mw.addonManager.config = dict(mw.addonManager.config, layout="one_beside")
