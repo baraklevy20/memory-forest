@@ -11,7 +11,32 @@ from aqt import mw
 from .store import load_json, save_json
 
 ADDON_DIR = os.path.dirname(__file__)
-USER_FILES = os.path.join(ADDON_DIR, "user_files")
+ADDON_USER_FILES = os.path.join(ADDON_DIR, "user_files")
+
+
+def _fallback_user_files() -> str | None:
+    """Where the add-on's JSON files go when its own user_files folder is read-only (as under
+    Nix): a folder under Anki's base folder, shared by every profile like the add-on's one."""
+    base = getattr(getattr(mw, "pm", None), "base", None)
+    return os.path.join(base, "memory-forest") if base else None
+
+
+def _user_files(primary: str, fallback: str | None) -> str:
+    """`primary` if it can be written to, otherwise `fallback` if that can be made writable."""
+    if os.access(primary, os.W_OK) or (not os.path.exists(primary) and os.access(os.path.dirname(primary), os.W_OK)):
+        return primary
+    if fallback:
+        try:
+            os.makedirs(fallback, exist_ok=True)
+        except OSError:
+            pass
+        else:
+            if os.access(fallback, os.W_OK):
+                return fallback
+    return primary
+
+
+USER_FILES = _user_files(ADDON_USER_FILES, _fallback_user_files())
 STATE_PATH = os.path.join(USER_FILES, "state.json")
 MODULE = mw.addonManager.addonFromModule(__name__)
 
@@ -53,10 +78,12 @@ def config() -> dict:
 
 
 def storage_writable() -> bool:
-    """Whether the add-on can keep anything. Under Nix its folder, user_files and all, is in the
-    read-only store, and Anki warns instead of saving the config: there what changes on its own
-    (a holiday's scenery) is applied in memory on each build, never saved."""
-    return os.access(USER_FILES if os.path.isdir(USER_FILES) else ADDON_DIR, os.W_OK)
+    """Whether the add-on's own folder can be written to (so Anki can save its config). Under
+    Nix the add-on folder, user_files and all, is in the read-only store, and Anki warns instead
+    of saving the config: there what changes on its own (a holiday's scenery) is applied in
+    memory on each build, never saved. Its own JSON files live in USER_FILES, which may be the
+    writable fallback folder when the add-on's user_files is read-only."""
+    return os.access(ADDON_USER_FILES if os.path.isdir(ADDON_USER_FILES) else ADDON_DIR, os.W_OK)
 
 
 def save_config(cfg: dict) -> None:

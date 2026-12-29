@@ -6,6 +6,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -238,6 +239,29 @@ class StateFileTests(unittest.TestCase):
             state.save_state({"a": 1})
         with open(state.STATE_PATH, encoding="utf-8") as f:
             self.assertIn("User 1", json.load(f))
+
+
+class ReadOnlyUserFilesTests(unittest.TestCase):
+    """When the add-on's own user_files is read-only (as under Nix), its JSON files go to a
+    writable folder under Anki's base folder instead."""
+
+    def test_a_writable_add_on_folder_is_used(self):
+        with mock.patch.object(state.os, "access", return_value=True):
+            self.assertEqual(state._user_files("/addon/user_files", "/base/memory-forest"), "/addon/user_files")
+
+    def test_read_only_add_on_folder_falls_back_to_the_base_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fallback = os.path.join(tmp, "memory-forest")
+            with mock.patch.object(state.os, "access", side_effect=lambda path, _mode: path == fallback):
+                self.assertEqual(state._user_files(os.path.join(tmp, "user_files"), fallback), fallback)
+            self.assertTrue(os.path.isdir(fallback))
+
+    def test_no_writable_fallback_keeps_the_add_on_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            primary = os.path.join(tmp, "user_files")
+            with mock.patch.object(state.os, "access", return_value=False):
+                self.assertEqual(state._user_files(primary, None), primary)
+                self.assertEqual(state._user_files(primary, os.path.join(tmp, "fallback")), primary)
 
 
 class OlderConfigTests(unittest.TestCase):
