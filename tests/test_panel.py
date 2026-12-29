@@ -86,8 +86,9 @@ class PanelTests(unittest.TestCase):
         content = types.SimpleNamespace(stats="<p>stats</p>")
         panel.on_deck_browser(None, content)
         self.assertEqual(content.stats, "<p>stats</p>")
-        # a deck's own screen still has one
+        # a deck's own screen still has one (its first draw warms it in the background)
         reset(CARDS, NO_MAIN, current_deck=10)
+        panel._panel_parts(10, True, True)
         content = types.SimpleNamespace(table="")
         panel.on_overview(None, content)
         self.assertTrue(content.table)
@@ -203,6 +204,9 @@ class PanelTests(unittest.TestCase):
                                              ("off", True, 10, False),  # the deck's study calendar on its own
                                              ("highlight", True, 30, None)):  # 30 is filtered: it borrows cards, so no forest
             reset(CARDS, {"deck_forest_mode": mode, "calendar_decks": calendar}, current_deck=deck)
+            shows = panel._deck_panel(mw.col.decks.current())
+            if shows is not None:
+                panel._panel_parts(*shows)  # (prime the cache: the first draw warms in the background)
             content = types.SimpleNamespace(table="")
             panel.on_overview(None, content)
             self.assertEqual(shown(content.table)["showForest"] if content.table else None, forest, (mode, calendar, deck))
@@ -260,6 +264,7 @@ class FinishedDeckTests(unittest.TestCase):
 
     def test_the_panel_is_added_to_a_finished_decks_page_once_it_has_loaded(self):
         self.assertIn(panel.on_page_loaded, list(hooks.webview_did_inject_style_into_page))
+        panel._panel_parts(10, True, True)  # (a warm deck payload: the first draw warms it in the background)
         panel.on_page_loaded(self.web)
         self.assertEqual(len(self.web.evaluated), 1)
         js = self.web.evaluated[0]

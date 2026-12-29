@@ -283,8 +283,9 @@ def _warm_done(key: tuple, token: int, compat: str, data: str, future) -> None:
         log("could not redraw the forest after preparing it:\n" + traceback.format_exc())
 
 
-def _payload_for(did: int | None, highlight: bool, show_forest: bool, stale: bool) -> dict:
-    """payload(), or the cached one for `stale` while a task thread works out the fresh one."""
+def _payload_for(did: int | None, highlight: bool, show_forest: bool, stale: bool) -> dict | None:
+    """payload(), or the cached one for `stale` while a task thread works out the fresh one.
+    None when a deck screen has no payload yet and one is being worked out in the background."""
     highlight, show_forest = bool(highlight), bool(show_forest)
     cfg = payload_module.effective_config()
     i18n.set_override(language(cfg))
@@ -301,7 +302,13 @@ def _payload_for(did: int | None, highlight: bool, show_forest: bool, stale: boo
         _store_payload(args, compat, data, info)
         return info
     entry = panel_cache.lookup(args, compat)
-    if entry is None:  # first time, or another profile/config/collection: build it now
+    if entry is None:  # first time, or another profile/config/collection
+        if did is not None and _warmed.get(args) != data:
+            # A deck screen opens now, without building its forest on the GUI thread; the warm
+            # redraws the page when it is ready. (A deck screen with no task thread still builds
+            # below, as the deck list's first draw always has.)
+            if _schedule_warm(did, highlight, show_forest, cfg, compat, data, changed):
+                return None
         info = payload(did, highlight, show_forest, _cfg=cfg, _changed=changed)
         _store_payload(args, compat, data, info)
         return info
@@ -318,17 +325,19 @@ def _payload_for(did: int | None, highlight: bool, show_forest: bool, stale: boo
     return info
 
 
-def _info(did: int | None, highlight: bool, show_forest: bool, share: bool, stale: bool = False) -> dict:
+def _info(did: int | None, highlight: bool, show_forest: bool, share: bool, stale: bool = False) -> dict | None:
     """payload(); with `share`, the other tile drawn in the same pass takes what this one worked out.
     With `stale`, the panel can be drawn from the last payload at once while a task thread works
-    out the fresh one (see _payload_for)."""
+    out the fresh one (see _payload_for). None when the panel is waiting for a first warm."""
     kept = _shared.pop((did, highlight), None)
     if kept and time.monotonic() - kept[0] < SHARE_S:
         info = kept[1]
     else:
         info = _payload_for(did, highlight, show_forest or share, stale)
-        if share:
+        if info is not None and share:
             _shared[(did, highlight)] = (time.monotonic(), info)
+    if info is None:
+        return None
     # (as payload() has it for the heatmap alone: no forest, and no what's-new note on it; and, with the
     # forest in the tile beside it, no way into the year's recap either: the forest's corner has its card,
     # and a second link here stayed after the card was answered, and opened a second dialog over the first)
@@ -337,11 +346,14 @@ def _info(did: int | None, highlight: bool, show_forest: bool, share: bool, stal
 
 def _panel_parts(did: int | None = None, highlight: bool = False, show_forest: bool = True,
                  show_calendar: bool = True, root: str = ROOT, share: bool = False,
-                 stale: bool = False) -> tuple:
+                 stale: bool = False) -> tuple | None:
     """(element id, data as JSON, scripts before the boot script) for one forest panel; without
     its study calendar when that has a tile of its own (_split); `share`, _info; `stale`, use
-    the cached payload first (the render hooks) rather than working out a fresh one now."""
+    the cached payload first (the render hooks) rather than working out a fresh one now.
+    None when a deck screen's first warm is still running."""
     info = _info(did, highlight, show_forest, share, stale)
+    if info is None:
+        return None
     if not show_calendar:
         info = dict(info, calendar=None)
     mood = info["mood"]
@@ -358,7 +370,10 @@ def _panel_parts(did: int | None = None, highlight: bool = False, show_forest: b
 def _panel_html(did: int | None = None, highlight: bool = False, show_forest: bool = True,
                 show_calendar: bool = True, root: str = ROOT, share: bool = False,
                 stale: bool = False) -> str:
-    root, data, srcs = _panel_parts(did, highlight, show_forest, show_calendar, root, share, stale)
+    parts = _panel_parts(did, highlight, show_forest, show_calendar, root, share, stale)
+    if parts is None:
+        return ""
+    root, data, srcs = parts
     boot = _url(BOOT)
     return (
         f'<link rel="stylesheet" href="{_url("forest.css")}">'
@@ -466,7 +481,10 @@ def on_page_loaded(web) -> None:
         if shows is None:  # (and no forest behind it: Anki's own bars, bars.py)
             bars.tint([])
             return
-        root, data, srcs = _panel_parts(*shows, stale=True)
+        parts = _panel_parts(*shows, stale=True)
+        if parts is None:
+            return  # (the first warm will redraw this page)
+        root, data, srcs = parts
     except Exception:
         log("could not render the finished deck's forest:\n" + traceback.format_exc())
         return
@@ -582,10 +600,14 @@ def _swap_tiles(web, shows: tuple) -> None:
 def _swap_or_reload(web, reload, did: int | None = None, highlight: bool = False, show_forest: bool = True,
                     show_calendar: bool = True, root: str = ROOT, share: bool = False) -> None:
     try:
-        root, data, srcs = _panel_parts(did, highlight, show_forest, show_calendar, root, share)
+        parts = _panel_parts(did, highlight, show_forest, show_calendar, root, share)
     except Exception:
         log("could not rebuild the forest:\n" + traceback.format_exc())
         return
+    if parts is None:
+        reload()
+        return
+    root, data, srcs = parts
     # through the panel itself: another copy of the add-on on the page has a swap of its own
     js = (f"(function () {{ const r = document.getElementById({json.dumps(root)}); "
           f"return r && r.afSwap ? r.afSwap({data}, {json.dumps(srcs)}) : false; }})()")

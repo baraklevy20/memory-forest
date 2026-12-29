@@ -393,14 +393,22 @@ class PanelCacheTests(CacheTestCase):
             kept = json.load(f)
         self.assertEqual((kept["args"], kept["payload"]["showForest"]), ([None, False, True], True))
 
-    def test_a_deck_s_panel_is_cached_but_not_persisted(self):
+    def test_a_deck_s_panel_warms_before_drawing_and_is_cached_but_not_persisted(self):
         reset(CARDS, current_deck=10)
+        mw.state = "overview"
         with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
-            first, second = types.SimpleNamespace(table=""), types.SimpleNamespace(table="")
+            first = types.SimpleNamespace(table="")
             panel.on_overview(None, first)
+            self.assertEqual(first.table, "")  # (the page opens at once; no forest built on the GUI thread)
+            self.assertEqual(made.call_count, 0)
+            self.assertEqual(len(self.runner.pending), 1)
+            self.finish_warm_tasks()
+            self.assertEqual(made.call_count, 1)  # (from the warm caches, as the redraw swaps it in)
+            self.assertTrue(self.overview_web.evaluated)
+            second = types.SimpleNamespace(table="")
             panel.on_overview(None, second)
             self.assertEqual(made.call_count, 1)
-        self.assertEqual((shown(first.table)["deckId"], shown(second.table)["deckId"]), (10, 10))
+        self.assertEqual((shown(second.table)["deckId"], shown(second.table)["highlight"]), (10, True))
         self.assertFalse(os.path.exists(state.PANEL_PATH))
 
     def test_a_dry_warm_leaves_state_news_and_collection_config_alone(self):
