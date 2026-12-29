@@ -327,7 +327,7 @@ def _due_levels(db, day_cutoff: int, only: str):
     """(the oldest day, the days studied, and for each day as days ago the change in how many cards
     are due from it: summed from today back, how many are due on each) - see load_free_days - or
     None with no review log."""
-    day, spans = _spans(day_cutoff, only)
+    day = f"(({int(day_cutoff)} - 1 - id / 1000) / {DAY_SECS})"
     # (the days go down as the ids go up: the oldest is the first row, not a scan of them all)
     first = db.all(f"select {day} from revlog where id < ? and not {PREVIEW}{only} order by id asc limit 1",
                    day_cutoff * 1000)
@@ -337,22 +337,52 @@ def _due_levels(db, day_cutoff: int, only: str):
     studied = {d for (d,) in db.all(f"select distinct {day} from revlog where {ANSWERED} and id < ?{only}",
                                     day_cutoff * 1000)}
     # due from due_on back to the day after the next answer, or (its last answer) to today while
-    # the card is in learning or review: each span's ends, summed into each day's count
-    # (the last answer of a card suspended, buried or deleted since: -1 here, its end worked out
-    # below from the days studied)
-    ranges = (f"select min(due_on, {oldest}) as older, case when next is not null then next + 1 "
-              f"when cid in (select id from cards where queue in (1, 2, 3)) then 0 else -1 end as newer from ({spans}) "
-              "where due_on is not null")
+    # the card is in learning or review: each span's ends, summed into each day's count. Walked
+    # in id order, a card's next answer is just the next row it has (no window sort of the log).
     due = [0] * (oldest + 2)
     after = sorted(studied)  # (days ago, the most recent first)
-    for older, newer, n in db.all(f"select older, newer, count() from ({ranges}) where older >= max(newer, 0) group by 1, 2"):
-        if newer < 0:  # due until the first day studied on or after its due day
-            at = bisect.bisect_right(after, older)  # (the first day studied on or after it)
-            newer = after[at - 1] + 1 if at else 0
-            if newer > older:
-                continue
-        due[newer] += n
-        due[older + 1] -= n
+    active = {cid for (cid,) in db.all("select id from cards where queue in (1, 2, 3)")}
+    last = {}  # cid -> the due day its last answer set (None for a reset to new)
+    base = int(day_cutoff) - 1
+    for cid, rid, ivl in db.all(
+            f"select cid, id, ivl from revlog not indexed where id < ? and not {PREVIEW}{only} order by id",
+            day_cutoff * 1000):
+        sec = base - rid // 1000
+        d = sec // DAY_SECS
+        prev = last.get(cid)
+        if prev is not None:  # (its next answer is this one: due until the day before it)
+            older = prev if prev < oldest else oldest
+            newer = d + 1
+            if older >= newer:
+                due[newer] += 1
+                due[older + 1] -= 1
+        if ivl is None:
+            due_on = None
+        elif ivl > 0:
+            due_on = d - ivl
+        elif ivl < 0:  # (a learning step, in seconds: the database truncates toward zero)
+            num = sec + ivl
+            due_on = num // DAY_SECS if num >= 0 else -((-num) // DAY_SECS)
+        else:  # (a reset to new sets no due day)
+            due_on = None
+        last[cid] = due_on
+    for cid, due_on in last.items():
+        if due_on is None:
+            continue
+        older = due_on if due_on < oldest else oldest
+        if older < 0:
+            continue
+        if cid in active:  # (still in learning or review: due on to today)
+            due[0] += 1
+            due[older + 1] -= 1
+            continue
+        # (suspended, buried or deleted since: due until the first day studied on or after it)
+        at = bisect.bisect_right(after, older)
+        newer = after[at - 1] + 1 if at else 0
+        if newer > older:
+            continue
+        due[newer] += 1
+        due[older + 1] -= 1
     return oldest, studied, due
 
 

@@ -307,6 +307,9 @@ class FreeDayTests(unittest.TestCase):
         self.assertEqual(self.free([(10, -36 * 3600, 20), (8, 30)]), [[9, 9], [7, 0]])
         # a 10-minute step at noon is due the same day, and never answered again: due on to today
         self.assertEqual(self.free([(10, -600)], queue=1), [])
+        # answered yesterday at 20:00 with a 36-hour step: due today at 08:00 (a negative day count
+        # truncates toward zero, not down to a day ago, where the card would be free today)
+        self.assertEqual(self.free([(1, -36 * 3600, 20)]), [])
 
 
 class SurpriseDayTests(unittest.TestCase):
