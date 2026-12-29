@@ -1,6 +1,6 @@
 """The forest panel's payload cache and background warm (panel.py, panel_cache.py): a panel
 drawn at once from the last payload while a task thread reads the collection afresh, and the
-main deck list's payload kept in user_files between sessions."""
+main deck list's and recent deck screens' payloads kept in user_files between sessions."""
 
 from __future__ import annotations
 
@@ -393,7 +393,7 @@ class PanelCacheTests(CacheTestCase):
             kept = json.load(f)
         self.assertEqual((kept["args"], kept["payload"]["showForest"]), ([None, False, True], True))
 
-    def test_a_deck_s_panel_warms_before_drawing_and_is_cached_but_not_persisted(self):
+    def test_a_deck_s_panel_warms_before_drawing_and_is_persisted_among_recent_decks(self):
         reset(CARDS, current_deck=10)
         mw.state = "overview"
         with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
@@ -411,6 +411,63 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(made.call_count, 1)
         self.assertEqual((shown(second.table)["deckId"], shown(second.table)["highlight"]), (10, True))
         self.assertFalse(os.path.exists(state.PANEL_PATH))
+        self.assertTrue(os.path.exists(state.PANEL_DECKS_PATH))
+        with open(state.PANEL_DECKS_PATH, encoding="utf-8") as f:
+            kept = json.load(f)
+        self.assertEqual(kept["schema"], panel_cache.SCHEMA)
+        self.assertEqual([e["args"] for e in kept["entries"]], [[10, True, True]])
+        self.assertEqual(kept["entries"][0]["payload"]["deckId"], 10)
+
+    def test_a_recent_deck_payload_is_drawn_at_once_next_session(self):
+        reset(CARDS, current_deck=10)
+        mw.state = "overview"
+        panel.on_overview(None, types.SimpleNamespace(table=""))
+        self.finish_warm_tasks()
+        # (a fresh process: memory empty, panel_decks.json left)
+        panel_cache.forget()
+        payload_module._forest_cache.clear()
+        payload_module._logs.clear()
+        payload_module._answer_times.clear()
+        payload_module._finished_cache.clear()
+        payload_module._deep.clear()
+        payload_module.forget_remembered()
+        panel._shared.clear()
+        panel._warming.clear()
+        panel._warmed.clear()
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            content = types.SimpleNamespace(table="")
+            panel.on_overview(None, content)
+            self.assertNotIn("af-skeleton", content.table)  # (the persisted deck payload at once)
+            self.assertEqual(shown(content.table)["deckId"], 10)
+            self.assertEqual(made.call_count, 0)
+            self.assertEqual(len(self.runner.pending), 1)  # (and a fresh warm in the background)
+            self.finish_warm_tasks()
+            self.assertEqual(made.call_count, 1)
+        self.assertTrue(self.overview_web.evaluated)
+
+    def test_prewarm_current_deck_warms_in_the_background_for_the_opened_deck(self):
+        reset(CARDS, current_deck=10)
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            panel.prewarm_current_deck()
+            self.assertEqual(made.call_count, 0)
+            self.assertEqual(len(self.runner.pending), 1)
+            panel.prewarm_current_deck()  # (a second profile signal does not start a second warm)
+            self.assertEqual(len(self.runner.pending), 1)
+            self.finish_warm_tasks()
+            self.assertEqual(made.call_count, 0)  # (not showing the deck screen: no redraw)
+            self.assertEqual(len(panel._warmed), 1)
+            mw.state = "overview"
+            content = types.SimpleNamespace(table="")
+            panel.on_overview(None, content)
+            self.assertNotIn("af-skeleton", content.table)
+            self.assertEqual(shown(content.table)["deckId"], 10)
+            self.assertEqual(made.call_count, 1)  # (built cheaply from the warm caches)
+            self.assertFalse(self.runner.pending)
+
+    def test_prewarm_skips_a_filtered_deck(self):
+        reset(CARDS, current_deck=30)
+        panel.prewarm_current_deck()
+        self.assertFalse(self.runner.pending)
 
     def test_a_deck_screen_opened_during_a_warm_starts_its_own_warm_at_once(self):
         self.render_list()
@@ -566,6 +623,7 @@ class PanelCacheTests(CacheTestCase):
         self.assertFalse(os.path.exists(state.STATE_PATH))
         self.assertFalse(os.path.exists(addon.news.NEWS_PATH))
         self.assertFalse(os.path.exists(state.PANEL_PATH))
+        self.assertFalse(os.path.exists(state.PANEL_DECKS_PATH))
         self.assertEqual(mw.col.conf, {})
         self.assertEqual(payload_module._forest_cache, {})
         self.assertEqual(state.snapshot_remembered(), {})
@@ -644,6 +702,45 @@ class PanelCacheStoreTests(unittest.TestCase):
             panel_cache.forget()
             self.assertIsNone(panel_cache.lookup((None, False, True), "c"), text)
 
+    def test_recent_deck_entries_are_persisted_kept_to_the_cap_and_oldest_goes(self):
+        for did in range(1, panel_cache.DECKS_KEPT + 2):
+            panel_cache.save((did, True, True), "c", f"f{did}", {"deck": did}, persist="deck")
+        self.assertFalse(os.path.exists(state.PANEL_PATH))
+        with open(state.PANEL_DECKS_PATH, encoding="utf-8") as f:
+            whole = json.load(f)
+        self.assertEqual(whole["schema"], panel_cache.SCHEMA)
+        self.assertEqual([e["args"][0] for e in whole["entries"]],
+                         list(range(2, panel_cache.DECKS_KEPT + 2)))
+        panel_cache.forget()  # (memory empty, the file left)
+        self.assertIsNone(panel_cache.lookup((1, True, True), "c"))
+        entry = panel_cache.lookup((2, True, True), "c")
+        self.assertEqual((entry["payload"]["deck"], entry["fresh"], entry["from_disk"]), (2, "f2", True))
+        self.assertIsNone(panel_cache.lookup((2, True, True), "another"))
+
+    def test_a_malformed_deck_file_is_ignored(self):
+        good = {"schema": panel_cache.SCHEMA, "compat": "c", "fresh": "f", "payload": {"a": 1}, "args": [10, True, True]}
+        bad = [
+            "[]", "not json", json.dumps({"schema": panel_cache.SCHEMA, "entries": "no"}),
+            json.dumps({"schema": panel_cache.SCHEMA, "entries": [dict(good, schema=0)]}),
+            json.dumps({"schema": panel_cache.SCHEMA, "entries": [dict(good, args=[None, False, True])]}),
+            json.dumps({"schema": panel_cache.SCHEMA, "entries": [dict(good, payload=[])]}),
+        ]
+        for text in bad:
+            with open(state.PANEL_DECKS_PATH, "w", encoding="utf-8") as f:
+                f.write(text)
+            panel_cache.forget()
+            self.assertIsNone(panel_cache.lookup((10, True, True), "c"), text)
+
+    def test_an_unwritable_deck_file_loses_only_the_persisted_copy_and_is_logged_once(self):
+        args = (10, True, True)
+        with mock.patch.object(panel_cache, "save_json", side_effect=OSError("read-only")) as save, \
+                mock.patch.object(panel_cache, "log") as logged:
+            panel_cache.save(args, "c", "f", {"deck": 1}, persist="deck")
+            panel_cache.save(args, "c", "f", {"deck": 2}, persist="deck")
+        self.assertEqual(save.call_count, 2)
+        logged.assert_called_once()
+        self.assertEqual(panel_cache.lookup(args, "c")["payload"], {"deck": 2})  # (memory still kept)
+
     def test_a_non_persisted_entry_stays_only_in_memory(self):
         args = (None, False, True)
         panel_cache.save(args, "compat", "fresh", {"a": 1}, persist=False)
@@ -660,13 +757,17 @@ class PanelCacheStoreTests(unittest.TestCase):
         logged.assert_called_once()
         self.assertEqual(panel_cache.lookup(args, "compat")["payload"], {"a": 2})  # (memory still kept)
 
-    def test_forgetting_with_remove_file_takes_the_persisted_one_too(self):
+    def test_forgetting_with_remove_file_takes_the_persisted_ones_too(self):
         args = (None, False, True)
         panel_cache.save(args, "compat", "fresh", {"a": 1}, persist=True)
+        panel_cache.save((10, True, True), "compat", "fresh", {"a": 2}, persist="deck")
         self.assertTrue(os.path.exists(state.PANEL_PATH))
+        self.assertTrue(os.path.exists(state.PANEL_DECKS_PATH))
         panel_cache.forget(remove_file=True)
         self.assertFalse(os.path.exists(state.PANEL_PATH))
+        self.assertFalse(os.path.exists(state.PANEL_DECKS_PATH))
         self.assertIsNone(panel_cache.lookup(args, "compat"))
+        self.assertIsNone(panel_cache.lookup((10, True, True), "compat"))
 
 
 if __name__ == "__main__":

@@ -40,6 +40,7 @@ def _user_files(primary: str, fallback: str | None) -> str:
 USER_FILES = _user_files(ADDON_USER_FILES, _fallback_user_files())
 STATE_PATH = os.path.join(USER_FILES, "state.json")
 PANEL_PATH = os.path.join(USER_FILES, "panel.json")  # the deck list's last payload, for a quick first draw
+PANEL_DECKS_PATH = os.path.join(USER_FILES, "panel_decks.json")  # recent deck screens' payloads too
 MODULE = mw.addonManager.addonFromModule(__name__)
 
 # The numbers a config can hold, however it was edited; the settings dialog offers the same ranges.

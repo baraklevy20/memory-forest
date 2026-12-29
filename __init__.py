@@ -17,7 +17,7 @@ from aqt import gui_hooks, mw
 
 from . import bars, events_state, live_weather, news, payload
 from .actions import on_deck_options_menu, on_js_message, open_settings, settings_changed
-from .panel import on_deck_browser, on_deck_browser_calendar, on_overview, on_page_loaded, refresh, release_shortcuts
+from .panel import on_deck_browser, on_deck_browser_calendar, on_overview, on_page_loaded, prewarm_current_deck, refresh, release_shortcuts
 from .phone import after_sync as publish_after_sync
 from .phone import publish as publish_for_phone
 from .planting import on_answer
@@ -52,6 +52,8 @@ gui_hooks.sync_did_finish.append(payload.after_sync)  # before the forest for yo
 # a collection opened in place of the one before (a .colpkg imported, a backup restored) has
 # its path, so nothing read from the old one may be kept for it
 gui_hooks.collection_did_load.append(payload.collection_loaded)
+# the deck screen Anki opens on is warmed in the background as soon as the profile opens
+gui_hooks.profile_did_open.append(prewarm_current_deck)
 # the forest for your phone: written before each sync, and again after one brings reviews in
 # (and the phone setting, as another computer may have left it)
 gui_hooks.sync_will_start.append(publish_for_phone)

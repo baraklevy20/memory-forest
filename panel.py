@@ -152,9 +152,11 @@ def _panel_keys(cfg: dict, col, changed) -> tuple[str, str, str]:
 
 def _store_payload(args: tuple, compat: str, data: str, info: dict) -> None:
     """Keep a payload worked out just now for the next drawing of this panel; the main deck
-    list's full payload also goes to panel.json for the next session."""
+    list's full payload also goes to panel.json and a deck screen's to panel_decks.json for
+    the next session."""
     fresh = panel_cache.stamp({"data": data, "hour": _clock()})
-    panel_cache.save(args, compat, fresh, info, persist=args == (None, False, True))
+    persist = "main" if args == (None, False, True) else ("deck" if args[0] is not None else False)
+    panel_cache.save(args, compat, fresh, info, persist=persist)
     _warmed.pop(args, None)  # (it was just worked out in full: no need to do it again)
 
 
@@ -301,6 +303,33 @@ def _warm_done(key: tuple, token: int, compat: str, data: str, future) -> None:
             refresh()
     except Exception:
         log("could not redraw the forest after preparing it:\n" + traceback.format_exc())
+
+
+def prewarm_current_deck(*_args) -> None:
+    """Start the current deck screen's warm when a profile opens, in the background: the deck
+    Anki opens on is ready before its screen is drawn, without reading the collection on the
+    GUI thread or waiting for the deck list's own warm."""
+    try:
+        if mw.col is None:
+            return
+        deck = mw.col.decks.current()
+        if not deck:
+            return
+        shows = _deck_panel(deck)
+        if shows is None:
+            return
+        did, highlight, show_forest = shows
+        cfg = payload_module.effective_config()
+        changed = changes()
+        if changed is None:
+            return
+        compat, data, _fresh = _panel_keys(cfg, mw.col, changed)
+        key = (did, bool(highlight), bool(show_forest))
+        if _warmed.get(key) == data:
+            return
+        _schedule_warm(did, highlight, show_forest, cfg, compat, data, changed)
+    except Exception:
+        log("could not prepare the deck forest at startup:\n" + traceback.format_exc())
 
 
 def _payload_for(did: int | None, highlight: bool, show_forest: bool, stale: bool) -> dict | None:

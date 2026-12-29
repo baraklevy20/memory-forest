@@ -97,6 +97,7 @@ class RegistrationTests(unittest.TestCase):
             # the caches cleared before the phone's forest is written from them
             "sync_did_finish": [events_state.sync_finished, payload.after_sync, phone.after_sync],
             "collection_did_load": [payload.collection_loaded],
+            "profile_did_open": [panel.prewarm_current_deck],
             # (only an open settings dialog goes on these)
             "theme_did_change": [],
             "browser_did_search": [], "browser_did_fetch_row": [], "browser_will_search": [],
