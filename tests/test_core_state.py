@@ -217,6 +217,49 @@ class RememberedTests(unittest.TestCase):
         self.assertEqual(state.remembered("x", 1, self.work), 2)
 
 
+class WarmingTests(unittest.TestCase):
+    """A background warm reads into a private layer and writes nothing."""
+
+    def setUp(self):
+        reset()
+        state.forget_remembered()
+        self.addCleanup(state.stop_warming)
+        self.addCleanup(state.forget_remembered)
+
+    def test_a_warm_saves_nothing_and_remembers_in_its_own_layer(self):
+        state.save_state({"kept": 1})
+        overlay = {}
+        state.start_warming(overlay)
+        self.assertTrue(state.warming())
+        state.save_state({"changed": 2})
+        self.assertEqual(state.load_state(), {"kept": 1})
+        self.assertEqual(state.remembered("x", ("a", 1), lambda: 5), 5)
+        self.assertEqual(state.remembered("x", ("a", 1), lambda: 6), 5)
+        self.assertEqual(overlay["x"], (("a", 1), 5))
+        self.assertNotIn("x", state._remembered)
+        state.stop_warming()
+        self.assertFalse(state.warming())
+        self.assertEqual(state.remembered("x", ("a", 1), lambda: 7), 7)
+        self.assertIn("x", state._remembered)
+
+    def test_take_remembered_leaves_main_thread_answers_alone(self):
+        state.remembered("a", 1, lambda: 10)
+        state.remembered("gone", 1, lambda: 20)
+        base = state.snapshot_remembered()
+        warmed = dict(base)
+        warmed["a"] = (1, 99)
+        warmed["gone"] = (1, 99)
+        warmed["new"] = (1, 30)
+        state._remembered["a"] = (1, 77)  # the GUI thread worked this out again meanwhile
+        del state._remembered["gone"]  # and forgot this one
+        state._remembered["main_only"] = (1, 40)
+        state.take_remembered(warmed, base)
+        self.assertEqual(state._remembered["a"], (1, 77))
+        self.assertNotIn("gone", state._remembered)
+        self.assertEqual(state._remembered["new"], (1, 30))
+        self.assertEqual(state._remembered["main_only"], (1, 40))
+
+
 class StateFileTests(unittest.TestCase):
     def setUp(self):
         reset()

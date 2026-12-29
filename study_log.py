@@ -172,6 +172,16 @@ class ReviewLog:
         # arrays, 8 bytes a card, as a big collection has most of a million
         self.day_cards: dict = {}
 
+    def clone(self) -> "ReviewLog":
+        """A copy, for a background read to carry on from without touching this one."""
+        other = ReviewLog()
+        other.key, other.newest, other.reads_cards = self.key, self.newest, self.reads_cards
+        other.first_last = dict(self.first_last)
+        other.day_reviews = dict(self.day_reviews)
+        other.day_time = dict(self.day_time)
+        other.day_cards = {d: array("q", cards) for d, cards in self.day_cards.items()}
+        return other
+
     def read(self, db, day_cutoff: int, only: str, since_ms: int, cards: bool = False) -> tuple:
         """(first_last, day_reviews, day_time) as load_rows has always counted them: `only` is
         _filters' condition on the review log, `since_ms` when the forest begins. With `cards`,
@@ -481,6 +491,12 @@ class AnswerTimes:
         self.key = None
         self.newest = 0
         self.days: dict = {}
+
+    def clone(self) -> "AnswerTimes":
+        """A copy, for a background read to carry on from without touching this one."""
+        other = AnswerTimes()
+        other.key, other.newest, other.days = self.key, self.newest, dict(self.days)
+        return other
 
     def read(self, db, day_cutoff: int, dids: list | None, excluded: Iterable | None = None,
              skip: Iterable | None = None, cards=None) -> dict:

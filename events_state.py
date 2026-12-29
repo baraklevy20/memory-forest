@@ -14,7 +14,7 @@ from . import events, forest_data, milestones, study_log, tree_rule
 from .i18n import t, tn
 from .phone_note import phone_cards, phone_decks
 from .scope import counts_since, day_cutoff, deck_ids, excluded_decks, since
-from .state import _profile, load_state, remembered, save_state, settings_open
+from .state import _profile, load_state, remembered, save_state, settings_open, warming
 
 # The profiles a sync has finished for this session, and whether one is under way. Until
 # a sync has brought in what you studied elsewhere (on your phone, say), a day you studied
@@ -128,10 +128,11 @@ def strike_payload(out: dict, seen_key: str, date, playable: bool = True, since:
     The forest it took comes along only to play by itself: a replay asks for it
     (strike_before), as it is a second forest's worth of trees."""
     latest = out["latest"]
-    _strikes.pop(seen_key, None)
-    _strikes[seen_key] = latest
-    while len(_strikes) > STRIKES_KEPT:
-        del _strikes[next(iter(_strikes))]
+    if not warming():
+        _strikes.pop(seen_key, None)
+        _strikes[seen_key] = latest
+        while len(_strikes) > STRIKES_KEPT:
+            del _strikes[next(iter(_strikes))]
     state = load_state()
     news = latest["ago"] <= events.STRIKE_NEWS_DAYS and (since is None or date(latest["ago"]) >= since)
     fresh = news and playable and not _seen(state, seen_key)

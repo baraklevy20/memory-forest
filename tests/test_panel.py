@@ -141,14 +141,14 @@ class PanelTests(unittest.TestCase):
 
     def test_the_two_tiles_work_the_forest_out_once_a_drawing(self):
         with onigiri_grid("on_deck_browser", "on_deck_browser_calendar"), mock.patch.object(panel, "payload", wraps=panel.payload) as made:
-            for _ in range(2):  # (and afresh for the next drawing)
+            for _ in range(2):  # (and the next drawing takes the payload cached until its data changes)
                 forest, cal = types.SimpleNamespace(stats=""), types.SimpleNamespace(stats="")
                 panel.on_deck_browser(None, forest)
                 panel.on_deck_browser_calendar(None, cal)
                 self.assertTrue(shown(forest.stats)["showForest"])
                 self.assertFalse(shown(cal.stats)["showForest"])
                 self.assertIsNone(shown(cal.stats)["news"])
-            self.assertEqual(made.call_count, 2)
+            self.assertEqual(made.call_count, 1)
 
     def test_onigiri_s_settings_that_cannot_be_read_keep_the_one_tile(self):
         broken = types.ModuleType("onigiri_test.core.config")

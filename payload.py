@@ -3,7 +3,9 @@ changes), the day's scene and weather (live_weather.py), and the numbers the pag
 
 from __future__ import annotations
 
+import copy
 import datetime as _dt
+import threading
 import time
 from types import SimpleNamespace
 
@@ -11,6 +13,7 @@ from aqt import mw
 
 from . import (
     events_state,
+    panel_cache,
     forest_data,
     heatmap_look,
     i18n,
@@ -60,7 +63,11 @@ from .state import (
     save_state,
     settings_open,
     shows_record,
+    snapshot_remembered,
+    start_warming,
+    stop_warming,
     streak_from_start,
+    take_remembered,
     streak_week,
     streak_week_since,
     week_start,
@@ -100,11 +107,93 @@ def deep_trees(key: str) -> list:
     return [_for_page(t) for t in _deep.get(key, [])]
 
 
-_forest_cache: dict = {}
+# what a background warm (prepare_warm/run_warm) is doing on this thread: its reads and writes
+# go to the copies it was handed, never to the caches the page is drawn from
+_warm_layers = threading.local()
+
+
+class _Cache(dict):
+    """A cache the payload keeps. In a background warm thread its reads and writes go to the
+    copy handed to that warm; on the GUI thread it is the plain dict it looks like."""
+
+    def __init__(self, name: str):
+        super().__init__()
+        self._name = name
+
+    def _raw(self):
+        layers = getattr(_warm_layers, "layers", None)
+        if layers is not None:
+            found = layers.get(self._name)
+            if found is not None:
+                return found
+        return self
+
+    def get(self, key, default=None):
+        return dict.get(self._raw(), key, default)
+
+    def __getitem__(self, key):
+        return dict.__getitem__(self._raw(), key)
+
+    def __setitem__(self, key, value):
+        dict.__setitem__(self._raw(), key, value)
+
+    def __delitem__(self, key):
+        dict.__delitem__(self._raw(), key)
+
+    def __contains__(self, key):
+        return dict.__contains__(self._raw(), key)
+
+    def __iter__(self):
+        return iter(dict.keys(self._raw()))
+
+    def __len__(self):
+        return dict.__len__(self._raw())
+
+    def clear(self):
+        dict.clear(self._raw())
+
+    def setdefault(self, key, default=None):
+        return dict.setdefault(self._raw(), key, default)
+
+    def update(self, *args, **kwargs):
+        dict.update(self._raw(), *args, **kwargs)
+
+    def keys(self):
+        return dict.keys(self._raw())
+
+    def values(self):
+        return dict.values(self._raw())
+
+    def items(self):
+        return dict.items(self._raw())
+
+    def pop(self, key, *default):
+        return dict.pop(self._raw(), key, *default)
+
+    def popitem(self):
+        return dict.popitem(self._raw())
+
+    def copy(self):
+        return dict.copy(self._raw())
+
+    def __repr__(self):
+        return repr(self._raw())
+
+
+_forest_cache = _Cache("forest")
 # each forest's review log, read whole once and then only what was added (study_log.ReviewLog)
-_logs: dict = {}
+_logs = _Cache("logs")
 # each heatmap's median answer times, read whole once and then only the days added to (study_log.AnswerTimes)
-_answer_times: dict = {}
+_answer_times = _Cache("answer_times")
+
+# bumped whenever the collection's study data is read afresh (a sync, a collection opened),
+# so a warm or a cached payload worked out before it is never taken up after
+_generation = 0
+
+
+def generation() -> int:
+    """Which fresh reading of the collection this is (see after_sync)."""
+    return _generation
 
 
 def after_sync() -> None:
@@ -112,6 +201,8 @@ def after_sync() -> None:
     moved cards between decks or taken reviews away, none of which scope.changes sees (as a
     review deleted by hand, or by Check Database, isn't seen before the next sync, restart or
     new day)."""
+    global _generation
+    _generation += 1
     _logs.clear()
     _answer_times.clear()
     _forest_cache.clear()
@@ -125,6 +216,64 @@ def collection_loaded(_col=None) -> None:
     so the review log kept for it (only read on from where it stopped) and everything worked
     out from it must go, or the totals, streak and ponds stay the old collection's."""
     after_sync()
+    panel_cache.forget(remove_file=True)
+
+
+def effective_config(cfg: dict | None = None) -> dict:
+    """The config with the seasonal scenery and heatmap look applied for today (the one
+    payload() draws with); saved when it changes, as seasons.follow_season and
+    heatmap_look.follow_season do."""
+    return heatmap_look.follow_season(follow_season(config() if cfg is None else cfg))
+
+
+def prepare_warm(did: int | None, highlight: bool, show_forest: bool, cfg: dict, changed) -> dict:
+    """The GUI thread's part of a background warm: the copies it will read and build on,
+    taken here so the warm thread never touches the ones the page is using."""
+    cfg = copy.deepcopy(cfg)
+    # (load the language's words on the GUI thread before the task thread asks for any)
+    i18n.set_override(language(cfg))
+    i18n.page_strings()
+    base = snapshot_remembered()
+    return {
+        "did": did, "highlight": highlight, "show_forest": show_forest,
+        "cfg": cfg, "changed": changed,
+        "layers": {
+            "forest": {key: value for key, value in _forest_cache.items()},
+            "logs": {key: (owner, log_.clone() if log_ is not None else None)
+                     for key, (owner, log_) in _logs.items()},
+            "answer_times": {key: times.clone() for key, times in _answer_times.items()},
+            "finished": {key: value for key, value in _finished_cache.items()},
+        },
+        "remembered": dict(base),
+        "remembered_base": base,
+    }
+
+
+def run_warm(prepared: dict) -> dict:
+    """The task thread's part of a background warm: work out the payload into the copies
+    prepare_warm took, saving and changing nothing (_dry), and return the filled copies."""
+    start_warming(prepared["remembered"])
+    _warm_layers.layers = prepared["layers"]
+    try:
+        payload(prepared["did"], prepared["highlight"], prepared["show_forest"],
+                _cfg=prepared["cfg"], _changed=prepared["changed"], _dry=True)
+    finally:
+        _warm_layers.layers = None
+        stop_warming()
+    return {"layers": prepared["layers"], "remembered": prepared["remembered"],
+            "remembered_base": prepared["remembered_base"]}
+
+
+def take_warm(warmed: dict) -> None:
+    """The GUI thread's part of a background warm, once it is still current: take up the
+    caches it worked out, so the payload worked out next is cheap. Remembered answers the
+    GUI thread changed meanwhile are left as they are."""
+    layers = warmed["layers"]
+    _forest_cache.update(layers["forest"])
+    _logs.update(layers["logs"])
+    _answer_times.update(layers["answer_times"])
+    _finished_cache.update(layers["finished"])
+    take_remembered(warmed["remembered"], warmed.get("remembered_base"))
 
 
 def _forest(did: int | None = None, cfg: dict | None = None, changed=None) -> dict:
@@ -249,13 +398,18 @@ def debug_tools(cfg: dict):
     return SimpleNamespace(debug_events=debug_events, fake_forest=fake_forest)
 
 
-def payload(did: int | None = None, highlight: bool = False, show_forest: bool = True) -> dict:
-    cfg = heatmap_look.follow_season(follow_season(config()))
-    i18n.set_override(language(cfg))
+_UNSET = object()
+
+
+def payload(did: int | None = None, highlight: bool = False, show_forest: bool = True, *,
+            _cfg: dict | None = None, _changed=_UNSET, _dry: bool = False) -> dict:
+    cfg = _cfg if _cfg is not None else effective_config()
+    if not _dry:
+        i18n.set_override(language(cfg))
     # the test forest is a developer's tool, so it only exists while debug is on
     tools = debug_tools(cfg)
     test = bool(tools) and bool(cfg.get("test_forest", False))
-    changed = None if test else changes()  # read once: everything below that is kept goes by it
+    changed = None if test else (changes() if _changed is _UNSET else _changed)  # read once: everything below that is kept goes by it
     forest = (dict(tools.fake_forest.make(clamp_int(cfg.get("test_trees"), TEST_TREES_DEFAULT, 0, TEST_TREES_MAX)), test=True) if test
               else _forest(None if highlight else did, cfg, changed))
     if highlight and did:
@@ -277,13 +431,13 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
     all_trees = forest["trees"]
     ann_all = milestones.anniversaries(all_trees, today)
     start = str(cfg.get("ignore_before")) if trees_since(cfg) is not None else None  # (its trees' start)
-    new_ancient = False if test or (did and not highlight) else _new_ancient_today(forest, today, start)
+    new_ancient = False if test or (did and not highlight) or _dry else _new_ancient_today(forest, today, start)
 
     forest = forest_data.merge_old(forest)  # the oldest trees become one deep-forest band
     drawn = len(forest["trees"])
     merged_count = len(all_trees) - drawn
     zoom = ZOOM_RELEASED or (debug_available(cfg) and not debug_edition(cfg))
-    if zoom:  # (kept only while the page can zoom in to ask for them)
+    if zoom and not _dry:  # (kept only while the page can zoom in to ask for them)
         _deep[str(did or "")] = all_trees[:merged_count]
     # the page can only glow trees it draws; the journal still names any of them
     ann = [i - merged_count for i in ann_all if i >= merged_count]
@@ -291,12 +445,13 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
     if first_week and all_trees and all_trees[-1]["ago"] == 0:
         ann = [len(all_trees) - 1]
 
-    real, place, weather_error = live_weather.for_config(cfg)
+    real, place, weather_error = (None, None, "") if _dry else live_weather.for_config(cfg)
 
     day = scenery_day(cfg)  # today, or the debug date: the scenery is chosen for it
     mood = scene.choose_mood(cfg, _dt.datetime.combine(day, now.time()), real, place)
     evs = scene.events(forest["stats"], today, new_ancient)
-    _log_day(cfg, day, today, mood, forest, test, did)
+    if not _dry:
+        _log_day(cfg, day, today, mood, forest, test, did)
     calendar = _calendar(forest, all_trees, cfg, test, changed, did, highlight)
 
     # the year's look back, from Dec 1 to Jan 15 (recap.py, web/recap.js): on the deck list only (its
@@ -305,7 +460,7 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
     look_back = None if did or test else _recap(dict(forest, trees=all_trees), cfg, day, mood, changed, planted)
 
     # (a new install's first day on years of history: nothing else says where all these trees came from)
-    if not did and len(all_trees) > 1 and news.settling_in(1):
+    if not did and len(all_trees) > 1 and not _dry and news.settling_in(1):
         welcome = i18n.t("journal.grown_from_your_reviews_since", date=i18n.day_month_year(_dt.date.fromisoformat(all_trees[0]["date"])))
     else:
         welcome = ""
@@ -354,8 +509,8 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
         "litCount": forest.get("lit_count"),
         # what's new: a note on the deck list's forest only (never counted as shown while that
         # screen has the heatmap alone, web/news.js), and the cog's dot on every one
-        "news": None if did or not show_forest else news.note(cfg, day, held=bool(look_back and look_back.get("entry") == "card")),
-        "newDot": news.cog_dot(cfg),
+        "news": None if did or not show_forest or _dry else news.note(cfg, day, held=bool(look_back and look_back.get("entry") == "card")),
+        "newDot": "" if _dry else news.cog_dot(cfg),
         # the year's look back, from Dec 1 to Jan 15 (recap.py, web/recap.js): on the deck list only (its forest's
         # corner, or under its heatmap when the forest is off), never the test forest's; worked out above
         "recap": look_back,
@@ -644,7 +799,7 @@ def _recap(forest: dict, cfg: dict, day: _dt.date, mood: dict, changed, planted:
 # deck list draws often; this reads every card and the year's reviews): a review of a card already
 # learned changes nothing of it, and had it read again at every return to the deck list (2 s on a
 # collection of 1M reviews, all through the study of the window's month)
-_finished_cache: dict = {}
+_finished_cache = _Cache("finished")
 
 
 def _finished_decks(year: int, cutoff: int, excluded: set) -> list:

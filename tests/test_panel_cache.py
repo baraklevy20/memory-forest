@@ -1,0 +1,425 @@
+"""The forest panel's payload cache and background warm (panel.py, panel_cache.py): a panel
+drawn at once from the last payload while a task thread reads the collection afresh, and the
+main deck list's payload kept in user_files between sessions."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import threading
+import types
+import unittest
+from contextlib import nullcontext
+from concurrent.futures import Future
+from unittest import mock
+
+from fake_anki import Web, addon, mw, reset
+from helpers import TODAY, ms
+
+panel = addon.panel
+panel_cache = addon.panel_cache
+payload_module = addon.payload
+scope = addon.scope
+state = addon.state
+i18n = payload_module.i18n
+
+CARDS = [(1, 10, 5), (2, 20, 3)]
+
+
+def shown(html: str) -> dict:
+    return json.loads(re.search(r'-data">(.*?)</script>', html, re.S).group(1))
+
+
+def swap_data(js: str) -> dict:
+    at = js.index("r.afSwap(") + len("r.afSwap(")
+    return json.JSONDecoder().raw_decode(js, at)[0]
+
+
+def read_bytes(path: str):
+    if not os.path.exists(path):
+        return None
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def add_card(cid: int, days_ago: int, did: int = 10) -> None:
+    con = mw.col.db.con
+    con.execute("insert into cards (id, nid, did, odid, type, queue, ivl, data, due) values (?, ?, ?, 0, 2, 2, 30, '{}', ?)",
+                (cid, cid, did, TODAY + 30))
+    con.execute("insert into notes (id, tags) values (?, '')", (cid,))
+    con.execute("insert into revlog (id, cid, ease, type) values (?, ?, 3, 0)", (ms(days_ago), cid))
+    con.commit()
+
+
+class Task:
+    def __init__(self, task, done):
+        self.task, self.done = task, done
+        self.future = Future()
+        self.errors: list = []
+
+    def run_task(self):
+        try:
+            self.future.set_result(self.task())
+        except BaseException as e:  # (the future hands it to done, as Anki's does)
+            self.future.set_exception(e)
+
+    def run(self, threaded: bool = False):
+        if threaded:
+            thread = threading.Thread(target=self.run_task)
+            thread.start()
+            thread.join()
+        else:
+            self.run_task()
+
+    def finish(self):
+        self.done(self.future)
+
+
+class Taskman:
+    """Taskman.run_in_background: holds each task until a test runs it (and its done callback on
+    the main thread), or run one on a real thread to check it touches no shared state."""
+
+    def __init__(self):
+        self.pending: list[Task] = []
+
+    def run_in_background(self, task, done, uses_collection=True):
+        self.pending.append(Task(task, done))
+
+
+class CacheTestCase(unittest.TestCase):
+    def setUp(self):
+        reset(CARDS)
+        self.runner = Taskman()
+        old = mw.taskman
+        mw.taskman = self.runner
+        self.addCleanup(setattr, mw, "taskman", old)
+        self.addCleanup(i18n.set_override, None)
+        self.list_web, self.overview_web = Web(), Web()
+        mw.deckBrowser = types.SimpleNamespace(web=self.list_web, refresh=lambda: setattr(self.list_web, "reloads", self.list_web.reloads + 1))
+        mw.overview = types.SimpleNamespace(web=self.overview_web, refresh=lambda: setattr(self.overview_web, "reloads", self.overview_web.reloads + 1))
+
+    def render_list(self) -> dict:
+        content = types.SimpleNamespace(stats="")
+        panel.on_deck_browser(None, content)
+        return shown(content.stats)
+
+
+class PanelCacheTests(CacheTestCase):
+    def test_a_panel_is_cached_until_its_study_data_changes(self):
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            first, second = self.render_list(), self.render_list()
+            self.assertEqual(made.call_count, 1)
+        self.assertEqual((first["stats"]["trees"], second["stats"]["trees"]), (2, 2))
+        self.assertFalse(self.runner.pending)
+
+    def test_a_change_draws_the_last_payload_at_once_and_swaps_in_the_fresh_one(self):
+        self.assertEqual(self.render_list()["stats"]["trees"], 2)
+        add_card(3, 2)
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            stale = self.render_list()
+            self.assertEqual(stale["stats"]["trees"], 2)  # (the old one, at once)
+            self.assertEqual(made.call_count, 0)
+            self.assertEqual(len(self.runner.pending), 1)
+            task = self.runner.pending.pop(0)
+            task.run(threaded=True)
+            task.finish()  # takes the warmed caches and redraws the deck list in place
+            self.assertEqual(made.call_count, 1)
+        self.assertTrue(self.list_web.evaluated)
+        self.assertEqual(swap_data(self.list_web.evaluated[-1])["stats"]["trees"], 3)
+        self.assertEqual(self.render_list()["stats"]["trees"], 3)
+        self.assertFalse(self.runner.pending)
+
+    def test_the_last_main_payload_is_kept_between_sessions_in_panel_json(self):
+        self.render_list()
+        self.assertTrue(os.path.exists(state.PANEL_PATH))
+        with open(state.PANEL_PATH, encoding="utf-8") as f:
+            kept = json.load(f)
+        self.assertEqual((kept["schema"], kept["args"], kept["payload"]["stats"]["trees"]), (panel_cache.SCHEMA, [None, False, True], 2))
+        add_card(3, 2)
+        # as a fresh process: the module caches are empty, only panel.json is left
+        panel_cache.forget()
+        payload_module._forest_cache.clear()
+        payload_module._logs.clear()
+        payload_module._answer_times.clear()
+        payload_module._finished_cache.clear()
+        payload_module._deep.clear()
+        payload_module.forget_remembered()
+        panel._shared.clear()
+        panel._warming.clear()
+        panel._warmed.clear()
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            stale = self.render_list()
+            self.assertEqual(stale["stats"]["trees"], 2)
+            self.assertEqual(made.call_count, 0)
+            self.assertEqual(len(self.runner.pending), 1)
+            task = self.runner.pending.pop(0)
+            task.run(threaded=True)
+            task.finish()
+            self.assertEqual(made.call_count, 1)
+        with open(state.PANEL_PATH, encoding="utf-8") as f:
+            kept = json.load(f)
+        self.assertEqual(kept["payload"]["stats"]["trees"], 3)
+        self.assertEqual(self.render_list()["stats"]["trees"], 3)
+
+    def test_a_warm_is_not_run_twice_for_the_same_data_and_a_superseded_result_is_dropped(self):
+        self.render_list()
+        add_card(3, 2)
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            self.assertEqual(self.render_list()["stats"]["trees"], 2)
+            self.assertEqual(self.render_list()["stats"]["trees"], 2)
+            self.assertEqual(len(self.runner.pending), 1)  # (not one per drawing)
+            task = self.runner.pending.pop(0)
+            task.run(threaded=True)  # works out the three-tree forest
+            add_card(4, 1)  # the study data moves on before the task finishes
+            task.finish()
+            self.assertEqual(self.list_web.evaluated, [])  # nothing taken up, no redraw
+            self.assertEqual(panel._warmed, {})
+            self.assertEqual(made.call_count, 0)
+            self.assertEqual(len(payload_module._forest_cache[None][1]["trees"]), 2)  # (old forest kept)
+            # the current data is worked out afresh, and the next drawing does not start another
+            self.assertEqual(len(self.runner.pending), 1)
+            self.assertEqual(self.render_list()["stats"]["trees"], 2)
+            self.assertEqual(len(self.runner.pending), 1)
+            task = self.runner.pending.pop(0)
+            task.run(threaded=True)
+            task.finish()
+            self.assertEqual(made.call_count, 1)
+        self.assertEqual(self.render_list()["stats"]["trees"], 4)
+
+    def test_a_warm_that_cannot_start_builds_synchronously_instead(self):
+        self.render_list()
+        add_card(3, 2)
+
+        class BrokenTaskman:
+            def run_in_background(self, *args, **kwargs):
+                raise RuntimeError("no task thread")
+
+        mw.taskman = BrokenTaskman()
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made, mock.patch.object(panel, "log") as logged:
+            data = self.render_list()
+        self.assertEqual(data["stats"]["trees"], 3)
+        self.assertEqual(made.call_count, 1)
+        self.assertTrue(logged.called)
+        self.assertEqual(panel._warming, {})
+
+    def test_when_the_collection_cannot_say_what_changed_the_cache_is_bypassed(self):
+        self.render_list()
+        add_card(3, 2)
+        with mock.patch.object(panel, "changes", return_value=None), \
+                mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            data = self.render_list()
+        self.assertEqual(data["stats"]["trees"], 3)
+        self.assertEqual(made.call_count, 1)
+        self.assertFalse(self.runner.pending)
+
+    def test_profile_config_collection_and_language_are_each_part_of_the_cache_key(self):
+        def fresh_build(kind):
+            reset(CARDS)
+            self.runner.pending.clear()
+            self.render_list()
+            context = nullcontext()
+            if kind == "profile":
+                context = mock.patch.object(mw.pm, "name", "Other profile")
+            elif kind == "collection":
+                context = mock.patch.object(mw.col, "path", "/fake/another-collection.anki2")
+            elif kind == "config":
+                mw.addonManager.config = dict(mw.addonManager.config, calendar_main=False)
+            elif kind == "language":
+                mw.addonManager.config = dict(mw.addonManager.config, language="de")
+            with context, mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+                data = self.render_list()
+            self.assertEqual(made.call_count, 1, kind)
+            self.assertFalse(self.runner.pending, kind)
+            if kind == "config":
+                self.assertIsNone(data["calendar"])
+            elif kind == "language":
+                self.assertEqual(data["i18n"]["lang"], "de")
+            i18n.set_override(None)
+
+        for kind in ("profile", "collection", "config", "language"):
+            with self.subTest(kind=kind):
+                fresh_build(kind)
+
+    def test_a_sync_invalidates_the_key_and_collection_load_drops_the_persisted_payload(self):
+        self.render_list()
+        self.assertTrue(os.path.exists(state.PANEL_PATH))
+        generation = payload_module.generation()
+        payload_module.after_sync()
+        self.assertGreater(payload_module.generation(), generation)
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            self.assertEqual(self.render_list()["stats"]["trees"], 2)
+            self.assertEqual(made.call_count, 0)  # (shows the old one while warming afresh)
+            self.assertEqual(len(self.runner.pending), 1)
+        self.runner.pending.clear()
+        panel._warming.clear()
+        payload_module.collection_loaded()
+        self.assertFalse(os.path.exists(state.PANEL_PATH))
+        self.assertIsNone(panel_cache.lookup((None, False, True), "anything"))
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            self.assertEqual(self.render_list()["stats"]["trees"], 2)
+            self.assertEqual(made.call_count, 1)  # (a cache miss builds now)
+        self.assertFalse(self.runner.pending)
+
+    def test_a_warm_finishing_away_from_the_deck_list_waits_to_be_used(self):
+        self.render_list()
+        add_card(3, 2)
+        mw.state = "review"
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            self.assertEqual(self.render_list()["stats"]["trees"], 2)
+            task = self.runner.pending.pop(0)
+            task.run(threaded=True)
+            task.finish()
+            self.assertEqual(made.call_count, 0)  # (not on the deck list: no redraw)
+            self.assertEqual(self.list_web.evaluated, [])
+            self.assertEqual(len(panel._warmed), 1)
+            mw.state = "deckBrowser"
+            self.assertEqual(self.render_list()["stats"]["trees"], 3)  # (cheaply, from warm caches)
+            self.assertEqual(made.call_count, 1)
+            self.assertFalse(self.runner.pending)
+
+    def test_a_calendar_tile_drawn_before_the_forest_still_keeps_the_main_payload(self):
+        html = panel._panel_html(show_forest=False, root=panel.CALENDAR_ROOT, share=True, stale=True)
+        self.assertFalse(shown(html)["showForest"])  # (the calendar tile's view)
+        with open(state.PANEL_PATH, encoding="utf-8") as f:
+            kept = json.load(f)
+        self.assertEqual((kept["args"], kept["payload"]["showForest"]), ([None, False, True], True))
+
+    def test_a_deck_s_panel_is_cached_but_not_persisted(self):
+        reset(CARDS, current_deck=10)
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            first, second = types.SimpleNamespace(table=""), types.SimpleNamespace(table="")
+            panel.on_overview(None, first)
+            panel.on_overview(None, second)
+            self.assertEqual(made.call_count, 1)
+        self.assertEqual((shown(first.table)["deckId"], shown(second.table)["deckId"]), (10, 10))
+        self.assertFalse(os.path.exists(state.PANEL_PATH))
+
+    def test_a_dry_warm_leaves_state_news_and_collection_config_alone(self):
+        # (the first draw normally makes news.json, saves state and logs today's scenery)
+        self.assertFalse(os.path.exists(state.STATE_PATH))
+        self.assertFalse(os.path.exists(addon.news.NEWS_PATH))
+        self.assertEqual(mw.col.conf, {})
+        cfg, changed = payload_module.effective_config(), scope.changes()
+        prepared = payload_module.prepare_warm(None, False, True, cfg, changed)
+        result, errors = {}, []
+
+        def work():
+            try:
+                result["warmed"] = payload_module.run_warm(prepared)
+            except BaseException as e:
+                errors.append(e)
+
+        thread = threading.Thread(target=work)
+        thread.start()
+        thread.join()
+        self.assertEqual(errors, [])
+        self.assertTrue(result["warmed"]["layers"])
+        self.assertFalse(os.path.exists(state.STATE_PATH))
+        self.assertFalse(os.path.exists(addon.news.NEWS_PATH))
+        self.assertFalse(os.path.exists(state.PANEL_PATH))
+        self.assertEqual(mw.col.conf, {})
+        self.assertEqual(payload_module._forest_cache, {})
+        self.assertEqual(state.snapshot_remembered(), {})
+
+    def test_a_warm_builds_in_copies_and_take_warm_is_what_updates_the_caches(self):
+        payload_module.payload()  # fill the ordinary caches and remembered answers
+        forest_before = list(payload_module._forest_cache.items())
+        logs_before = list(payload_module._logs.items())
+        times_before = list(payload_module._answer_times.items())
+        finished_before = list(payload_module._finished_cache.items())
+        remembered_before = state.snapshot_remembered()
+        strikes_before = dict(addon.events_state._strikes)
+        state_bytes = read_bytes(state.STATE_PATH)
+        news_bytes = read_bytes(addon.news.NEWS_PATH)
+        conf_before = dict(mw.col.conf)
+        add_card(3, 2)
+        prepared = payload_module.prepare_warm(None, False, True, payload_module.effective_config(), scope.changes())
+        result, errors = {}, []
+
+        def work():
+            try:
+                result["warmed"] = payload_module.run_warm(prepared)
+            except BaseException as e:
+                errors.append(e)
+
+        thread = threading.Thread(target=work)
+        thread.start()
+        thread.join()
+        self.assertEqual(errors, [])
+        # the warm read and built into its own copies; the GUI thread's caches are untouched
+        self.assertEqual(list(payload_module._forest_cache.items()), forest_before)
+        self.assertEqual(list(payload_module._logs.items()), logs_before)
+        self.assertEqual(list(payload_module._answer_times.items()), times_before)
+        self.assertEqual(list(payload_module._finished_cache.items()), finished_before)
+        self.assertEqual(state.snapshot_remembered(), remembered_before)
+        self.assertEqual(addon.events_state._strikes, strikes_before)
+        self.assertEqual(read_bytes(state.STATE_PATH), state_bytes)
+        self.assertEqual(read_bytes(addon.news.NEWS_PATH), news_bytes)
+        self.assertEqual(mw.col.conf, conf_before)
+        self.assertEqual(len(payload_module._forest_cache[None][1]["trees"]), 2)
+        self.assertEqual(len(result["warmed"]["layers"]["forest"][None][1]["trees"]), 3)
+        # and taking it up gives the GUI thread the warmed caches
+        payload_module.take_warm(result["warmed"])
+        self.assertEqual(len(payload_module._forest_cache[None][1]["trees"]), 3)
+
+
+class PanelCacheStoreTests(unittest.TestCase):
+    def setUp(self):
+        reset()
+        panel_cache.forget(remove_file=True)
+        self.addCleanup(panel_cache.forget)
+        self.addCleanup(panel_cache.forget, True)
+
+    def test_a_persisted_entry_loads_from_disk_and_must_match_args_and_compat(self):
+        args = (None, False, True)
+        panel_cache.save(args, "compat", "fresh", {"stats": {"trees": 2}}, persist=True)
+        with open(state.PANEL_PATH, encoding="utf-8") as f:
+            whole = json.load(f)
+        self.assertEqual((whole["schema"], whole["args"], whole["compat"], whole["fresh"]), (panel_cache.SCHEMA, [None, False, True], "compat", "fresh"))
+        panel_cache.forget()  # (the memory entry goes, the file stays)
+        entry = panel_cache.lookup(args, "compat")
+        self.assertEqual((entry["payload"]["stats"]["trees"], entry["fresh"], entry["from_disk"]), (2, "fresh", True))
+        self.assertIsNone(panel_cache.lookup((10, True, True), "compat"))
+        self.assertIsNone(panel_cache.lookup(args, "another"))
+
+    def test_a_malformed_persisted_file_is_ignored(self):
+        good = {"schema": panel_cache.SCHEMA, "compat": "c", "fresh": "f", "payload": {"a": 1}, "args": [None, False, True]}
+        bad = [
+            "[]", "not json", json.dumps(dict(good, schema=0)), json.dumps(dict(good, compat=3)),
+            json.dumps(dict(good, payload=[])), json.dumps(dict(good, args=[None, "no", True])),
+            json.dumps(dict(good, args=[True, False, True])), json.dumps(dict(good, args=[None, False])),
+        ]
+        for text in bad:
+            with open(state.PANEL_PATH, "w", encoding="utf-8") as f:
+                f.write(text)
+            panel_cache.forget()
+            self.assertIsNone(panel_cache.lookup((None, False, True), "c"), text)
+
+    def test_a_non_persisted_entry_stays_only_in_memory(self):
+        args = (None, False, True)
+        panel_cache.save(args, "compat", "fresh", {"a": 1}, persist=False)
+        self.assertFalse(os.path.exists(state.PANEL_PATH))
+        self.assertEqual(panel_cache.lookup(args, "compat")["payload"], {"a": 1})
+
+    def test_an_unwritable_file_loses_only_the_persisted_copy_and_is_logged_once(self):
+        args = (None, False, True)
+        with mock.patch.object(panel_cache, "save_json", side_effect=OSError("read-only")) as save, \
+                mock.patch.object(panel_cache, "log") as logged:
+            panel_cache.save(args, "compat", "fresh", {"a": 1}, persist=True)
+            panel_cache.save(args, "compat", "fresh", {"a": 2}, persist=True)
+        self.assertEqual(save.call_count, 2)
+        logged.assert_called_once()
+        self.assertEqual(panel_cache.lookup(args, "compat")["payload"], {"a": 2})  # (memory still kept)
+
+    def test_forgetting_with_remove_file_takes_the_persisted_one_too(self):
+        args = (None, False, True)
+        panel_cache.save(args, "compat", "fresh", {"a": 1}, persist=True)
+        self.assertTrue(os.path.exists(state.PANEL_PATH))
+        panel_cache.forget(remove_file=True)
+        self.assertFalse(os.path.exists(state.PANEL_PATH))
+        self.assertIsNone(panel_cache.lookup(args, "compat"))
+
+
+if __name__ == "__main__":
+    unittest.main()

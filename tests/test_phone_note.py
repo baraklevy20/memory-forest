@@ -32,5 +32,24 @@ class PhoneNoteTests(unittest.TestCase):
         self.assertEqual(mw.col.db.list.call_count, 2)
 
 
+    def test_a_background_warm_leaves_the_shared_caches_and_state_alone(self):
+        mw.col.decks.id_for_name = mock.Mock(return_value=20)
+        mw.col.models = mock.Mock()
+        mw.col.models.by_name.return_value = {"id": 7}
+        mw.col.db.list = mock.Mock(return_value=[900])
+        old_cards, old_decks = phone_note._phone_cards, phone_note._phone_decks
+        old_state = addon.state.load_state()
+        addon.state.start_warming({})
+        self.addCleanup(addon.state.stop_warming)
+        try:
+            self.assertEqual(phone_note.phone_cards(), {900})
+            self.assertEqual(phone_note.phone_decks(), {20})
+        finally:
+            addon.state.stop_warming()
+        self.assertIs(phone_note._phone_cards, old_cards)
+        self.assertIs(phone_note._phone_decks, old_decks)
+        self.assertEqual(addon.state.load_state(), old_state)
+
+
 if __name__ == "__main__":
     unittest.main()

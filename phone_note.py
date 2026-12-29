@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from aqt import mw
 
-from .state import load_state, save_state
+from .state import load_state, save_state, warming
 
 # the note type of the note that takes the forest to your phone (phone.py)
 PHONE_NOTETYPE = "Memory Forest"
@@ -53,6 +53,9 @@ def phone_decks() -> set:
     global _phone_decks
     try:
         col = mw.col
+        if warming():  # (a background warm keeps no shared cache of its own)
+            did = col.decks.id_for_name(PHONE_DECK)
+            return {did} if did else set()
         mod = col.mod
         if _phone_decks[0] is col and _phone_decks[1] == mod:
             return set(_phone_decks[2])
@@ -80,6 +83,8 @@ def phone_cards() -> set:
         found = set(col.db.list("select id from cards where nid in (select id from notes where mid = ?)", m["id"])) if m else set()
     except Exception:  # no collection yet
         return set()
+    if warming():  # (read afresh, but leave the GUI thread's cache and state alone)
+        return found | {c for c in load_state().get("phone_cards") or [] if isinstance(c, int)}
     if found:  # remembered as soon as seen, so a note deleted by a sync from elsewhere is too
         remember_phone_cards(found)
     found |= {c for c in load_state().get("phone_cards") or [] if isinstance(c, int)}
