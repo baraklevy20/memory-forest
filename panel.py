@@ -310,6 +310,16 @@ def _warm_done(key: tuple, token: int, compat: str, data: str, future) -> None:
         log("could not redraw the forest after preparing it:\n" + traceback.format_exc())
 
 
+def _deck_placeholder(info: dict, cfg: dict, show_forest: bool) -> dict:
+    """The main deck list's cached payload, shaped for a deck screen while the deck's own warms:
+    stacked under the deck's counts (never the deck list's layout around it), without the
+    what's-new note or the year's recap."""
+    return dict(info,
+                layout=payload_module.layout(cfg, deck_screen=True),
+                deckId=None, deckName=None, highlight=False, litCount=None,
+                news=None, recap=None, showForest=show_forest)
+
+
 def _payload_for(did: int | None, highlight: bool, show_forest: bool, stale: bool) -> dict | None:
     """payload(), or the cached one for `stale` while a task thread works out the fresh one.
     None when a deck screen has no payload yet and one is being worked out in the background."""
@@ -339,7 +349,7 @@ def _payload_for(did: int | None, highlight: bool, show_forest: bool, stale: boo
             # always has.)
             if _schedule_warm(did, highlight, show_forest, cfg, compat, data, changed):
                 main = panel_cache.lookup((None, False, True), compat)
-                return main["payload"] if main is not None else None
+                return _deck_placeholder(main["payload"], cfg, show_forest) if main is not None else None
         info = payload(did, highlight, show_forest, _cfg=cfg, _changed=changed)
         _store_payload(args, compat, data, info)
         return info

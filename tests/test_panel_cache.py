@@ -468,6 +468,7 @@ class PanelCacheTests(CacheTestCase):
         self.assertEqual((len(reads), len(builds)), (1, 1))
 
     def test_a_deck_screen_shows_the_cached_main_panel_while_it_warms_in_the_background(self):
+        mw.addonManager.config = dict(mw.addonManager.config, layout="one_beside")
         self.render_list()
         add_card(3, 2)
         # (a fresh process: the last session's main payload on disk, the caches empty)
@@ -495,6 +496,10 @@ class PanelCacheTests(CacheTestCase):
             data = shown(content.table)
             self.assertIsNone(data["deckId"])  # (the main panel shown meanwhile)
             self.assertTrue(data["calendar"])
+            self.assertEqual(data["layout"]["forest"], "below")  # (stacked on a deck screen, not around it)
+            self.assertEqual(data["layout"]["heatmap"], "below")
+            self.assertIsNone(data["news"])
+            self.assertIsNone(data["recap"])
             self.finish_warm_tasks()  # (deck 10's copy and warm)
             self.assertEqual(made.call_count, 1)
             self.assertTrue(self.overview_web.evaluated)
