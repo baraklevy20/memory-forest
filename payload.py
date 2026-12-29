@@ -314,33 +314,18 @@ def take_warm(warmed: dict) -> None:
     take_remembered(warmed["remembered"], warmed.get("remembered_base"))
 
 
-def _forest_plan(col, cfg: dict, changed):
-    cutoff = day_cutoff(col)
-    excluded, start, suspended, skip = excluded_decks(cfg), trees_since(cfg), keeps_suspended(cfg), phone_cards()
-    counted = counts_since(cfg, cutoff)  # (the trees from before the start date kept: what counts from it)
-    rule = tree_rule.from_config(cfg)  # what plants a tree
-    key = (changed, cutoff, frozenset(excluded), start, counted, suspended, frozenset(skip), rule)
-    return key, cutoff, excluded, start, counted, suspended, skip, rule
-
-
-def forest_is_warm(did: int | None, highlight: bool, cfg: dict, changed) -> bool:
-    """Whether the forest a screen would show is already built for `changed` (so its payload
-    can be worked out at once, without copying the collection for another background warm)."""
-    if changed is None:
-        return False
-    key, *_rest = _forest_plan(current(), cfg, changed)
-    cached = _forest_cache.get(None if highlight else did)
-    return bool(cached and cached[0] == key)
-
-
 def _forest(did: int | None = None, cfg: dict | None = None, changed=None) -> dict:
     """Forest data for the whole collection, or one deck and its subdecks. Recomputed only
     when the study data (scope.changes, `changed` if already read), the day or the decks and
     dates it counts change."""
     col = current()
     cfg = config() if cfg is None else cfg
+    cutoff = day_cutoff(col)
+    excluded, start, suspended, skip = excluded_decks(cfg), trees_since(cfg), keeps_suspended(cfg), phone_cards()
+    counted = counts_since(cfg, cutoff)  # (the trees from before the start date kept: what counts from it)
     changed = changes() if changed is None else changed
-    key, cutoff, excluded, start, counted, suspended, skip, rule = _forest_plan(col, cfg, changed)
+    rule = tree_rule.from_config(cfg)  # what plants a tree
+    key = (changed, cutoff, frozenset(excluded), start, counted, suspended, frozenset(skip), rule)
     cached = _forest_cache.get(did)
     if changed is not None and cached and cached[0] == key:
         return cached[1]

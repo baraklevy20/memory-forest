@@ -294,15 +294,12 @@ def _warm_done(key: tuple, token: int, compat: str, data: str, future) -> None:
     while len(_warmed) > _WARMED_KEPT:
         _warmed.pop(next(iter(_warmed)))
     _warming.pop(key, None)
-    # (a deck screen opened while this warm ran waited for its caches: now they are warm, draw
-    # it at once; only if its own forest is not among them does it need another background warm)
+    # (a deck screen opened while this warm ran waited for its caches: warm it now from them)
     for wanted, (wanted_cfg, wanted_changed) in waiting.items():
         if wanted == key or not _showing(wanted):
             continue
         try:
-            if payload_module.forest_is_warm(wanted[0], wanted[1], wanted_cfg, wanted_changed):
-                refresh()
-            elif not _schedule_warm(wanted[0], wanted[1], wanted[2], wanted_cfg, compat, data, wanted_changed):
+            if not _schedule_warm(wanted[0], wanted[1], wanted[2], wanted_cfg, compat, data, wanted_changed):
                 refresh()
         except Exception:
             log("could not prepare the forest in the background:\n" + traceback.format_exc())
@@ -334,13 +331,15 @@ def _payload_for(did: int | None, highlight: bool, show_forest: bool, stale: boo
     entry = panel_cache.lookup(args, compat)
     if entry is None:  # first time, or another profile/config/collection
         if did is not None and _warmed.get(args) != data:
-            # A deck screen opens now, without building its forest on the GUI thread; the warm
-            # redraws the page when it is ready. (A deck screen with no task thread still builds
-            # below, as the deck list's first draw always has; and once the whole forest is
-            # warm, its deck screen is worked out at once without copying the collection again.)
-            if not payload_module.forest_is_warm(did, highlight, cfg, changed) and \
-                    _schedule_warm(did, highlight, show_forest, cfg, compat, data, changed):
-                return None
+            # A deck screen opens now, without building its forest on the GUI thread; while its
+            # own payload warms in the background, show the cached main payload straight away
+            # (the forest and heatmap are already there to draw) rather than leaving the page
+            # blank. The warm redraws it with the deck's own data when it is ready. (A deck
+            # screen with no task thread still builds below, as the deck list's first draw
+            # always has.)
+            if _schedule_warm(did, highlight, show_forest, cfg, compat, data, changed):
+                main = panel_cache.lookup((None, False, True), compat)
+                return main["payload"] if main is not None else None
         info = payload(did, highlight, show_forest, _cfg=cfg, _changed=changed)
         _store_payload(args, compat, data, info)
         return info

@@ -444,17 +444,22 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(self.render_list()["stats"]["trees"], 2)
             self.assertEqual(len(self.runner.pending), 1)
             # deck 10, then deck 20, then back to deck 10 while that warm is still running:
-            # none starts a second cold read; only the screen showing when it ends is warmed
+            # none starts a second cold read; each draws the cached main panel meanwhile; only
+            # the screen showing when it ends is warmed after it
             mw.state = "overview"
             for did in (10, 20, 10):
                 mw.col.decks.current_id = did
                 content = types.SimpleNamespace(table="")
                 panel.on_overview(None, content)
-                self.assertEqual(content.table, "")
+                self.assertNotEqual(content.table, "")  # (the cached main panel, at once)
+                self.assertIsNone(shown(content.table)["deckId"])
                 self.assertEqual(len(self.runner.pending), 1)
             self.finish_warm_tasks()  # (the main deck list's copy and warm)
-            self.assertEqual(len(self.runner.pending), 0)  # (no second copy for deck 10)
-            self.assertEqual(made.call_count, 1)  # (deck 10 redrawn at once from those caches)
+            self.assertEqual(len(self.runner.pending), 1)  # (deck 10's warm, from those caches)
+            self.assertEqual(made.call_count, 0)
+            self.finish_warm_tasks()  # (deck 10's copy and warm; no second cold read or build)
+            self.assertEqual(len(self.runner.pending), 0)
+            self.assertEqual(made.call_count, 1)  # (the redraw, cheaply from the warm caches)
             self.assertTrue(self.overview_web.evaluated)
             again = types.SimpleNamespace(table="")
             panel.on_overview(None, again)
@@ -462,7 +467,7 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(shown(again.table)["deckId"], 10)
         self.assertEqual((len(reads), len(builds)), (1, 1))
 
-    def test_a_deck_screen_uses_the_warm_forest_at_once_without_another_copy(self):
+    def test_a_deck_screen_shows_the_cached_main_panel_while_it_warms_in_the_background(self):
         self.render_list()
         add_card(3, 2)
         # (a fresh process: the last session's main payload on disk, the caches empty)
@@ -477,19 +482,22 @@ class PanelCacheTests(CacheTestCase):
         panel._warming.clear()
         panel._warmed.clear()
         self.render_list()  # (draws panel.json, starts the main deck list's warm)
-        self.assertEqual(len(self.runner.pending), 1)
         self.finish_warm_tasks()  # (the main deck list's copy and warm)
         self.assertFalse(self.runner.pending)
         mw.state = "overview"
         mw.col.decks.current_id = 10
         with mock.patch.object(panel, "payload", wraps=panel.payload) as made, \
-                mock.patch.object(payload_module.forest_data, "build_forest", side_effect=AssertionError("rebuilt the forest")):
+                mock.patch.object(payload_module.forest_data, "build_forest", side_effect=AssertionError("built synchronously")):
             content = types.SimpleNamespace(table="")
             panel.on_overview(None, content)
+            self.assertEqual(made.call_count, 0)  # (no deck build on the GUI thread)
+            self.assertEqual(len(self.runner.pending), 1)  # (its own warm starts in the background)
+            data = shown(content.table)
+            self.assertIsNone(data["deckId"])  # (the main panel shown meanwhile)
+            self.assertTrue(data["calendar"])
+            self.finish_warm_tasks()  # (deck 10's copy and warm)
             self.assertEqual(made.call_count, 1)
-            self.assertFalse(self.runner.pending)
-        self.assertEqual(shown(content.table)["deckId"], 10)
-        self.assertTrue(shown(content.table)["highlight"])
+            self.assertTrue(self.overview_web.evaluated)
 
     def test_a_dry_warm_leaves_state_news_and_collection_config_alone(self):
         # (the first draw normally makes news.json, saves state and logs today's scenery)
