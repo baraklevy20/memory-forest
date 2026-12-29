@@ -366,6 +366,7 @@ class DayTimeTests(unittest.TestCase):
         class DB:
             def all(self, q, *a): return con.execute(q, a).fetchall()
         self.assertEqual(study_log.load_day_time(DB(), CUTOFF, None), {3: 60, 1: 5})
+        self.assertEqual(study_log.load_day_counts(DB(), CUTOFF, None), {3: (2, 60), 1: (1, 5)})
         self.assertEqual(study_log.load_day_answer_time(DB(), CUTOFF, None), {3: 30, 1: 5.5})
         con.execute("insert into revlog (id, cid, ease, type, time) values (?, 1, 3, 2, 120000)", (ms(3) + 120000,))
         self.assertEqual(study_log.load_day_answer_time(DB(), CUTOFF, [10])[3], 40)
@@ -631,6 +632,25 @@ class PreviewTests(unittest.TestCase):
         self.answer(1, 2, 0, 1, 0)
         self.assertEqual(study_log.load_tree_days(self.db, CUTOFF), {10: {2: True}})
         self.assertEqual(study_log.load_deck_days(self.db, CUTOFF, [10]), {2})
+
+    def test_deck_days_reads_first_answers_from_the_log_without_a_query_for_each_card(self):
+        self.card(1)
+        self.answer(1, 2, 0, 1, 0)
+        self.preview(1, 9)  # (not the tree's date)
+        self.card(2)  # never answered: dated by its id
+        self.card(3, queue=-1)
+        self.answer(3, 3, 0, 1, 0)
+        self.card(4)
+        self.answer(4, 4, 0, 1, 0)
+        first_last = study_log.load_rows(self.db, CUTOFF).first_last
+        for suspended in (False, True):
+            for skip in (None, [4]):
+                expected = study_log.load_deck_days(self.db, CUTOFF, [10], suspended, skip)
+                got = study_log.load_deck_days(self.db, CUTOFF, [10], suspended, skip, first_last=first_last)
+                self.assertEqual(got, expected)
+        self.assertEqual(study_log.load_deck_days(self.db, CUTOFF, [10], first_last=first_last),
+                         {2, 4, (CUTOFF - 1) // DAY})
+        self.assertEqual(study_log.load_deck_days(self.db, CUTOFF, [], first_last=first_last), set())
 
     def test_a_preview_with_no_again_delay_or_one_past_the_rollover_plants_and_dates_no_tree(self):
         # (a 0-second delay logs lastIvl 0; one that runs past the rollover, a number of days)

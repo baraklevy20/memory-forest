@@ -123,6 +123,81 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(cal["animals"], [])  # the lit-up main forest's animals are not the deck's
         self.assertIsNotNone(payload.payload(10)["calendar"])  # beside a deck's own forest too
 
+    def test_a_decks_heatmap_caches_are_kept_for_when_it_is_opened_again(self):
+        reset(CARDS)
+        payload.payload()  # (the deck list: the main forest and its caches)
+        study_log = addon.study_log
+        counts, free_days, answer_times, deck_days = (
+            study_log.load_day_counts, study_log.load_free_days,
+            study_log.load_day_answer_time, study_log.load_deck_days)
+        whole, free, times, lit = [], [], [], []
+
+        def count_counts(db, day_cutoff, dids, excluded=None, since=None, skip=None):
+            if since is None:
+                whole.append(tuple(dids or ()))
+            return counts(db, day_cutoff, dids, excluded, since, skip)
+
+        def count_free(*args, **kwargs):
+            free.append(1)
+            return free_days(*args, **kwargs)
+
+        def count_times(*args, **kwargs):
+            times.append(args[5] if len(args) > 5 else kwargs.get("since_ms", 0))
+            return answer_times(*args, **kwargs)
+
+        def count_lit(db, day_cutoff, dids, suspended=False, skip=None, first_last=None):
+            lit.append(first_last is not None)
+            return deck_days(db, day_cutoff, dids, suspended, skip, first_last=first_last)
+
+        with mock.patch.object(study_log, "load_day_counts", count_counts), \
+                mock.patch.object(study_log, "load_free_days", count_free), \
+                mock.patch.object(study_log, "load_day_answer_time", count_times), \
+                mock.patch.object(study_log, "load_deck_days", count_lit):
+            first = payload.payload(10, highlight=True)
+            payload.payload(20, highlight=True)
+            self.assertEqual((len(whole), len(free), len(times), len(lit)), (2, 2, 2, 2))
+            self.assertTrue(all(lit))  # (the lit days came from the main log's first answers)
+            self.assertEqual(payload.payload(10, highlight=True)["litCount"], first["litCount"])
+            payload.payload(20, highlight=True)
+            self.assertEqual((len(whole), len(free), len(times), len(lit)), (2, 2, 2, 2))
+            self.assertEqual(set(payload._answer_times), {(), (10, 11), (20,)})
+
+    def test_a_review_after_another_deck_keeps_the_first_decks_past_heatmap_and_answer_times(self):
+        reset(CARDS)
+        payload.payload()
+        payload.payload(10, highlight=True)
+        payload.payload(20, highlight=True)
+        study_log = addon.study_log
+        counts, free_days, answer_times = (
+            study_log.load_day_counts, study_log.load_free_days, study_log.load_day_answer_time)
+        whole, free, times = [], [], []
+
+        def count_counts(db, day_cutoff, dids, excluded=None, since=None, skip=None):
+            if since is None:
+                whole.append(tuple(dids or ()))
+            return counts(db, day_cutoff, dids, excluded, since, skip)
+
+        def count_free(*args, **kwargs):
+            free.append(1)
+            return free_days(*args, **kwargs)
+
+        def count_times(*args, **kwargs):
+            times.append(args[5] if len(args) > 5 else kwargs.get("since_ms", 0))
+            return answer_times(*args, **kwargs)
+
+        with mock.patch.object(study_log, "load_day_counts", count_counts), \
+                mock.patch.object(study_log, "load_free_days", count_free), \
+                mock.patch.object(study_log, "load_day_answer_time", count_times):
+            mw.col.db.con.execute("insert into revlog (id, cid, ease, type, time) values (?, 3, 3, 1, 7000)",
+                                  (ms(0, 15),))  # (German's card, reviewed today)
+            p = payload.payload(10, highlight=True)  # (French again)
+            self.assertEqual((p["calendar"]["days"][-1], p["calendar"]["time"][-1]), (0, 0))
+            self.assertEqual(whole, [])  # (no full read of the log for its past days)
+            self.assertEqual(free, [])  # (the free days stand until the cards change)
+            self.assertEqual(len(times), 1)  # (only today's answer times read again)
+            self.assertGreater(times[0], 0)
+            self.assertEqual(set(payload._answer_times), {(), (10, 11), (20,)})
+
     def test_the_deck_list_gets_the_layout_and_a_deck_screen_keeps_them_stacked(self):
         reset(CARDS, {"layout": "beside", "layout_side": "left"})
         self.assertEqual(payload.payload()["layout"], {"forest": "left", "heatmap": "left", "first": "forest"})

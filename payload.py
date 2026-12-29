@@ -385,6 +385,12 @@ def _new_ancient_today(forest: dict, today: _dt.date, start: str | None = None) 
     return event and bool(set(state.get("ancient_event_days") or []) & set(days))
 
 
+def _deck_name(name: str, dids: list | None) -> str:
+    """The remembered name for one choice of decks: each keeps its own answer, so a deck opened
+    again finds its days and times still there instead of only the last deck's."""
+    return name if not dids else name + ":" + ",".join(str(int(d)) for d in dids)
+
+
 def _lit_by_deck(forest: dict, did: int, test: bool, cfg: dict, changed=None) -> dict:
     """The main forest with each tree marked dim unless it holds some of this deck's cards."""
     if test:
@@ -392,10 +398,21 @@ def _lit_by_deck(forest: dict, did: int, test: bool, cfg: dict, changed=None) ->
     else:
         col = current()
         dids, suspended, skip = deck_ids(did, excluded_decks(cfg)), keeps_suspended(cfg), phone_cards()
+        cutoff = day_cutoff(col)
         # (a tree that holds its days' study: lit if any of them had the deck's cards in it)
         load = study_log.load_deck_days if tree_rule.from_config(cfg).plain else study_log.load_deck_study_days
-        lit = remembered("deck_days", changed and (changed, day_cutoff(col), tuple(dids), suspended, frozenset(skip), load.__name__),
-                         lambda: load(col.db, day_cutoff(col), dids, suspended, skip))
+
+        def read():
+            if load is study_log.load_deck_days:
+                # (the main forest's log already has each card's first answer: no query per card)
+                owner, log_ = _logs.get(None, (None, None))
+                here = getattr(col, "path", None) or id(col)
+                return load(col.db, cutoff, dids, suspended, skip,
+                            first_last=log_.first_last if log_ is not None and owner == here else None)
+            return load(col.db, cutoff, dids, suspended, skip)
+
+        lit = remembered(_deck_name("deck_days", dids),
+                         changed and (changed, cutoff, tuple(dids), suspended, frozenset(skip), load.__name__), read)
     trees = [dict(t, dim=lit.isdisjoint(range(t["ago"], t.get("from", t["ago"]) + 1))) for t in forest["trees"]]
     return dict(forest, trees=trees, lit_count=sum(1 for t in trees if not t["dim"]))
 
@@ -580,53 +597,61 @@ def week_start_day(cfg: dict) -> int:
 
 def _cards_changed(changed):
     """Of scope.changes, only the collection and how many cards it holds: what the heatmap's days
-    before today go by (_by_day, _free_runs, the deleted cards), as a review only ever adds to
+    before today go by (_day_counts, _free_runs, the deleted cards), as a review only ever adds to
     today. A card suspended, reset or moved with no review since changes which days were free,
     as it changes which of its old reviews count for the forest: seen the next day, or after a
     sync (after_sync), as there."""
     return changed and (changed[0], changed[3])
 
 
-def _by_day(name: str, cutoff: int, dids: list | None, excluded, begin: int | None, skip, changed, load) -> dict:
-    """{days ago: n} as `load(since)` counts the reviews from `since` (epoch seconds) on: today's
-    read afresh each time (a few rows, by the log's index), the days before it remembered until
-    the cards change (_cards_changed), the day ends or a sync brings reviews in."""
-    key = changed and (_cards_changed(changed), cutoff, tuple(dids or ()), frozenset(excluded), begin, frozenset(skip))
-    past = remembered(name, key, lambda: {ago: n for ago, n in load(begin).items() if ago > 0})
+def _day_counts(cutoff: int, dids: list | None, excluded, skip, changed) -> tuple:
+    """({days ago: reviews}, {days ago: seconds}) in the `dids` decks (the whole collection for
+    None) but the `excluded` ones and the `skip` cards: today's read afresh each time (a few rows,
+    by the log's index), the days before it remembered until the cards change (_cards_changed),
+    the day ends or a sync brings reviews in. One read of the log gives both."""
+    key = changed and (_cards_changed(changed), cutoff, tuple(dids or ()), frozenset(excluded), frozenset(skip))
+
+    def load(since):
+        return study_log.load_day_counts(current().db, cutoff, dids, excluded, since, skip)
+
+    past = remembered(_deck_name("day_counts", dids), key,
+                      lambda: {ago: v for ago, v in load(None).items() if ago > 0})
     out = dict(past)
-    out.update(load(max(begin or 0, cutoff - study_log.DAY_SECS)))
-    return out
+    out.update(load(max(0, cutoff - study_log.DAY_SECS)))
+    return ({ago: n for ago, (n, _seconds) in out.items()},
+            {ago: seconds for ago, (_n, seconds) in out.items()})
 
 
 def _day_reviews(cutoff: int, dids: list | None, excluded, begin: int | None, skip, changed) -> dict:
     """{days ago: reviews} in the `dids` decks (the whole collection for None) but the `excluded`
-    ones and the `skip` cards, from `begin` (None: all of them), remembered as _by_day keeps them:
-    the days the caption's streak and the study calendar go by when they are not the forest's own."""
-    # (one answer is kept per name: the collection's and a deck's, as _logs keeps them)
-    name = ("day_reviews" if begin is None else "day_reviews_since") + (":deck" if dids else "")
-    return _by_day(name, cutoff, dids, excluded, begin, skip, changed,
-                   lambda since: study_log.load_day_reviews(current().db, cutoff, dids, excluded, since, skip))
+    ones and the `skip` cards, from `begin` (None: all of them): the days the caption's streak and
+    the study calendar go by when they are not the forest's own."""
+    reviews, _seconds = _day_counts(cutoff, dids, excluded, skip, changed)
+    if begin is None:
+        return reviews
+    upto = study_log.days_ago(begin, cutoff)  # (begin is a day's start, scope.since)
+    return {ago: n for ago, n in reviews.items() if ago <= upto}
 
 
 def _day_time(cutoff: int, dids: list | None, excluded, skip, changed, oldest: int, known: dict | None = None) -> list:
     """The seconds spent reviewing on each day the heatmap shows, oldest first: `known`, the
     forest's own days' (study_log.ReviewLog) when the heatmap's days are its, else
-    study_log.load_day_time's, remembered as _by_day keeps them."""
-    seconds = known if known is not None else _by_day(
-        "day_time" + (":deck" if dids else ""), cutoff, dids, excluded, None, skip, changed,
-        lambda since: study_log.load_day_time(current().db, cutoff, dids, excluded, skip, since))
+    study_log.load_day_counts'."""
+    seconds = known
+    if seconds is None:
+        _reviews, seconds = _day_counts(cutoff, dids, excluded, skip, changed)
     return [seconds.get(ago, 0) for ago in range(oldest, -1, -1)]
 
 
 def _day_answer_time(cutoff: int, dids: list | None, excluded, skip, changed, oldest: int) -> list:
     """Daily median seconds per answer (study_log.AnswerTimes), remembered until the study data
     changes, and then only the days with new reviews read again (all of them when the cards
-    change: _cards_changed)."""
+    change: _cards_changed). Each choice of decks keeps its own, so switching back to one already
+    read carries on from its answers."""
     here = tuple(dids or ())
-    for other in [k for k in _answer_times if k and k != here]:  # (as _logs: the collection's and one deck's)
-        del _answer_times[other]
     times = _answer_times.setdefault(here, study_log.AnswerTimes())
-    days = remembered("day_answer_time", changed and (changed, cutoff, tuple(dids or ()), frozenset(excluded), frozenset(skip)),
+    days = remembered(_deck_name("day_answer_time", dids),
+                      changed and (changed, cutoff, tuple(dids or ()), frozenset(excluded), frozenset(skip)),
                       lambda: times.read(current().db, cutoff, dids, excluded, skip, _cards_changed(changed)))
     # (to a tenth of a second, as the heatmap shows them: every day goes to the page and the phone)
     return [None if days.get(ago) is None else round(days[ago], 1) for ago in range(oldest, -1, -1)]
@@ -715,7 +740,8 @@ def _free_days(cutoff: int, dids: list | None, excluded, skip, changed) -> froze
 def _free_runs(cutoff: int, dids: list | None, excluded, skip, changed) -> list:
     # (a review only ends its card's span at today, which is never free: the runs stand until
     # the cards change, see _cards_changed; the slowest read of the log, so never once a session)
-    return remembered("free_days", changed and (_cards_changed(changed), cutoff, tuple(dids or ()), frozenset(excluded), frozenset(skip)),
+    return remembered(_deck_name("free_days", dids),
+                      changed and (_cards_changed(changed), cutoff, tuple(dids or ()), frozenset(excluded), frozenset(skip)),
                       lambda: study_log.load_free_days(current().db, cutoff, dids, excluded, skip))
 
 
@@ -771,7 +797,8 @@ def _calendar(forest: dict, trees: list, cfg: dict, test: bool, changed=None, di
         hidden_before = study_log.day_date((cutoff - 1 - begin) // study_log.DAY_SECS, cutoff).isoformat()
     oldest = max(day_reviews, default=0)
     days = [day_reviews.get(ago, 0) for ago in range(oldest, -1, -1)]
-    due = remembered("calendar_due", changed and (changed, cutoff, frozenset(excluded), frozenset(skip), tuple(dids or ())),
+    due = remembered(_deck_name("calendar_due", dids),
+                     changed and (changed, cutoff, frozenset(excluded), frozenset(skip), tuple(dids or ())),
                      lambda: study_log.load_due(col.db, col.sched.today, CALENDAR_DUE_DAYS, excluded, skip, dids))
     return {"view": calendar_view(cfg), "shadeBy": calendar_shade(cfg), "weekStart": week_start_day(cfg), "start": study_log.day_date(oldest, cutoff).isoformat(), "days": days, "due": due,
             # Compact planting dates survive the drawing limit, without sending old sprites.

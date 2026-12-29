@@ -409,6 +409,20 @@ def load_deleted_cards(db, day_cutoff: int, excluded: Iterable | None = None, sk
         day_cutoff, day_cutoff * 1000)}
 
 
+def load_day_counts(db, day_cutoff: int, dids: list | None, excluded: Iterable | None = None,
+                    since: int | None = None, skip: Iterable | None = None) -> dict:
+    """{days ago: (reviews, seconds)} for the cards of the `dids` decks (a deck and its subdecks;
+    None for the whole collection) but the `excluded` decks and the `skip` cards, from `since`
+    (epoch seconds; None for all of them), counted as load_rows counts them: the study calendar's
+    days and how long they took, in one read of the log."""
+    _in_decks, only = _filters(dids, excluded, skip)
+    since_part = f" and id >= {int(since) * 1000}" if since else ""
+    return {ago: (n, ms // 1000) for ago, n, ms in db.all(
+        f"select (? - 1 - id / 1000) / {DAY_SECS}, count(), sum(time) from revlog "
+        f"where {ANSWERED} and id < ?{only}{since_part} group by 1",
+        day_cutoff, day_cutoff * 1000)}
+
+
 def load_day_reviews(db, day_cutoff: int, dids: list | None, excluded: Iterable | None = None, since: int | None = None,
                      skip: Iterable | None = None) -> dict:
     """{days ago: reviews} for the cards of the `dids` decks (a deck and its subdecks; None for the
@@ -568,21 +582,34 @@ def load_cured_cards(db, day_cutoff: int, days: int, excluded: Iterable | None =
         f"and r.lastIvl < {CURED_IVL} and r.id >= ?)", since_ms)
 
 
-def load_deck_days(db, day_cutoff: int, dids: list, suspended: bool = False, skip: Iterable | None = None) -> set:
+def load_deck_days(db, day_cutoff: int, dids: list, suspended: bool = False, skip: Iterable | None = None,
+                   first_last: dict | None = None) -> set:
     """The `ago` values of the trees a deck would grow, without building its forest.
 
     Deck screens only need to know which of the main forest's trees hold this deck's
     cards, and that is one query instead of the whole pipeline. The `skip` cards hold none.
-    """
+    With `first_last` (each card's first and last review, as ReviewLog keeps them), the day each
+    card was first studied comes from there instead of a review-log query per card."""
+    if not dids:
+        return set()
     ids = ",".join(str(int(d)) for d in dids)
     not_skipped, _only = _filters(None, None, skip)
-    rows = db.all(
-        "select distinct (? - 1 - coalesce((select min(r.id) from revlog r "
-        f"where r.cid = c.id and {TREE_ANSWER_R}), c.id) / 1000) / {DAY_SECS} "
-        f"from cards c where c.type != 0{'' if suspended else ' and c.queue != -1'} and (c.did in ({ids}) or c.odid in ({ids})){not_skipped}",
-        day_cutoff,
-    )
-    return {int(row[0]) for row in rows if row[0] is not None and row[0] >= 0}
+    where = (f"from cards c where c.type != 0{'' if suspended else ' and c.queue != -1'} "
+             f"and (c.did in ({ids}) or c.odid in ({ids})){not_skipped}")
+    if first_last is None:
+        rows = db.all(
+            "select distinct (? - 1 - coalesce((select min(r.id) from revlog r "
+            f"where r.cid = c.id and {TREE_ANSWER_R}), c.id) / 1000) / {DAY_SECS} "
+            f"{where}", day_cutoff)
+        return {int(row[0]) for row in rows if row[0] is not None and row[0] >= 0}
+    out = set()
+    for (cid,) in db.all(f"select c.id {where}"):
+        found = first_last.get(cid)
+        first = found[0] if found is not None else cid
+        ago = (day_cutoff - 1 - first // 1000) // DAY_SECS
+        if ago >= 0:
+            out.add(ago)
+    return out
 
 
 ANSWERED_R = f"r.ease > 0 and r.type in {STUDY_TYPES}"
