@@ -5,10 +5,9 @@ from __future__ import annotations
 
 import datetime as _dt
 
-from aqt import mw
-
 from . import study_log
 from .phone_note import phone_cards, phone_decks
+from .snapshot import current
 from .state import config, keeps_earlier_trees
 
 
@@ -20,7 +19,7 @@ def excluded_decks(cfg: dict | None = None) -> set:
     out = phone_decks()
     for did in (cfg if cfg is not None else config()).get("excluded_decks") or []:
         try:
-            out.update(mw.col.decks.deck_and_child_ids(int(did)))
+            out.update(current().decks.deck_and_child_ids(int(did)))
         except Exception:  # a hand edit, or a deck deleted since
             continue
     return out
@@ -33,7 +32,7 @@ def changes():
     forest is built from can only have changed if this has. (The collection's own modified
     time changes far more often - picking a deck, the phone's note - and each change used to
     cost a whole rebuild.) None when the collection can't say."""
-    col = mw.col
+    col = current()
     if col is None:
         return None
     cids = ",".join(str(int(c)) for c in phone_cards())
@@ -56,7 +55,7 @@ def day_cutoff(col) -> int:
 
 def anki_today(cutoff: int | None = None) -> _dt.date:
     """Today as Anki counts it, by its rollover hour: until then, still yesterday's date."""
-    return study_log.day_date(0, day_cutoff(mw.col) if cutoff is None else cutoff)
+    return study_log.day_date(0, day_cutoff(current()) if cutoff is None else cutoff)
 
 
 def since(cfg: dict) -> int | None:
@@ -66,7 +65,7 @@ def since(cfg: dict) -> int | None:
         date = _dt.date.fromisoformat(str(cfg.get("ignore_before") or ""))
     except ValueError:
         return None
-    cutoff = day_cutoff(mw.col)
+    cutoff = day_cutoff(current())
     return study_log.day_start(min(date, anki_today(cutoff)), cutoff)
 
 
@@ -85,10 +84,10 @@ def counts_since(cfg: dict, cutoff: int) -> int | None:
 
 def _filtered_subdecks(did: int) -> tuple:
     """A deck and its subdecks, and those of them that are filtered decks."""
-    family = mw.col.decks.deck_and_child_ids(did)
+    family = current().decks.deck_and_child_ids(did)
     if len(family) == 1:
         return family, set()
-    real = {d.id for d in mw.col.decks.all_names_and_ids(include_filtered=False)}
+    real = {d.id for d in current().decks.all_names_and_ids(include_filtered=False)}
     return family, {d for d in family if d != did and d not in real}
 
 
@@ -106,4 +105,4 @@ def borrowed_from_elsewhere(did: int) -> list:
     if not filtered:
         return []
     inside, lent = ",".join(str(int(d)) for d in family), ",".join(str(int(d)) for d in filtered)
-    return [cid for (cid,) in mw.col.db.all(f"select id from cards where did in ({lent}) and odid not in ({inside}) order by id")]
+    return [cid for (cid,) in current().db.all(f"select id from cards where did in ({lent}) and odid not in ({inside}) order by id")]

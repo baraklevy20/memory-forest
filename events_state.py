@@ -14,6 +14,7 @@ from . import events, forest_data, milestones, study_log, tree_rule
 from .i18n import t, tn
 from .phone_note import phone_cards, phone_decks
 from .scope import counts_since, day_cutoff, deck_ids, excluded_decks, since
+from .snapshot import current
 from .state import _profile, load_state, remembered, save_state, settings_open, warming
 
 # The profiles a sync has finished for this session, and whether one is under way. Until
@@ -66,7 +67,7 @@ def settled() -> bool:
 def _days_enough(cfg: dict, forest: dict, changed=None) -> set:
     """The days whose study reached the daily minimum, while a day under it counts as missed
     (tree_rule.short_days_missed), in every deck you study, as _nature_days has them."""
-    col, rule = mw.col, tree_rule.from_config(cfg)
+    col, rule = current(), tree_rule.from_config(cfg)
     phone, cards = phone_decks(), phone_cards()
     if excluded_decks(cfg) == phone and forest.get("planted"):
         return set(forest["planted"].days)  # (the trees' own days: the same decks, and nothing more to read)
@@ -82,7 +83,7 @@ def _nature_days(cfg: dict, forest: dict, changed=None, own: bool = False) -> se
     left out and no start date, those are the main forest's own days, already read (a deck's
     `own` forest has only that deck's). With a day under the minimum counting as missed, only the
     days that reached it (_days_enough)."""
-    col = mw.col
+    col = current()
     phone, cards = phone_decks(), phone_cards()
     start = since(cfg)
     if tree_rule.short_days_missed(cfg):
@@ -140,7 +141,7 @@ def strike_payload(out: dict, seen_key: str, date, playable: bool = True, since:
         "craters": [dict(c, date=date(c["ago"])) for c in out["craters"]],
         "strike": {"date": date(latest["ago"]), "lost": latest["lost"], **(strike_before(seen_key) if fresh else {}),
                    "seen": seen_key, "fresh": fresh, "news": news,
-                   "told": news and (fresh or state.get("strike_seen_day") == mw.col.sched.today)},
+                   "told": news and (fresh or state.get("strike_seen_day") == current().sched.today)},
     }
 
 
@@ -188,14 +189,14 @@ def strike_before(seen_key: str) -> dict | None:
 
 
 def ago_date(ago: int) -> str:
-    return study_log.day_date(ago, day_cutoff(mw.col)).isoformat()
+    return study_log.day_date(ago, day_cutoff(current())).isoformat()
 
 
 def _backlog(cfg: dict, changed=None) -> dict:
     """The overdue reviews, how deep in review hell they put you, and whether today is the
     day you cleared them (and if so, how deep it `was`) - remembering, per profile, the last
     day of review hell, how deep it was then, and the last backlog cleared."""
-    col = mw.col
+    col = current()
     today = col.sched.today
     excluded, skip, cutoff = excluded_decks(cfg), phone_cards(), day_cutoff(col)
     overdue, counts = remembered("backlog", changed and (changed, today, cutoff, frozenset(excluded), frozenset(skip)),
@@ -220,7 +221,7 @@ def _backlog(cfg: dict, changed=None) -> dict:
 
 def _pond_days(cfg: dict, changed=None) -> set:
     """The days the main forest's ponds go by: a review in any deck it grows from."""
-    col, excluded, skip = mw.col, excluded_decks(cfg), phone_cards()
+    col, excluded, skip = current(), excluded_decks(cfg), phone_cards()
     return remembered("pond_days", changed and (changed, day_cutoff(col), frozenset(excluded), frozenset(skip)),
                       lambda: study_log.load_review_days(col.db, day_cutoff(col), excluded, skip))
 
@@ -229,7 +230,7 @@ def _mark_cured(trees: list, cfg: dict, changed=None, dids: list | None = None, 
     """The trees, each holding a leech cured lately copied with `cured` (how many): of the
     whole collection, or of the `dids` decks for a deck's own forest. `tree_of`: the tree each card's
     birds sit on, where that isn't its first study's (forest_data._study_trees)."""
-    col, excluded, skip = mw.col, excluded_decks(cfg), phone_cards()
+    col, excluded, skip = current(), excluded_decks(cfg), phone_cards()
     key = (changed, day_cutoff(col), frozenset(excluded), frozenset(skip), dids and tuple(dids))
     if tree_of is None:
         cured = remembered("cured", changed and key,
@@ -251,7 +252,7 @@ def _animals(forest: dict, struck: int | None, did: int | None = None, start: st
     remembers the animals it already has without announcing them all at once - so changing
     the Nature setting back and forth announces nothing - and nothing the settings dialog
     previews is remembered."""
-    today = mw.col.sched.today
+    today = current().sched.today
     key = "all" if struck is None else str(struck)
     if did is not None:  # a deck's own forest earns its own
         key = f"deck {did} {key}"
@@ -270,7 +271,7 @@ def _animals(forest: dict, struck: int | None, did: int | None = None, start: st
     # (only with the 1.8 animals: 1.7's ten go by the forest's own stats, milestones.ANIMALS_RELEASED)
     days = forest.get("milestone_days", forest.get("review_days")) or set()
     stats = forest_data.milestone_stats(
-        forest["stats"], days, skip, study_log.day_date(0, day_cutoff(mw.col)), surprises) if milestones.released() else forest["stats"]
+        forest["stats"], days, skip, study_log.day_date(0, day_cutoff(current())), surprises) if milestones.released() else forest["stats"]
     arrived = milestones.arrivals(stats, known, None if first or settings_open() else today)
     if not settings_open() and arrived != every.get(key):
         state["animals"] = dict(every, **{key: arrived})
@@ -282,7 +283,7 @@ def _surprise_days(cfg: dict, changed=None) -> dict:
     """The days the surprise animals go by (study_log.load_surprise_days), from every deck the forest
     grows from: the days before today read once a day (a sync, which may bring in old reviews,
     forgets them), and today's afresh with each change."""
-    col, excluded, skip = mw.col, excluded_decks(cfg), phone_cards()
+    col, excluded, skip = current(), excluded_decks(cfg), phone_cards()
     key = (day_cutoff(col), frozenset(excluded), frozenset(skip))
     past = remembered("surprise_days", key, lambda: study_log.load_surprise_days(col.db, day_cutoff(col), excluded, skip))
     now = remembered("surprise_today", changed and (changed, *key),
@@ -335,7 +336,7 @@ def _new_cards_left(cfg: dict, changed=None, dids: list | None = None) -> bool:
     """Whether the decks the forest grows from (all of them, or the `dids` decks) have any new
     cards left to learn (suspended ones aside): with none, you have learned them all, and
     only reviewing is no stagnation."""
-    col, excluded, skip = mw.col, excluded_decks(cfg), phone_cards()
+    col, excluded, skip = current(), excluded_decks(cfg), phone_cards()
     return remembered("new_left", changed and (changed, frozenset(excluded), frozenset(skip), dids and tuple(dids)),
                       lambda: study_log.has_new_cards(col.db, excluded, skip, dids))
 
@@ -362,7 +363,7 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
             reviewing = nature_days
         if did is not None or short:
             ponds = set(forest["planted"].days) if short else _pond_days(cfg, changed)
-            forest = dict(forest, trees=forest_data.with_ponds(forest["trees"], ponds, ago_date, counts_since(cfg, day_cutoff(mw.col)), short))
+            forest = dict(forest, trees=forest_data.with_ponds(forest["trees"], ponds, ago_date, counts_since(cfg, day_cutoff(current())), short))
         struck = None
         live = not settings_open()  # (what the settings dialog previews is not remembered as shown)
         strike_since = strike_rule_since(level, rules["strike_after"], live, _minimum(cfg))
@@ -377,7 +378,7 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
                 # the forest now: only what grew since, its streak, reviews and animals counted
                 # from there - the animals have to be earned again, as the trees do
                 hit = out["hits"][-1]
-                struck = mw.col.sched.today - hit
+                struck = current().sched.today - hit
                 reviews = sum(n for d, n in (forest.get("day_reviews") or {}).items() if d < hit)
                 forest = forest_data.rebuild(forest, out["trees"], {d for d in days if d < hit}, reviews)
                 forest["milestone_days"] = {d for d in days if d < hit}
@@ -393,7 +394,7 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
             if kind is None or _shows(kind, ago_date(fire["began"]), live):
                 forest, extras["fire"] = dict(forest, trees=trees), dict(fire, short=True) if fire and short else fire
         start = str(cfg.get("ignore_before")) if since(cfg) is not None else None
-        if start and counts_since(cfg, day_cutoff(mw.col)) is not None:
+        if start and counts_since(cfg, day_cutoff(current())) is not None:
             # (the kept trees earn them from all that stands, since 1.6.0: remembered apart from the
             # ones earned from the start date alone, so the first look under it announces nothing)
             start += " kept"
@@ -486,5 +487,5 @@ def mark_seen(key: str) -> None:
     state = load_state()
     if not _seen(state, key):
         state["strike_seen"] = key
-    state["strike_seen_day"] = mw.col.sched.today
+    state["strike_seen_day"] = current().sched.today
     save_state(state)

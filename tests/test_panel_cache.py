@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import sqlite3
+import tempfile
 import threading
 import types
 import unittest
@@ -53,8 +55,8 @@ def add_card(cid: int, days_ago: int, did: int = 10) -> None:
 
 
 class Task:
-    def __init__(self, task, done):
-        self.task, self.done = task, done
+    def __init__(self, task, done, uses_collection=True):
+        self.task, self.done, self.uses_collection = task, done, uses_collection
         self.future = Future()
         self.errors: list = []
 
@@ -84,7 +86,7 @@ class Taskman:
         self.pending: list[Task] = []
 
     def run_in_background(self, task, done, uses_collection=True):
-        self.pending.append(Task(task, done))
+        self.pending.append(Task(task, done, uses_collection))
 
 
 class CacheTestCase(unittest.TestCase):
@@ -122,6 +124,7 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(made.call_count, 0)
             self.assertEqual(len(self.runner.pending), 1)
             task = self.runner.pending.pop(0)
+            self.assertFalse(task.uses_collection)  # (never blocks Anki's collection executor)
             task.run(threaded=True)
             task.finish()  # takes the warmed caches and redraws the deck list in place
             self.assertEqual(made.call_count, 1)
@@ -241,7 +244,7 @@ class PanelCacheTests(CacheTestCase):
             with self.subTest(kind=kind):
                 fresh_build(kind)
 
-    def test_a_sync_invalidates_the_key_and_collection_load_drops_the_persisted_payload(self):
+    def test_a_sync_invalidates_the_key_and_collection_load_keeps_the_persisted_payload(self):
         self.render_list()
         self.assertTrue(os.path.exists(state.PANEL_PATH))
         generation = payload_module.generation()
@@ -254,12 +257,98 @@ class PanelCacheTests(CacheTestCase):
         self.runner.pending.clear()
         panel._warming.clear()
         payload_module.collection_loaded()
-        self.assertFalse(os.path.exists(state.PANEL_PATH))
+        self.assertTrue(os.path.exists(state.PANEL_PATH))
         self.assertIsNone(panel_cache.lookup((None, False, True), "anything"))
         with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
             self.assertEqual(self.render_list()["stats"]["trees"], 2)
-            self.assertEqual(made.call_count, 1)  # (a cache miss builds now)
+            self.assertEqual(made.call_count, 0)  # (draws panel.json at once, then warms)
+            self.assertEqual(len(self.runner.pending), 1)
+            task = self.runner.pending.pop(0)
+            self.assertFalse(task.uses_collection)
+            task.run(threaded=True)
+            task.finish()
+        self.assertEqual(made.call_count, 1)
+
+    def test_a_persisted_payload_is_not_used_for_a_replaced_collection_or_changed_config(self):
+        mw.col.crt = 111
+        self.render_list()
+        self.assertTrue(os.path.exists(state.PANEL_PATH))
+        # (an ordinary fresh process: memory empty, panel.json left)
+        panel_cache.forget()
+        payload_module.collection_loaded()
+        mw.col.crt = 222
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            self.assertEqual(self.render_list()["stats"]["trees"], 2)
+            self.assertEqual(made.call_count, 1)  # (a different collection builds now)
         self.assertFalse(self.runner.pending)
+        # (and a changed config likewise does not reuse it)
+        panel_cache.forget()
+        mw.addonManager.config = dict(mw.addonManager.config, calendar_main=False)
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            data = self.render_list()
+            self.assertEqual(data["stats"]["trees"], 2)
+            self.assertEqual(made.call_count, 1)
+            self.assertIsNone(data["calendar"])
+        self.assertFalse(self.runner.pending)
+
+    def test_a_warm_reads_its_snapshot_not_the_live_collection(self):
+        mw.col.db.con.commit()  # (flush the test fixture before making a file collection)
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = os.path.join(folder.name, "collection.anki2")
+        copy = sqlite3.connect(path)
+        mw.col.db.con.backup(copy)
+        copy.close()
+        mw.col.path = path
+
+        class MainThreadOnly:
+            """The stand-in's live DB/decks/sched: only the GUI thread may touch them."""
+            def __init__(self, target):
+                self._target = target
+
+            def __getattr__(self, name):
+                if threading.current_thread() is not threading.main_thread():
+                    raise AssertionError(f"warm read live collection.{name} on its task thread")
+                return getattr(self._target, name)
+
+        mw.col.db = MainThreadOnly(mw.col.db)
+        mw.col.decks = MainThreadOnly(mw.col.decks)
+        mw.col.sched = MainThreadOnly(mw.col.sched)
+        self.assertEqual(self.render_list()["stats"]["trees"], 2)
+
+        # Add the same review to the live collection and its file, then draw stale.
+        add_card(3, 2)
+        copy = sqlite3.connect(path)
+        copy.execute("insert into cards (id, nid, did, odid, type, queue, ivl, data, due) values (?, ?, ?, 0, 2, 2, 30, '{}', ?)", (3, 3, 10, TODAY + 30))
+        copy.execute("insert into notes (id, tags) values (?, '')", (3,))
+        copy.execute("insert into revlog (id, cid, ease, type) values (?, ?, 3, 0)", (ms(2), 3))
+        copy.commit()
+        copy.close()
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            self.assertEqual(self.render_list()["stats"]["trees"], 2)
+            self.assertEqual(made.call_count, 0)
+            task = self.runner.pending.pop(0)
+            self.assertFalse(task.uses_collection)
+            task.run(threaded=True)
+            self.assertIsNone(task.future.exception())
+            task.finish()
+            self.assertEqual(made.call_count, 1)
+        self.assertEqual(self.render_list()["stats"]["trees"], 3)
+
+    def test_an_older_taskman_without_uses_collection_is_still_used(self):
+        self.render_list()
+        add_card(3, 2)
+        calls = []
+
+        class OldTaskman:
+            def run_in_background(self, task, done):
+                calls.append((task, done))
+
+        mw.taskman = OldTaskman()
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            self.assertEqual(self.render_list()["stats"]["trees"], 2)
+            self.assertEqual(made.call_count, 0)
+        self.assertEqual(len(calls), 1)
 
     def test_a_warm_finishing_away_from_the_deck_list_waits_to_be_used(self):
         self.render_list()

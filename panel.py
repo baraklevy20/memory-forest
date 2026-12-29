@@ -4,6 +4,7 @@ loads, and redrawing it in place when anything changes."""
 from __future__ import annotations
 
 import datetime as _dt
+import inspect
 import json
 import os
 import time
@@ -88,6 +89,25 @@ def _clock() -> str:
     return _dt.datetime.now().strftime("%Y-%m-%d %H")
 
 
+def _collection_identity(col) -> dict:
+    """What makes the collection the one a payload was drawn from: stable across ordinary
+    startups, different when the collection file is replaced (a backup restored or a .colpkg
+    imported over the same path) or its creation time changes."""
+    path = getattr(col, "path", None) or id(col)
+    file_id = None
+    if isinstance(path, (str, os.PathLike)):
+        try:
+            info = os.stat(path)
+            file_id = [info.st_dev, info.st_ino]
+        except OSError:  # (a test collection without a file, say)
+            pass
+    try:
+        created = getattr(col, "crt", None)
+    except Exception:
+        created = None
+    return {"path": path, "file": file_id, "created": created}
+
+
 def _panel_keys(cfg: dict, col, changed) -> tuple[str, str, str]:
     """(compat, data, fresh): `compat` says a cached payload is for this profile, collection,
     config and language; `data` also says it was worked out from the current study data, day
@@ -98,7 +118,7 @@ def _panel_keys(cfg: dict, col, changed) -> tuple[str, str, str]:
         "module": MODULE,
         "version": _VERSION,
         "profile": _profile(),
-        "collection": getattr(col, "path", None) or id(col),
+        "collection": _collection_identity(col),
         "config": cfg,
         "language": language(cfg) or i18n.anki_lang(),
     })
@@ -147,9 +167,14 @@ def _schedule_warm(did: int | None, highlight: bool, show_forest: bool, cfg: dic
         _warm_done(key, token, compat, data, future)
 
     try:
-        mw.taskman.run_in_background(task, done)
+        # (Anki's collection executor is single-worker: a warm there would block the first
+        # deck click behind it. It reads its own snapshot, so it needs no collection access.)
+        extra = ({"uses_collection": False}
+                 if "uses_collection" in inspect.signature(mw.taskman.run_in_background).parameters else {})
+        mw.taskman.run_in_background(task, done, **extra)
     except Exception:
         _warming.pop(key, None)
+        payload_module.discard_warm(prepared)
         log("could not start preparing the forest in the background:\n" + traceback.format_exc())
         return False
     return True
