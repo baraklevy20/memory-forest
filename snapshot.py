@@ -1,16 +1,20 @@
 """A read-only view of the collection for a background forest warm.
 
-The warm runs off Anki's collection executor, so it must not call mw.col or its backend from
-the task thread. prepare_warm takes this snapshot on the GUI thread: the small metadata the
-payload reads (decks, notetype headings, the scheduler's day and the collection config) and a
-separate read-only SQLite connection for its queries. Modules that read collection data go
-through current(), which gives the snapshot on a warm thread and mw.col everywhere else."""
+Anki opens its collection with SQLite's exclusive locking mode, so a second connection cannot
+read the live database. prepare_warm takes the small metadata the payload reads (decks,
+notetype headings, the scheduler's day and the collection config) on the GUI thread. A short
+collection task then makes a consistent copy with VACUUM INTO, and the warm task reads that
+copy through its own read-only SQLite connection, never Anki's backend. Modules that read
+collection data go through current(), which gives the snapshot on a warm thread and mw.col
+everywhere else."""
 
 from __future__ import annotations
 
 import copy
 import os
+import shutil
 import sqlite3
+import tempfile
 import threading
 import types
 from contextlib import contextmanager
@@ -66,36 +70,9 @@ class _SQLiteReader:
             pass
 
 
-class _ProxyReader:
-    """A stand-in collection's in-memory DB, which has no file to open read-only."""
-
-    def __init__(self, db):
-        self._db = db
-
-    def all(self, sql, *args):
-        return self._db.all(sql, *args)
-
-    def scalar(self, sql, *args):
-        return self._db.scalar(sql, *args)
-
-    def list(self, sql, *args):
-        if hasattr(self._db, "list"):
-            return self._db.list(sql, *args)
-        return [row[0] for row in self._db.all(sql, *args)]
-
-    def first(self, sql, *args):
-        if hasattr(self._db, "first"):
-            return self._db.first(sql, *args)
-        rows = self._db.all(sql, *args)
-        return rows[0] if rows else None
-
-    def close(self) -> None:
-        pass
-
-
 def _read_only_connection(path: str) -> sqlite3.Connection:
     uri = Path(path).resolve().as_uri() + "?mode=ro"
-    con = sqlite3.connect(uri, uri=True, check_same_thread=False, timeout=1.0, isolation_level=None)
+    con = sqlite3.connect(uri, uri=True, check_same_thread=False, isolation_level=None)
     try:
         con.execute("pragma query_only = on")
         con.execute("pragma schema_version").fetchone()
@@ -105,20 +82,32 @@ def _read_only_connection(path: str) -> sqlite3.Connection:
     return con
 
 
-def _reader_for(col):
-    path = getattr(col, "path", None)
-    if isinstance(path, (str, os.PathLike)) and path and os.path.isfile(os.fspath(path)):
-        return _SQLiteReader(_read_only_connection(os.fspath(path)))
-    db = getattr(col, "db", None)
-    raw = getattr(db, "con", None)
-    if isinstance(raw, sqlite3.Connection):
+def copy_to_temp(col) -> tuple[str, str]:
+    """Copy `col` into a fresh temporary directory and return (directory, database path).
+    Run on a collection task: VACUUM INTO reads Anki's own connection, so it works despite
+    exclusive locking and is a consistent point-in-time copy. Cleans up on failure."""
+    directory = tempfile.mkdtemp(prefix="memory-forest-")
+    destination = os.path.join(directory, "collection.anki2")
+    try:
         try:
-            paths = [row[2] for row in raw.execute("pragma database_list").fetchall()]
-        except sqlite3.Error:
-            paths = []
-        if not any(paths):  # (a test stand-in's in-memory database)
-            return _ProxyReader(db)
-    raise OSError("collection database is not readable from a snapshot")
+            col.db.all("vacuum into ?", destination)
+        except sqlite3.OperationalError as error:
+            raw = getattr(col.db, "con", None)
+            if "within a transaction" not in str(error) or not isinstance(raw, sqlite3.Connection):
+                raise
+            raw.commit()  # (a plain sqlite3 connection, as in the test stand-in)
+            col.db.all("vacuum into ?", destination)
+        if not os.path.isfile(destination):
+            raise OSError("collection copy was not created")
+    except Exception:
+        shutil.rmtree(directory, ignore_errors=True)
+        raise
+    return directory, destination
+
+
+def cleanup_copy(directory: str) -> None:
+    """Remove a copy made by copy_to_temp (for a warm that was superseded before use)."""
+    shutil.rmtree(directory, ignore_errors=True)
 
 
 def _name_ids(items):
@@ -220,14 +209,24 @@ def _config_snapshot(col):
 
 
 class _Snapshot:
-    def __init__(self, path, db, decks, models, sched, config):
+    def __init__(self, path, decks, models, sched, config):
         self.path = path
-        self.db = db
+        self.db = None
         self.decks = decks
         self.models = models
         self.sched = sched
         self._config = config
+        self._cleanup = None
         self._closed = False
+
+    def attach(self, db_path: str, directory: str) -> None:
+        if self._closed:
+            raise RuntimeError("snapshot is already closed")
+        if self.db is not None:
+            raise RuntimeError("snapshot already has a database")
+        reader = _SQLiteReader(_read_only_connection(db_path))
+        self.db = reader
+        self._cleanup = lambda: cleanup_copy(directory)
 
     def get_config(self, key: str, default=None):
         if key in self._config:
@@ -237,22 +236,31 @@ class _Snapshot:
     def close(self) -> None:
         if not self._closed:
             self._closed = True
-            self.db.close()
+            db, self.db = self.db, None
+            if db is not None:
+                db.close()
+            cleanup, self._cleanup = self._cleanup, None
+            if cleanup is not None:
+                cleanup()
 
 
 def capture(col) -> _Snapshot:
-    """Take the collection metadata and a separate read-only DB reader on the GUI thread."""
-    db = None
+    """Take the collection metadata on the GUI thread. The copy's DB is attached later, from
+    a collection task, because the live database is exclusively locked while Anki has it open."""
+    raw_path = getattr(col, "path", None)
+    path = raw_path if raw_path else id(col)
+    decks = _decks_snapshot(col)
+    models = _models_snapshot(col)
+    sched = _sched_snapshot(col)
+    config = _config_snapshot(col)
+    return _Snapshot(path, decks, models, sched, config)
+
+
+def attach_copy(view: _Snapshot, db_path: str, directory: str) -> _Snapshot:
+    """Attach the read-only reader for copy_to_temp's database to a captured snapshot."""
     try:
-        db = _reader_for(col)
-        raw_path = getattr(col, "path", None)
-        path = raw_path if raw_path else id(col)
-        decks = _decks_snapshot(col)
-        models = _models_snapshot(col)
-        sched = _sched_snapshot(col)
-        config = _config_snapshot(col)
+        view.attach(db_path, directory)
     except Exception:
-        if db is not None:
-            db.close()
+        cleanup_copy(directory)
         raise
-    return _Snapshot(path, db, decks, models, sched, config)
+    return view

@@ -13,7 +13,7 @@ import traceback
 from aqt import mw
 from aqt.qt import QShortcut
 
-from . import bars, i18n, onigiri, panel_cache, payload as payload_module
+from . import bars, i18n, onigiri, panel_cache, payload as payload_module, snapshot as collection_snapshot
 from .catalog import core_scripts, draft_scripts, scenery_files
 from .edition import language, manifest
 from .payload import payload
@@ -145,7 +145,9 @@ def _schedule_warm(did: int | None, highlight: bool, show_forest: bool, cfg: dic
                    compat: str, data: str, changed) -> bool:
     """Read the collection afresh and work out the payload into copies on a task thread.
     Returns whether a task is now running (or already was for this data); False when it could
-    not start, so the caller builds synchronously instead."""
+    not start, so the caller builds synchronously instead. The database is copied in a short
+    collection task first (Anki's own connection is exclusively locked), then the heavy warm
+    runs off the collection executor against that copy."""
     global _warm_counter
     key = (did, bool(highlight), bool(show_forest))
     current = _warming.get(key)
@@ -160,22 +162,56 @@ def _schedule_warm(did: int | None, highlight: bool, show_forest: bool, cfg: dic
         return False
     _warming[key] = {"token": token, "compat": compat, "data": data}
 
-    def task():
-        return payload_module.run_warm(prepared)
+    def copy_task():
+        return collection_snapshot.copy_to_temp(prepared["source"])
 
-    def done(future) -> None:
-        _warm_done(key, token, compat, data, future)
+    def copy_done(future) -> None:
+        now = _warming.get(key)
+        if now is None or now["token"] != token:
+            try:
+                directory, _path = future.result()
+            except Exception:
+                return
+            collection_snapshot.cleanup_copy(directory)
+            return
+        try:
+            directory, db_path = future.result()
+        except Exception:
+            _warming.pop(key, None)
+            payload_module.discard_warm(prepared)
+            log("could not copy the collection for the forest in the background:\n" + traceback.format_exc())
+            return
+        try:
+            payload_module.attach_snapshot(prepared, db_path, directory)
+        except Exception:
+            _warming.pop(key, None)
+            payload_module.discard_warm(prepared)
+            log("could not open the collection copy for the forest in the background:\n" + traceback.format_exc())
+            return
+
+        def task():
+            return payload_module.run_warm(prepared)
+
+        def done(finished) -> None:
+            _warm_done(key, token, compat, data, finished)
+
+        try:
+            # (Anki's collection executor is single-worker: the heavy warm reads its own copy
+            # and runs off it, so it never blocks the first deck click behind it.)
+            extra = ({"uses_collection": False}
+                     if "uses_collection" in inspect.signature(mw.taskman.run_in_background).parameters else {})
+            mw.taskman.run_in_background(task, done, **extra)
+        except Exception:
+            _warming.pop(key, None)
+            payload_module.discard_warm(prepared)
+            log("could not start preparing the forest in the background:\n" + traceback.format_exc())
 
     try:
-        # (Anki's collection executor is single-worker: a warm there would block the first
-        # deck click behind it. It reads its own snapshot, so it needs no collection access.)
-        extra = ({"uses_collection": False}
-                 if "uses_collection" in inspect.signature(mw.taskman.run_in_background).parameters else {})
-        mw.taskman.run_in_background(task, done, **extra)
+        mw.taskman.run_in_background(copy_task, copy_done)
     except Exception:
         _warming.pop(key, None)
         payload_module.discard_warm(prepared)
-        log("could not start preparing the forest in the background:\n" + traceback.format_exc())
+        log("could not start copying the collection for the forest in the background:\n" + traceback.format_exc())
         return False
     return True
 

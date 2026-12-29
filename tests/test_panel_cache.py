@@ -7,8 +7,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import sqlite3
-import tempfile
 import threading
 import types
 import unittest
@@ -106,6 +104,33 @@ class CacheTestCase(unittest.TestCase):
         panel.on_deck_browser(None, content)
         return shown(content.stats)
 
+    def finish_copy_task(self, threaded: bool = False):
+        task = self.runner.pending.pop(0)
+        self.assertTrue(task.uses_collection)  # (the short database copy)
+        task.run(threaded=threaded)
+        self.assertIsNone(task.future.exception())
+        task.finish()
+        return task
+
+    def finish_warm_tasks(self, threaded: bool = True):
+        self.finish_copy_task()
+        task = self.runner.pending.pop(0)
+        self.assertFalse(task.uses_collection)  # (the warm reads its own copy)
+        task.run(threaded=threaded)
+        self.assertIsNone(task.future.exception())
+        task.finish()
+        return task
+
+    def prepared_warm(self, *args):
+        prepared = payload_module.prepare_warm(*args)
+        try:
+            directory, db_path = addon.snapshot.copy_to_temp(prepared["source"])
+            payload_module.attach_snapshot(prepared, db_path, directory)
+        except BaseException:
+            payload_module.discard_warm(prepared)
+            raise
+        return prepared
+
 
 class PanelCacheTests(CacheTestCase):
     def test_a_panel_is_cached_until_its_study_data_changes(self):
@@ -123,10 +148,7 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(stale["stats"]["trees"], 2)  # (the old one, at once)
             self.assertEqual(made.call_count, 0)
             self.assertEqual(len(self.runner.pending), 1)
-            task = self.runner.pending.pop(0)
-            self.assertFalse(task.uses_collection)  # (never blocks Anki's collection executor)
-            task.run(threaded=True)
-            task.finish()  # takes the warmed caches and redraws the deck list in place
+            self.finish_warm_tasks()  # (copies the collection, warms off its executor, redraws)
             self.assertEqual(made.call_count, 1)
         self.assertTrue(self.list_web.evaluated)
         self.assertEqual(swap_data(self.list_web.evaluated[-1])["stats"]["trees"], 3)
@@ -156,9 +178,7 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(stale["stats"]["trees"], 2)
             self.assertEqual(made.call_count, 0)
             self.assertEqual(len(self.runner.pending), 1)
-            task = self.runner.pending.pop(0)
-            task.run(threaded=True)
-            task.finish()
+            self.finish_warm_tasks()
             self.assertEqual(made.call_count, 1)
         with open(state.PANEL_PATH, encoding="utf-8") as f:
             kept = json.load(f)
@@ -172,7 +192,9 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(self.render_list()["stats"]["trees"], 2)
             self.assertEqual(self.render_list()["stats"]["trees"], 2)
             self.assertEqual(len(self.runner.pending), 1)  # (not one per drawing)
+            self.finish_copy_task()
             task = self.runner.pending.pop(0)
+            self.assertFalse(task.uses_collection)
             task.run(threaded=True)  # works out the three-tree forest
             add_card(4, 1)  # the study data moves on before the task finishes
             task.finish()
@@ -184,9 +206,7 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(len(self.runner.pending), 1)
             self.assertEqual(self.render_list()["stats"]["trees"], 2)
             self.assertEqual(len(self.runner.pending), 1)
-            task = self.runner.pending.pop(0)
-            task.run(threaded=True)
-            task.finish()
+            self.finish_warm_tasks()
             self.assertEqual(made.call_count, 1)
         self.assertEqual(self.render_list()["stats"]["trees"], 4)
 
@@ -263,6 +283,7 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(self.render_list()["stats"]["trees"], 2)
             self.assertEqual(made.call_count, 0)  # (draws panel.json at once, then warms)
             self.assertEqual(len(self.runner.pending), 1)
+            self.finish_copy_task()
             task = self.runner.pending.pop(0)
             self.assertFalse(task.uses_collection)
             task.run(threaded=True)
@@ -292,43 +313,28 @@ class PanelCacheTests(CacheTestCase):
         self.assertFalse(self.runner.pending)
 
     def test_a_warm_reads_its_snapshot_not_the_live_collection(self):
-        mw.col.db.con.commit()  # (flush the test fixture before making a file collection)
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        path = os.path.join(folder.name, "collection.anki2")
-        copy = sqlite3.connect(path)
-        mw.col.db.con.backup(copy)
-        copy.close()
-        mw.col.path = path
-
-        class MainThreadOnly:
-            """The stand-in's live DB/decks/sched: only the GUI thread may touch them."""
-            def __init__(self, target):
-                self._target = target
-
-            def __getattr__(self, name):
-                if threading.current_thread() is not threading.main_thread():
-                    raise AssertionError(f"warm read live collection.{name} on its task thread")
-                return getattr(self._target, name)
-
-        mw.col.db = MainThreadOnly(mw.col.db)
-        mw.col.decks = MainThreadOnly(mw.col.decks)
-        mw.col.sched = MainThreadOnly(mw.col.sched)
         self.assertEqual(self.render_list()["stats"]["trees"], 2)
-
-        # Add the same review to the live collection and its file, then draw stale.
         add_card(3, 2)
-        copy = sqlite3.connect(path)
-        copy.execute("insert into cards (id, nid, did, odid, type, queue, ivl, data, due) values (?, ?, ?, 0, 2, 2, 30, '{}', ?)", (3, 3, 10, TODAY + 30))
-        copy.execute("insert into notes (id, tags) values (?, '')", (3,))
-        copy.execute("insert into revlog (id, cid, ease, type) values (?, ?, 3, 0)", (ms(2), 3))
-        copy.commit()
-        copy.close()
         with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
             self.assertEqual(self.render_list()["stats"]["trees"], 2)
             self.assertEqual(made.call_count, 0)
+            self.finish_copy_task(threaded=True)  # (the short collection-op copy)
+            self.assertFalse(self.runner.pending[0].uses_collection)
+
+            class MainThreadOnly:
+                """The stand-in's live DB/decks/sched: only the GUI thread may touch them."""
+                def __init__(self, target):
+                    self._target = target
+
+                def __getattr__(self, name):
+                    if threading.current_thread() is not threading.main_thread():
+                        raise AssertionError(f"warm read live collection.{name} on its task thread")
+                    return getattr(self._target, name)
+
+            mw.col.db = MainThreadOnly(mw.col.db)
+            mw.col.decks = MainThreadOnly(mw.col.decks)
+            mw.col.sched = MainThreadOnly(mw.col.sched)
             task = self.runner.pending.pop(0)
-            self.assertFalse(task.uses_collection)
             task.run(threaded=True)
             self.assertIsNone(task.future.exception())
             task.finish()
@@ -348,7 +354,18 @@ class PanelCacheTests(CacheTestCase):
         with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
             self.assertEqual(self.render_list()["stats"]["trees"], 2)
             self.assertEqual(made.call_count, 0)
-        self.assertEqual(len(calls), 1)
+            copy_task, copy_done = calls.pop(0)
+            copied = Future()
+            copied.set_result(copy_task())
+            copy_done(copied)
+            self.assertEqual(len(calls), 1)  # (the warm follows the copy)
+            warm_task, _warm_done = calls.pop(0)
+            warmed = Future()
+            warmed.set_result(warm_task())
+        self.assertIsNone(warmed.exception())
+        self.assertEqual(made.call_count, 0)
+        payload_module.take_warm(warmed.result())
+        self.assertEqual(len(payload_module._forest_cache[None][1]["trees"]), 3)
 
     def test_a_warm_finishing_away_from_the_deck_list_waits_to_be_used(self):
         self.render_list()
@@ -356,7 +373,9 @@ class PanelCacheTests(CacheTestCase):
         mw.state = "review"
         with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
             self.assertEqual(self.render_list()["stats"]["trees"], 2)
+            self.finish_copy_task()
             task = self.runner.pending.pop(0)
+            self.assertFalse(task.uses_collection)
             task.run(threaded=True)
             task.finish()
             self.assertEqual(made.call_count, 0)  # (not on the deck list: no redraw)
@@ -390,7 +409,7 @@ class PanelCacheTests(CacheTestCase):
         self.assertFalse(os.path.exists(addon.news.NEWS_PATH))
         self.assertEqual(mw.col.conf, {})
         cfg, changed = payload_module.effective_config(), scope.changes()
-        prepared = payload_module.prepare_warm(None, False, True, cfg, changed)
+        prepared = self.prepared_warm(None, False, True, cfg, changed)
         result, errors = {}, []
 
         def work():
@@ -423,7 +442,7 @@ class PanelCacheTests(CacheTestCase):
         news_bytes = read_bytes(addon.news.NEWS_PATH)
         conf_before = dict(mw.col.conf)
         add_card(3, 2)
-        prepared = payload_module.prepare_warm(None, False, True, payload_module.effective_config(), scope.changes())
+        prepared = self.prepared_warm(None, False, True, payload_module.effective_config(), scope.changes())
         result, errors = {}, []
 
         def work():

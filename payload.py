@@ -236,7 +236,8 @@ def effective_config(cfg: dict | None = None) -> dict:
 def prepare_warm(did: int | None, highlight: bool, show_forest: bool, cfg: dict, changed) -> dict:
     """The GUI thread's part of a background warm: the copies it will read and build on,
     taken here so the warm thread never touches the ones the page is using or the
-    collection's backend (see snapshot.py)."""
+    collection's backend (see snapshot.py). The database copy is attached by
+    attach_snapshot() once the short collection task has made it."""
     cfg = copy.deepcopy(cfg)
     view = None
     try:
@@ -244,10 +245,11 @@ def prepare_warm(did: int | None, highlight: bool, show_forest: bool, cfg: dict,
         i18n.set_override(language(cfg))
         i18n.page_strings()
         base = snapshot_remembered()
-        view = collection_snapshot.capture(mw.col)
+        source = mw.col
+        view = collection_snapshot.capture(source)
         return {
             "did": did, "highlight": highlight, "show_forest": show_forest,
-            "cfg": cfg, "changed": changed, "snapshot": view,
+            "cfg": cfg, "changed": changed, "snapshot": view, "source": source,
             "layers": {
                 "forest": {key: value for key, value in _forest_cache.items()},
                 "logs": {key: (owner, log_.clone() if log_ is not None else None)
@@ -264,8 +266,15 @@ def prepare_warm(did: int | None, highlight: bool, show_forest: bool, cfg: dict,
         raise
 
 
+def attach_snapshot(prepared: dict, db_path: str, directory: str) -> None:
+    """Attach the collection copy made by collection_snapshot.copy_to_temp() to a warm."""
+    collection_snapshot.attach_copy(prepared["snapshot"], db_path, directory)
+    prepared["source"] = None
+
+
 def discard_warm(prepared: dict) -> None:
     """Let go of a warm that was prepared but never started (a task that could not be queued)."""
+    prepared.pop("source", None)
     view = prepared.get("snapshot")
     if view is not None:
         view.close()
@@ -274,10 +283,12 @@ def discard_warm(prepared: dict) -> None:
 def run_warm(prepared: dict) -> dict:
     """The task thread's part of a background warm: work out the payload into the copies
     prepare_warm took, saving and changing nothing (_dry), and return the filled copies.
-    Collection reads go to the read-only snapshot taken on the GUI thread, never to Anki's
+    Collection reads go to the read-only copy attached to the snapshot, never to Anki's
     backend, so this task does not need Anki's collection executor."""
     view = prepared["snapshot"]
     try:
+        if view.db is None:
+            raise RuntimeError("warm snapshot has no database copy")
         start_warming(prepared["remembered"])
         _warm_layers.layers = prepared["layers"]
         with collection_snapshot.using(view):
