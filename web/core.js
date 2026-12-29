@@ -61,19 +61,24 @@ AF.mount = function (root, data, opts) {
   AF.panelWidth(root, data);
   AF.caption(root, data);
   AF.captionTips(root);
-  // the study calendar's room, kept from the start: drawn once the forest is, it would
-  // otherwise push the page down a moment after it appears (the caption first: its journal
-  // ends up in the calendar's footer, and a long one wraps there)
-  // (the heatmap first, Layout's Heatmap first: then the forest and its caption under it, the
-  // journal staying the panel's last line, in the caption)
+  // the study calendar's room, kept from the start: it draws straight away, without waiting
+  // for the forest's first build (which waits for an idle moment), and keeping its room
+  // from the start means drawing it never pushes the page down a moment after it appears
+  // (the caption first: its journal ends up in the calendar's footer, and a long one wraps
+  // there) (the heatmap first, Layout's Heatmap first: then the forest and its caption under
+  // it, the journal staying the panel's last line, in the caption)
   const calFirst = !!(data.calendar && data.layout && data.layout.first === 'heatmap');
   root.classList.toggle('af-cal-first', calFirst);
+  let calendarDrawn = false;
   if (data.calendar) {
     const cal = document.createElement('div'); cal.className = 'af-cal';
     if (calFirst) root.prepend(cal); else root.append(cal);
     AF.arrange(root, data);  // (placed before its room is measured: a side column is narrower)
     AF.calendarFit(cal, data.calendar, null, data.maxWidth, data.inAnki);  // (its own width, which sets its scale: measured at the panel's it kept too much)
     cal.style.minHeight = AF.calendarHeight(data.calendar, cal.clientWidth, root) + 'px';
+    // (drawn now with no scene: the calendar makes its own colours from the mood, as it does
+    // when the forest is switched off; a failed early draw is retried in build() below)
+    try { AF.calendar(root, data, null); calendarDrawn = true; } catch (e) { console.error('Memory Forest calendar', e); }
   } else AF.arrange(root, data);
   // (the canvas's room before its first build: the build waits for an idle moment, and an empty
   // canvas would otherwise grow the panel then, pushing the heatmap and Anki's lines down)
@@ -87,7 +92,7 @@ AF.mount = function (root, data, opts) {
   // with animations off the forest is one still moment: every redraw uses this time
   const stillAt = performance.now();
   const idle = window.requestIdleCallback || (cb => setTimeout(cb, IDLE_FALLBACK_MS));
-  let env = null, visible = true, running = false, asleep = true, refining = 0, calendarDrawn = false;
+  let env = null, visible = true, running = false, asleep = true, refining = 0;
   // zoomed in, the trees' sprites are kept between redraws (AF.spriteCache)
   const sprites = AF.spriteCache(), zoomOn = () => !!(root.afVisits && root.afVisits.on);
 
@@ -132,7 +137,8 @@ AF.mount = function (root, data, opts) {
     // anniversary trees, resolved once instead of scanned for on every frame
     env.glowing = (data.anniversaries || []).map(idx => env.placed.find(q => !q.it.pond && q.it.index === idx)).filter(Boolean);
     root.afEnv = env;  // for an animation laid over the forest (the asteroid's strike, web/events/asteroid.js)
-    // the study calendar under it (web/calendar/), once a mount: it draws with this scene's trees
+    // the study calendar under it (web/calendar/), if its early draw above failed: retry now
+    // that the scene's trees are ready
     if (data.calendar && !calendarDrawn) {
       calendarDrawn = true;
       try { AF.calendar(root, data, env); } catch (e) { console.error('Memory Forest calendar', e); }

@@ -411,6 +411,60 @@ class PanelCacheTests(CacheTestCase):
         self.assertEqual((shown(second.table)["deckId"], shown(second.table)["highlight"]), (10, True))
         self.assertFalse(os.path.exists(state.PANEL_PATH))
 
+    def test_a_deck_screen_opened_during_a_warm_waits_for_its_caches_instead_of_reading_again(self):
+        self.render_list()
+        add_card(3, 2)
+        # (a fresh process: the last session's main payload on disk, the caches empty)
+        panel_cache.forget()
+        payload_module._forest_cache.clear()
+        payload_module._logs.clear()
+        payload_module._answer_times.clear()
+        payload_module._finished_cache.clear()
+        payload_module._deep.clear()
+        payload_module.forget_remembered()
+        panel._shared.clear()
+        panel._warming.clear()
+        panel._warmed.clear()
+        reads, builds = [], []
+        read_all = payload_module.study_log.ReviewLog._read_all
+        build_forest = payload_module.forest_data.build_forest
+
+        def count_reads(log_, *args, **kwargs):
+            reads.append(1)
+            return read_all(log_, *args, **kwargs)
+
+        def count_builds(*args, **kwargs):
+            builds.append(1)
+            return build_forest(*args, **kwargs)
+
+        with mock.patch.object(payload_module.study_log.ReviewLog, "_read_all", count_reads), \
+                mock.patch.object(payload_module.forest_data, "build_forest", count_builds), \
+                mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            # (the main deck list's warm starts reading the cold caches)
+            self.assertEqual(self.render_list()["stats"]["trees"], 2)
+            self.assertEqual(len(self.runner.pending), 1)
+            # deck 10, then deck 20, then back to deck 10 while that warm is still running:
+            # none starts a second cold read; only the screen showing when it ends is warmed
+            mw.state = "overview"
+            for did in (10, 20, 10):
+                mw.col.decks.current_id = did
+                content = types.SimpleNamespace(table="")
+                panel.on_overview(None, content)
+                self.assertEqual(content.table, "")
+                self.assertEqual(len(self.runner.pending), 1)
+            self.finish_warm_tasks()  # (the main deck list's copy and warm)
+            self.assertEqual(len(self.runner.pending), 1)  # (deck 10's warm, from those caches)
+            self.assertEqual(made.call_count, 0)
+            self.finish_warm_tasks()  # (deck 10's copy and warm; no second cold read or build)
+            self.assertEqual(len(self.runner.pending), 0)
+            self.assertEqual(made.call_count, 1)  # (the redraw, cheaply from the warm caches)
+            self.assertTrue(self.overview_web.evaluated)
+            again = types.SimpleNamespace(table="")
+            panel.on_overview(None, again)
+            self.assertEqual(made.call_count, 1)
+            self.assertEqual(shown(again.table)["deckId"], 10)
+        self.assertEqual((len(reads), len(builds)), (1, 1))
+
     def test_a_dry_warm_leaves_state_news_and_collection_config_alone(self):
         # (the first draw normally makes news.json, saves state and logs today's scenery)
         self.assertFalse(os.path.exists(state.STATE_PATH))
