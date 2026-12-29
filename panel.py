@@ -13,12 +13,29 @@ import traceback
 from aqt import mw
 from aqt.qt import QShortcut
 
-from . import bars, i18n, onigiri, panel_cache, payload as payload_module, snapshot as collection_snapshot
+from . import bars, heatmap_look, i18n, onigiri, panel_cache, payload as payload_module, snapshot as collection_snapshot
 from .catalog import core_scripts, draft_scripts, scenery_files
 from .edition import language, manifest
 from .payload import payload
 from .scope import changes, day_cutoff, excluded_decks
-from .state import MODULE, _profile, calendar_on, config, log, shows_on_deck_list, shows_on_finished
+from .state import (
+    MAX_WIDTH_DEFAULT,
+    MAX_WIDTH_MAX,
+    MAX_WIDTH_MIN,
+    MODULE,
+    _profile,
+    calendar_fill,
+    calendar_on,
+    calendar_view,
+    calendar_width,
+    clamp_int,
+    config,
+    layout_first,
+    layout_key,
+    log,
+    shows_on_deck_list,
+    shows_on_finished,
+)
 
 WEB = f"/_addons/{MODULE}/web"
 WEB_DIR = os.path.join(os.path.dirname(__file__), "web")
@@ -286,16 +303,6 @@ def _warm_done(key: tuple, token: int, compat: str, data: str, future) -> None:
         log("could not redraw the forest after preparing it:\n" + traceback.format_exc())
 
 
-def _deck_placeholder(info: dict, cfg: dict, show_forest: bool) -> dict:
-    """The main deck list's cached payload, shaped for a deck screen while the deck's own warms:
-    stacked under the deck's counts (never the deck list's layout around it), without the
-    what's-new note or the year's recap."""
-    return dict(info,
-                layout=payload_module.layout(cfg, deck_screen=True),
-                deckId=None, deckName=None, highlight=False, litCount=None,
-                news=None, recap=None, showForest=show_forest)
-
-
 def _payload_for(did: int | None, highlight: bool, show_forest: bool, stale: bool) -> dict | None:
     """payload(), or the cached one for `stale` while a task thread works out the fresh one.
     None when a deck screen has no payload yet and one is being worked out in the background."""
@@ -318,14 +325,12 @@ def _payload_for(did: int | None, highlight: bool, show_forest: bool, stale: boo
     if entry is None:  # first time, or another profile/config/collection
         if did is not None and _warmed.get(args) != data:
             # A deck screen opens now, without building its forest on the GUI thread; while its
-            # own payload warms in the background, show the cached main payload straight away
-            # (the forest and heatmap are already there to draw) rather than leaving the page
-            # blank. The warm redraws it with the deck's own data when it is ready. (A deck
-            # screen with no task thread still builds below, as the deck list's first draw
-            # always has.)
+            # own payload warms in the background, show a neutral skeleton (see _panel_html)
+            # rather than the main forest and heatmap, which belong to the deck list. The warm
+            # redraws it with the deck's own data when it is ready. (A deck screen with no task
+            # thread still builds below, as the deck list's first draw always has.)
             if _schedule_warm(did, highlight, show_forest, cfg, compat, data, changed):
-                main = panel_cache.lookup((None, False, True), compat)
-                return _deck_placeholder(main["payload"], cfg, show_forest) if main is not None else None
+                return None
         info = payload(did, highlight, show_forest, _cfg=cfg, _changed=changed)
         _store_payload(args, compat, data, info)
         return info
@@ -384,12 +389,91 @@ def _panel_parts(did: int | None = None, highlight: bool = False, show_forest: b
     return root, data, srcs
 
 
+def _skeleton_calendar(cfg: dict, cal_width: str, forest_w: int) -> tuple[str, str]:
+    """The skeleton calendar's wrapper width and block height: close to what the study calendar
+    takes on a deck screen (web/calendar/size.js AF.calendarHeight), from the settings alone.
+    The history is not read for the skeleton: Streak view's earlier rows are left out (its last
+    row is kept) until the warm draws the real calendar."""
+    cell = 9 + (heatmap_look.tile_gap(cfg) or 1)  # (base.js TILE + GAP)
+    view = calendar_view(cfg)
+    bigger = calendar_fill(cfg) == "bigger"
+    width_of = (53 if view in ("by_year", "streak") else 54) * cell + 1
+    row_k = 14 + 7 * cell  # (monthsRoom + weeks, by k)
+    day_k = 1.25  # (DAY_K)
+    if cal_width == "fixed":
+        width_style = "width:680px;max-width:100%"
+        w = 680.0
+    elif cal_width == "forest":
+        width_style = "width:85%;max-width:100%"
+        w = 0.85 * forest_w
+    else:  # full: the panel takes the window's width, so the calendar's height follows it
+        width_style = "width:85%;max-width:100%"
+        w = None
+    if view == "timeline" and not bigger:
+        # (More months: Timeline keeps its days at DAY_K, so the row stays about the same height)
+        return width_style, f"height:{round(45 + row_k * day_k)}px"
+    if w is None:
+        if view == "timeline" or view == "by_year":
+            # (ten months / a year stretched over the width: height = 45px + row_k * width / W)
+            ratio = row_k / width_of * 100
+            return width_style, f"height:0;padding-bottom:calc({ratio:.2f}% + 45px)"
+        # (Streak's weeks per row follow the width, as Timeline's: one row about DAY_K tall)
+        return width_style, f"height:{round(45 + row_k * day_k)}px"
+    if view == "timeline":  # (Bigger days: ten months, fewer where ten would not stay crisp)
+        count = 10 if w / width_of >= 1.5 else max(3, int(10 * w / (width_of * 1.5)))
+        k = w / (width_of * count / 10)
+    elif view == "by_year":
+        k = w / width_of
+    else:  # streak
+        weeks = 53 if bigger else max(53, int((w / day_k - 1) / cell))
+        k = w / (1 + weeks * cell)
+    return width_style, f"height:{round(45 + row_k * k)}px"
+
+
+def _skeleton_html(root: str, show_forest: bool, show_calendar: bool, cfg: dict | None = None) -> str:
+    """A neutral placeholder for a deck screen while its first warm runs: the panel's space, in
+    blocks, sized from the settings (Forest width, heatmap Width, view and order) without the deck
+    list's forest and heatmap (which belong to another screen)."""
+    cfg = cfg if cfg is not None else config()
+    cal = bool(show_calendar) and calendar_on("decks", cfg)
+    forest_w = clamp_int(cfg.get("max_width"), MAX_WIDTH_DEFAULT, MAX_WIDTH_MIN, MAX_WIDTH_MAX)
+    cw = calendar_width(cfg) if cal else None
+    if cal and cw == "full":
+        max_w = "none"
+    else:
+        max_w = f"{max(forest_w, 680 if cw == 'fixed' else 0) + 24}px"  # (core.js AF.panelWidth: PANEL_PAD 24)
+    behind = layout_key(cfg) == "behind"
+    cal_first = bool(show_forest and cal and not behind and layout_first(cfg) == "heatmap")
+    cal_only = bool(cal and not show_forest and not behind)
+    classes = "af-panel af-skeleton" + (" af-cal-first" if cal_first else "") \
+        + (" af-skeleton-cal-only" if cal_only else "") + (" af-skeleton-empty" if behind and not cal else "")
+    blocks = []
+    if behind and show_forest:
+        blocks.append('<div class="af-skeleton-behind" aria-hidden="true"></div>')
+    if show_forest and not behind:
+        blocks.append('<div class="af-skeleton-forest"><div class="af-skeleton-block af-skeleton-scene"></div>'
+                      '<div class="af-skeleton-caption"></div></div>')
+    if cal:
+        width_style, height_style = _skeleton_calendar(cfg, cw, forest_w)
+        cal_html = (f'<div class="af-skeleton-cal-wrap" style="{width_style}">'
+                    f'<div class="af-skeleton-block af-skeleton-cal" style="{height_style}"></div></div>')
+        if cal_first:
+            blocks.insert(0, cal_html)
+        else:
+            blocks.append(cal_html)
+    return (
+        f'<link rel="stylesheet" href="{_url("forest.css")}">'
+        + f'<div id="{root}" class="{classes}" style="max-width:{max_w};--af-forest-w:{forest_w}px" aria-busy="true">'
+        + "".join(blocks) + '</div>'
+    )
+
+
 def _panel_html(did: int | None = None, highlight: bool = False, show_forest: bool = True,
                 show_calendar: bool = True, root: str = ROOT, share: bool = False,
                 stale: bool = False) -> str:
     parts = _panel_parts(did, highlight, show_forest, show_calendar, root, share, stale)
     if parts is None:
-        return ""
+        return _skeleton_html(root, show_forest, show_calendar, config())
     root, data, srcs = parts
     boot = _url(BOOT)
     return (

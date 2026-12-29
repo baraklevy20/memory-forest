@@ -399,7 +399,8 @@ class PanelCacheTests(CacheTestCase):
         with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
             first = types.SimpleNamespace(table="")
             panel.on_overview(None, first)
-            self.assertEqual(first.table, "")  # (the page opens at once; no forest built on the GUI thread)
+            self.assertIn("af-skeleton", first.table)  # (a neutral placeholder at once; no forest built on the GUI thread)
+            self.assertNotIn("-data", first.table)
             self.assertEqual(made.call_count, 0)
             self.assertEqual(len(self.runner.pending), 1)
             self.finish_warm_tasks()
@@ -444,14 +445,14 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(self.render_list()["stats"]["trees"], 2)
             self.assertEqual(len(self.runner.pending), 1)
             # deck 10 opens while that warm is still running: it starts its own copy and warm
-            # at once (not waiting for the whole main forest's calendar queries), drawing the
-            # cached main panel meanwhile
+            # at once (not waiting for the whole main forest's calendar queries), drawing a
+            # neutral skeleton meanwhile rather than the main forest's data
             mw.state = "overview"
             mw.col.decks.current_id = 10
             content = types.SimpleNamespace(table="")
             panel.on_overview(None, content)
-            self.assertNotEqual(content.table, "")
-            self.assertIsNone(shown(content.table)["deckId"])
+            self.assertIn("af-skeleton", content.table)
+            self.assertNotIn("-data", content.table)
             self.assertEqual(len(self.runner.pending), 2)
             # (the deck's warm finishes first, off its own copy, while the main warm is pending)
             deck_copy = self.runner.pending.pop(1)
@@ -476,7 +477,7 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(len(self.runner.pending), 0)
         self.assertEqual((len(reads), len(builds)), (2, 2))  # (one cold read for each warm)
 
-    def test_a_deck_screen_shows_the_cached_main_panel_while_it_warms_in_the_background(self):
+    def test_a_deck_screen_shows_a_neutral_skeleton_while_it_warms_in_the_background(self):
         mw.addonManager.config = dict(mw.addonManager.config, layout="one_beside")
         self.render_list()
         add_card(3, 2)
@@ -502,16 +503,45 @@ class PanelCacheTests(CacheTestCase):
             panel.on_overview(None, content)
             self.assertEqual(made.call_count, 0)  # (no deck build on the GUI thread)
             self.assertEqual(len(self.runner.pending), 1)  # (its own warm starts in the background)
-            data = shown(content.table)
-            self.assertIsNone(data["deckId"])  # (the main panel shown meanwhile)
-            self.assertTrue(data["calendar"])
-            self.assertEqual(data["layout"]["forest"], "below")  # (stacked on a deck screen, not around it)
-            self.assertEqual(data["layout"]["heatmap"], "below")
-            self.assertIsNone(data["news"])
-            self.assertIsNone(data["recap"])
+            self.assertIn('class="af-panel af-skeleton"', content.table)
+            self.assertNotIn("-data", content.table)  # (never the main panel's forest or heatmap)
+            self.assertEqual(content.table.count("af-skeleton-block"), 2)
+            self.assertIn("af-skeleton-scene", content.table)
+            self.assertIn("af-skeleton-cal", content.table)
             self.finish_warm_tasks()  # (deck 10's copy and warm)
             self.assertEqual(made.call_count, 1)
             self.assertTrue(self.overview_web.evaluated)
+            again = types.SimpleNamespace(table="")
+            panel.on_overview(None, again)
+            self.assertEqual(shown(again.table)["deckId"], 10)
+            self.assertTrue(shown(again.table)["highlight"])
+
+    def test_a_deck_skeleton_takes_the_panel_and_calendar_sizes_from_the_settings(self):
+        # (no collection reads: the panel width, forest 2:1, calendar width/height and order all
+        # come from the settings, as core.js AF.panelWidth and web/calendar/size.js lay them out)
+        html = panel._skeleton_html("r", True, True, {})
+        self.assertIn('class="af-panel af-skeleton"', html)
+        self.assertIn("max-width:824px;--af-forest-w:800px", html)  # (Forest width 800 + 24px padding)
+        self.assertIn("width:85%", html)
+        self.assertIn("height:150px", html)  # (Timeline, More months)
+        self.assertLess(html.index("af-skeleton-forest"), html.index("af-skeleton-cal-wrap"))
+        fixed = panel._skeleton_html("r", True, True, {"max_width": 600, "calendar_width": "fixed"})
+        self.assertIn("max-width:704px;--af-forest-w:600px", fixed)  # (Fixed 680 + padding)
+        self.assertIn("width:680px", fixed)
+        full = panel._skeleton_html("r", True, True, {"calendar_width": "full", "calendar": "by_year"})
+        self.assertIn("max-width:none", full)
+        self.assertIn("padding-bottom:calc(15.82% + 45px)", full)  # (By year stretches with the width)
+        heat_first = panel._skeleton_html("r", True, True, {"layout_first": "heatmap"})
+        self.assertIn("af-cal-first", heat_first)
+        self.assertLess(heat_first.index("af-skeleton-cal-wrap"), heat_first.index("af-skeleton-forest"))
+        cal_only = panel._skeleton_html("r", False, True, {})
+        self.assertIn("af-skeleton-cal-only", cal_only)
+        self.assertNotIn("af-skeleton-forest", cal_only)
+        no_cal = panel._skeleton_html("r", True, True, {"calendar_decks": False})
+        self.assertNotIn("af-skeleton-cal-wrap", no_cal)
+        behind = panel._skeleton_html("r", True, True, {"layout": "behind"})
+        self.assertIn("af-skeleton-behind", behind)
+        self.assertNotIn("af-skeleton-forest", behind)
 
     def test_a_dry_warm_leaves_state_news_and_collection_config_alone(self):
         # (the first draw normally makes news.json, saves state and logs today's scenery)
