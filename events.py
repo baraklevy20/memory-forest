@@ -101,6 +101,9 @@ LOOKBACK_DAYS = 3660
 # keeps only what differs from the level's own (`nature_custom`), so a level picked is that level
 # again; nothing of it is remembered beyond the config: it all reads the days you studied afresh.
 MARKS = ("crows", "grass", "tumbleweeds")
+# a level's own boxes, not marks: (the level it belongs to, its own value). Merciless's craters can be
+# left undrawn: the asteroid still strikes and the forest still starts again, only no scar is left
+LEVEL_BOXES = {"craters": ("merciless", True)}
 # key: (the level it belongs to, or None for every level's, its own value, lowest, highest)
 NUMBERS = {
     "strike_after": ("merciless", 1, 1, 14),       # days missed in a row before the asteroid strikes
@@ -113,6 +116,7 @@ NUMBERS = {
 def own_rules(level: str) -> dict:
     """What a level is, as Customize shows it: its marks and its numbers."""
     out = {m: not calm(level) for m in MARKS}
+    out.update({key: own for key, (_level, own) in LEVEL_BOXES.items()})
     out.update({key: own for key, (_level, own, _lo, _hi) in NUMBERS.items()})
     return out
 
@@ -127,6 +131,9 @@ def custom_values(level: str, raw) -> dict:
     for key, value in raw.items():
         if key in MARKS:
             if isinstance(value, bool) and value != own[key]:
+                out[key] = value
+        elif key in LEVEL_BOXES:
+            if LEVEL_BOXES[key][0] == level and isinstance(value, bool) and value != own[key]:
                 out[key] = value
         elif key in NUMBERS:
             belongs, _own, lo, hi = NUMBERS[key]

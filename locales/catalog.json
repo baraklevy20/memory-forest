@@ -4247,6 +4247,12 @@
    "settings/nature_page.py"
   ]
  },
+ "settings.nature.leave_a_crater": {
+  "web": false,
+  "where": [
+   "settings/nature_page.py"
+  ]
+ },
  "settings.nature.n_days": {
   "web": false,
   "where": [

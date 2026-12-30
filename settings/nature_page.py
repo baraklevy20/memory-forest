@@ -4,7 +4,8 @@ the scenery's Customize does on the Scenery tab (SETTINGS_GUIDELINES.md).
 
 Each of the bad habits' marks (crows, tall grass, tumbleweeds) is a box, with its numbers under it;
 the level's own cost of a missed day (Wild's fire, Merciless's asteroid) has its numbers and no box:
-picking another level is how to change it. The config keeps only what differs from the level
+picking another level is how to change it (Merciless's crater has a box of its own: it can go undrawn,
+the forest still starts again). The config keeps only what differs from the level
 (`nature_custom`, events.custom_values), and picking a level starts again from its own."""
 
 from __future__ import annotations
@@ -47,6 +48,16 @@ SHORT_WORDS = N_("settings.nature.under_your_minimum")
 SHORT_NOTE = N_("settings.nature.it_comes_closer_until_you_reach")
 GRASS_TIP = N_("settings.nature.grass_only_when_new_cards_plant")  # (why it is greyed out by the other rules)
 COST_ROWS = {"peaceful": (), "wild": ("fire_from", "fire_heal"), "merciless": ("strike_after",)}
+# the level's own boxes under its numbers (events.LEVEL_BOXES), each its label: no hint, as under the
+# asteroid's row it says what stays (it still strikes), and the page has no room to spare
+COST_BOXES = {"merciless": {"craters": N_("settings.nature.leave_a_crater")}}
+
+
+def _cost_keys(level: str) -> list:
+    """What a level's own section holds: its numbers and its boxes (none for a mark)."""
+    return list(COST_ROWS.get(level, ())) + list(COST_BOXES.get(level, {}))
+
+
 THUMB_W, THUMB_H = 48, 24  # a small copy of the level's tile (150 x 75)
 INDENT = 26  # points: a mark's rows under its box, past the box itself
 ROW_GAP, COLUMN_GAP, GROUP_GAP = 6, 8, 10
@@ -129,6 +140,13 @@ class NaturePage(QWidget):
                 widgets.append(self._hint(tx(PONDS_NOTE)))
             for key in COST_ROWS[lv]:
                 widgets += self._number(key)
+            for key, label in COST_BOXES.get(lv, {}).items():
+                box = QCheckBox(tx(label))
+                box.toggled.connect(lambda _on: self._changed and self._changed())
+                self.boxes[key] = box
+                self.grid.addWidget(box, self._row, 1, 1, 4)
+                self._row += 1
+                widgets.append(box)
             self.rows[lv] = widgets
         for mark in events.MARKS:
             box = QCheckBox(tx(MARK_LABELS[mark]))
@@ -281,7 +299,7 @@ class NaturePage(QWidget):
     def reset(self, key: str) -> None:
         """Put a row back as the level has it: a mark's box and its numbers, or the level's cost."""
         keys = [key] if key in self.boxes else []
-        keys += ["grass_after"] if key == "grass" else list(COST_ROWS.get(key, ()))
+        keys += ["grass_after"] if key == "grass" else _cost_keys(key)
         self.set_custom({k: v for k, v in self.custom().items() if k not in keys})
         if self._changed:
             self._changed()
@@ -320,7 +338,7 @@ class NaturePage(QWidget):
         self.boxes["grass"].setToolTip("" if self.by_new else tx(GRASS_TIP))
         for key, reset in self.resets.items():
             changed = [key] if key in custom else []
-            changed += [k for k in (["grass_after"] if key == "grass" else COST_ROWS.get(key, ())) if k in custom]
+            changed += [k for k in (["grass_after"] if key == "grass" else _cost_keys(key)) if k in custom]
             reset.setVisible(bool(changed))
         still = self.stills.get(self.level)
         if isinstance(still, QPixmap) and not still.isNull():

@@ -1076,6 +1076,25 @@ class NatureCustomizeTests(QtCase):
         self.assertEqual(f.nature_link.text(), "Customize your own mix, from Merciless ›")
         done_saves(self, d, {"nature": "merciless", "nature_custom": {"tumbleweeds": False}})
 
+    def test_the_users_merciless_without_craters(self):
+        d, page = self.open_page()
+        box = page.boxes["craters"]
+        self.assertTrue(box.isVisible() and box.isChecked())
+        box.click()
+        Q.settle()
+        self.assertTrue(page.resets["merciless"].isVisible())  # (the asteroid's row: the crater is its own)
+        Q.let_save()
+        self.assertEqual(Q.current()["nature_custom"], {"craters": False})
+        page.resets["merciless"].click()
+        Q.settle()
+        self.assertTrue(box.isChecked())
+        self.assertEqual(page.custom(), {})
+        box.click()
+        d.forest.nature.buttons["wild"].click()
+        Q.settle()
+        self.assertFalse(box.isVisible())  # (Wild has no crater to leave out)
+        self.assertEqual(page.custom(), {})
+
     def test_a_number_saves_and_the_level_says_it(self):
         d, page = self.open_page()
         spin = page.spins["strike_after"]
@@ -1117,7 +1136,7 @@ class NatureCustomizeTests(QtCase):
         custom = {"tumbleweeds": False, "crows": False, "strike_after": 3, "grass_after": 14}
         d = self.open_dialog({"nature": "merciless", "nature_custom": custom})
         page = d.forest.nature_page
-        self.assertEqual({k: b.isChecked() for k, b in page.boxes.items()}, {"crows": False, "grass": True, "tumbleweeds": False})
+        self.assertEqual({k: b.isChecked() for k, b in page.boxes.items()}, {"crows": False, "grass": True, "tumbleweeds": False, "craters": True})
         self.assertEqual((page.spins["strike_after"].value(), page.spins["grass_after"].value()), (3, 14))
         self.assertEqual(d.forest.nature_link.text(), "Customize your own mix, from Merciless ›")
         done_saves(self, d, {"nature": "merciless", "nature_custom": custom})

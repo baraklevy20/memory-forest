@@ -3753,6 +3753,10 @@
   "text": "הוא מחכה בשמיים כאזהרה, ומתקרב בכל יום שמפספסים. הגעה למינימום מרחיקה אותו.",
   "en": "It waits in the sky as a warning, closer each day you miss. Reaching your minimum turns it back."
  },
+ "settings.nature.leave_a_crater": {
+  "text": "להשאיר מכתש",
+  "en": "Leave a crater"
+ },
  "settings.nature.n_days": {
   "text": {
    "one": "יום",

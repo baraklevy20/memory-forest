@@ -3619,6 +3619,10 @@
   "text": "Er wartet als Warnung am Himmel und kommt mit jedem verpassten Tag näher. Dein Minimum zu erreichen schickt ihn zurück.",
   "en": "It waits in the sky as a warning, closer each day you miss. Reaching your minimum turns it back."
  },
+ "settings.nature.leave_a_crater": {
+  "text": "Krater hinterlassen",
+  "en": "Leave a crater"
+ },
  "settings.nature.n_days": {
   "text": {
    "one": "Tag",

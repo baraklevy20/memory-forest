@@ -66,6 +66,19 @@ class NatureTests(unittest.TestCase):
                          "An asteroid took your forest of 21 trees. A new one grows from here.")
         self.assertFalse({"strike_days", "stakes_since"} & set(state.load_state()))  # nothing of it remembered
 
+    def test_customize_can_leave_the_crater_out_and_the_strike_still_takes_the_forest(self):
+        studied_every_day_but_the_break(nature="merciless")
+        self.assertFalse(payload.payload()["cratersHidden"])
+        mw.addonManager.config["nature_custom"] = {"craters": False}
+        try:
+            p = payload.payload()
+            self.assertTrue(p["cratersHidden"])
+            self.assertEqual((len(p["craters"]), p["strike"]["lost"], p["stats"]["trees"]), (1, 21, 2))  # (the page draws none)
+            mw.addonManager.config["nature"] = "wild"  # (Merciless's own box: the other levels ignore it)
+            self.assertFalse(payload.payload()["cratersHidden"])
+        finally:
+            mw.addonManager.config["nature_custom"] = {}
+
     def test_changing_the_setting_changes_it_back_and_forth(self):
         studied_every_day_but_the_break(nature="merciless")
         self.assertEqual(payload.payload()["stats"]["trees"], 2)

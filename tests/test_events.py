@@ -392,6 +392,12 @@ class CustomizeTests(unittest.TestCase):
         self.assertEqual(events.custom_values("peaceful", raw), {"crows": True})
         self.assertEqual(events.custom_values("merciless", [1]), {})
         self.assertEqual(events.custom_values("merciless", {"strike_after": True}), {})  # (a bool is no number)
+        # Merciless's craters are its own to leave out: no other level keeps it, and on is its own
+        self.assertEqual(events.custom_values("merciless", {"craters": False}), {"craters": False})
+        self.assertEqual(events.custom_values("merciless", {"craters": True}), {})
+        self.assertEqual(events.custom_values("wild", {"craters": False}), {})
+        self.assertEqual(events.custom_values("merciless", {"craters": 0}), {})
+        self.assertFalse(events.rules("merciless", {"craters": False})["craters"])
         r = events.rules("merciless", raw)
         self.assertEqual((r["tumbleweeds"], r["crows"], r["grass"], r["strike_after"], r["fire_from"]), (False, True, True, 3, 3))
         self.assertEqual(events.rules("peaceful"), dict(events.own_rules("peaceful"), crows=False, grass=False, tumbleweeds=False))

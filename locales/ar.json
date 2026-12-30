@@ -4155,6 +4155,10 @@
   "text": "ينتظر في السماء تحذيرًا، ويقترب مع كل يوم تفوّته. وبلوغ الحد الأدنى يُبعده.",
   "en": "It waits in the sky as a warning, closer each day you miss. Reaching your minimum turns it back."
  },
+ "settings.nature.leave_a_crater": {
+  "text": "ترك فوهة",
+  "en": "Leave a crater"
+ },
  "settings.nature.n_days": {
   "text": {
    "zero": "يوم",

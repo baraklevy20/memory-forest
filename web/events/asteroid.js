@@ -231,10 +231,11 @@ function playStrike (root, data, done) {
 };
 
 AF.events.add('asteroid', {
-  busy: env => !env.still && (Boolean(env.data.doom) || (env.data.craters || []).some(c => c.ago < CRATER_FRESH)),
-  /* the ground: the craters */
+  busy: env => !env.still && (Boolean(env.data.doom) || (!env.data.cratersHidden && (env.data.craters || []).some(c => c.ago < CRATER_FRESH))),
+  /* the ground: the craters (none drawn while Customize leaves them out: the strike still was) */
   ground(env, lg) {
     env.craterBoxes = [];
+    if (env.data.cratersHidden) return;
     for (const c of env.data.craters || []) {
       const s = spot(c, env);
       if (!s) continue;
@@ -261,7 +262,7 @@ AF.events.add('asteroid', {
   },
   /* in front of it: a fresh crater still smokes */
   front(g, env, t) {
-    if (!env.still) for (const c of env.data.craters || []) {
+    if (!env.still && !env.data.cratersHidden) for (const c of env.data.craters || []) {
       if (c.ago >= CRATER_FRESH) continue;
       const s = spot(c, env), f = Math.floor(t * 12);
       if (s) AF.scaledAt(g, s.k, s.x, s.y, () => { for (let i = 0; i < 9; i++) if (noise(i, f) < 0.75) px(g, s.x - 2 + Math.round(Math.sin(f * 0.25 + i) * 2 + i * 0.4), s.y - 3 - i * 2, `rgba(90,80,74,${(0.6 - i * 0.06).toFixed(2)})`); });
@@ -289,7 +290,7 @@ AF.events.add('asteroid', {
         ((data.strikeAfter || 1) > 1  // (after the days Customize gave it: one, unless changed)
           ? data.shortDays ? AF.tn('event.asteroid.n_trees_lost_after_n_days_under', s.lost, { n: s.lost, days: data.strikeAfter }) : AF.tn('event.asteroid.n_trees_lost_after_n_days', s.lost, { n: s.lost, days: data.strikeAfter })
           : data.shortDays ? AF.tn('event.asteroid.n_trees_lost_after_a_day_under', s.lost, { n: s.lost }) : AF.tn('event.asteroid.n_trees_lost_after_a_day', s.lost, { n: s.lost }))
-        + (again ? ' ' + AF.t('event.asteroid.its_crater_can_play_it_again') : animate ? '' : data.animations === 'system'
+        + (again ? data.cratersHidden ? '' : ' ' + AF.t('event.asteroid.its_crater_can_play_it_again') : animate ? '' : data.animations === 'system'
           ? ' ' + AF.t('event.asteroid.your_system_asks_for_less_motion')
           : ' ' + AF.t('event.asteroid.turn_on_animations_in_the_forest')),
       again ? root => root.afReplay() : undefined]);

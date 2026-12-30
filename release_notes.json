@@ -2,6 +2,12 @@
   "_comment": "Every version's release notes, newest first: the one place they are written. dev/notes.py makes the AnkiWeb page's What's new from them (npm run notes), dev/release.py the GitHub release's, and the add-on reads them for the About tab and for what an update announces. See release_notes.py for what an item can hold. One short sentence each.",
   "versions": [
     {
+      "version": "1.11.0",
+      "improved": [
+        "On Merciless, the asteroid can leave no crater behind (Forest tab, Nature, Customize)."
+      ]
+    },
+    {
       "version": "1.10.0",
       "new": [
         {

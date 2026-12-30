@@ -351,7 +351,8 @@ def apply(forest: dict, cfg: dict, test: bool, changed=None, did: int | None = N
     days = forest.get("review_days") or set()
     dids = deck_ids(did, excluded_decks(cfg)) if did is not None and not test else None
     extras = {"nature": level, "craters": [], "strike": None, "doom": None, "fire": None,
-              "strikeAfter": rules["strike_after"], "shortDays": False}
+              "strikeAfter": rules["strike_after"], "shortDays": False,
+              "cratersHidden": level == "merciless" and not rules["craters"]}
     reviewing = days
     if not test:
         # Nature goes by every deck you study, whichever the forest leaves out

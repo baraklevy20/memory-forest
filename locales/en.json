@@ -1028,6 +1028,7 @@
  "settings.nature.grass_only_when_new_cards_plant": "The grass grows only while learning new cards is what plants a tree (Planting).",
  "settings.nature.it_comes_closer_each_day_you": "It waits in the sky as a warning, closer each day you miss. A review turns it back.",
  "settings.nature.it_comes_closer_until_you_reach": "It waits in the sky as a warning, closer each day you miss. Reaching your minimum turns it back.",
+ "settings.nature.leave_a_crater": "Leave a crater",
  "settings.nature.n_days": {
   "one": "day",
   "other": "days"

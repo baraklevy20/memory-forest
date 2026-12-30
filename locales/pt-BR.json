@@ -3619,6 +3619,10 @@
   "text": "Ele espera no céu como aviso, mais perto a cada dia perdido. Atingir seu mínimo o afasta.",
   "en": "It waits in the sky as a warning, closer each day you miss. Reaching your minimum turns it back."
  },
+ "settings.nature.leave_a_crater": {
+  "text": "Deixar uma cratera",
+  "en": "Leave a crater"
+ },
  "settings.nature.n_days": {
   "text": {
    "one": "dia",

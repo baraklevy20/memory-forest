@@ -3485,6 +3485,10 @@
   "text": "它在空中等待，以示警告，每错过一天就更近一些。达到最低学习量就能让它远离。",
   "en": "It waits in the sky as a warning, closer each day you miss. Reaching your minimum turns it back."
  },
+ "settings.nature.leave_a_crater": {
+  "text": "留下陨石坑",
+  "en": "Leave a crater"
+ },
  "settings.nature.n_days": {
   "text": {
    "other": "天"

@@ -400,6 +400,23 @@ test("nature's customize: the fire's words and tooltip read its own forest's day
   assert.match(said({ strike, strikeAfter: 3 }), /21 trees lost after 3 days without reviews/);
 });
 
+test("asteroid: Customize's craters off draws none, and the caption plays the strike without one", () => {
+  const AF = page({ pycmd: () => {} }).AnkiForest;
+  const craters = [{ ago: 2, lost: 21, streak: 9 }], strike = { date: '2026-09-18', lost: 21, news: true, seen: 'x' };
+  // nothing drawn on the ground (a drawing would need a real canvas), nothing to point at, no smoke to animate
+  const env = { data: { craters, strike, cratersHidden: true }, still: false, placed: [] };
+  AF.events.run('ground', env, {});
+  assert.deepEqual(plain(env.craterBoxes), []);
+  assert.ok(!AF.events.first('busy', env));
+  assert.equal(AF.events.first('pick', env, env.data, 0, 0, true), null);
+  // the strike is still news, and its caption still plays it again: only the crater isn't offered
+  const [text, tip, click] = AF.events.collect('caption', env.data, true)[0];
+  assert.match(text, /Asteroid struck/);
+  assert.doesNotMatch(tip, /crater/i);
+  assert.equal(typeof click, 'function');
+  assert.match(AF.events.collect('caption', { craters, strike }, true)[0][1], /Its crater can play it again too/);
+});
+
 test('asteroid: on its way, it says when it strikes and how many days are missed', () => {
   const AF = page().AnkiForest;
   const item = doom => plain(AF.events.collect('caption', { doom }, true)[0]);
