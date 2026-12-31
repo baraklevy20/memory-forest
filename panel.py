@@ -3,6 +3,8 @@ loads, and redrawing it in place when anything changes."""
 
 from __future__ import annotations
 
+import datetime as _dt
+import inspect
 import json
 import os
 import time
@@ -11,12 +13,29 @@ import traceback
 from aqt import mw
 from aqt.qt import QShortcut
 
-from . import bars, onigiri
+from . import bars, heatmap_look, i18n, onigiri, panel_cache, payload as payload_module, snapshot as collection_snapshot
 from .catalog import core_scripts, draft_scripts, scenery_files
-from .edition import manifest
+from .edition import language, manifest
 from .payload import payload
-from .scope import excluded_decks
-from .state import MODULE, calendar_on, config, log, shows_on_deck_list, shows_on_finished
+from .scope import changes, day_cutoff, excluded_decks
+from .state import (
+    MAX_WIDTH_DEFAULT,
+    MAX_WIDTH_MAX,
+    MAX_WIDTH_MIN,
+    MODULE,
+    _profile,
+    calendar_fill,
+    calendar_on,
+    calendar_view,
+    calendar_width,
+    clamp_int,
+    config,
+    layout_first,
+    layout_key,
+    log,
+    shows_on_deck_list,
+    shows_on_finished,
+)
 
 WEB = f"/_addons/{MODULE}/web"
 WEB_DIR = os.path.join(os.path.dirname(__file__), "web")
@@ -72,15 +91,311 @@ _shared: dict = {}
 SHARE_S = 2.0
 
 
-def _info(did: int | None, highlight: bool, show_forest: bool, share: bool) -> dict:
-    """payload(); with `share`, the other tile drawn in the same pass takes what this one worked out."""
+# background warm: the copies being worked out, by (deck id, highlight, show forest), and the
+# data key each was last worked out for (payload.generation(), the study data, day and cutoff)
+_warming: dict = {}
+_warmed: dict = {}
+_warm_counter = 0
+_WARMED_KEPT = 16
+_VERSION = manifest().get("human_version") or manifest().get("version")
+
+
+def _clock() -> str:
+    """The hour a payload was drawn in: the scenery follows the time of day, so a payload
+    from an earlier hour is stale even when the study data has not moved."""
+    return _dt.datetime.now().strftime("%Y-%m-%d %H")
+
+
+def _collection_identity(col) -> dict:
+    """What makes the collection the one a payload was drawn from: stable across ordinary
+    startups, different when the collection file is replaced (a backup restored or a .colpkg
+    imported over the same path) or its creation time changes."""
+    path = getattr(col, "path", None) or id(col)
+    file_id = None
+    if isinstance(path, (str, os.PathLike)):
+        try:
+            info = os.stat(path)
+            file_id = [info.st_dev, info.st_ino]
+        except OSError:  # (a test collection without a file, say)
+            pass
+    try:
+        created = getattr(col, "crt", None)
+    except Exception:
+        created = None
+    return {"path": path, "file": file_id, "created": created}
+
+
+def _panel_keys(cfg: dict, col, changed) -> tuple[str, str, str]:
+    """(compat, data, fresh): `compat` says a cached payload is for this profile, collection,
+    config and language; `data` also says it was worked out from the current study data, day
+    and cutoff; `fresh` adds the hour it was drawn in. `changed` is scope.changes(), read by
+    the caller so a render reads it once."""
+    compat = panel_cache.stamp({
+        "schema": panel_cache.SCHEMA,
+        "module": MODULE,
+        "version": _VERSION,
+        "profile": _profile(),
+        "collection": _collection_identity(col),
+        "config": cfg,
+        "language": language(cfg) or i18n.anki_lang(),
+    })
+    data = panel_cache.stamp({
+        "compat": compat,
+        "generation": payload_module.generation(),
+        "changed": changed,
+        "cutoff": day_cutoff(col),
+        "today": _dt.date.today().isoformat(),
+    })
+    fresh = panel_cache.stamp({"data": data, "hour": _clock()})
+    return compat, data, fresh
+
+
+def _store_payload(args: tuple, compat: str, data: str, info: dict) -> None:
+    """Keep a payload worked out just now for the next drawing of this panel; the main deck
+    list's full payload also goes to panel.json and a deck screen's to panel_decks.json for
+    the next session."""
+    fresh = panel_cache.stamp({"data": data, "hour": _clock()})
+    persist = "main" if args == (None, False, True) else ("deck" if args[0] is not None else False)
+    panel_cache.save(args, compat, fresh, info, persist=persist)
+    _warmed.pop(args, None)  # (it was just worked out in full: no need to do it again)
+
+
+def _schedule_warm(did: int | None, highlight: bool, show_forest: bool, cfg: dict,
+                   compat: str, data: str, changed) -> bool:
+    """Read the collection afresh and work out the payload into copies on a task thread.
+    Returns whether a task is now running (or already was for this data); False when it could
+    not start, so the caller builds synchronously instead. The database is copied in a short
+    collection task first (Anki's own connection is exclusively locked), then the heavy warm
+    runs off the collection executor against that copy."""
+    global _warm_counter
+    key = (did, bool(highlight), bool(show_forest))
+    current = _warming.get(key)
+    if current is not None and current["compat"] == compat and current["data"] == data:
+        return True
+    # (a different screen's warm is not waited for: opening a deck while the deck list is
+    # still reading a cold cache starts the deck's own warm at once, off its own copy, so the
+    # deck does not wait behind the whole main forest's calendar queries)
+    _warm_counter += 1
+    token = _warm_counter
+    try:
+        prepared = payload_module.prepare_warm(did, key[1], key[2], cfg, changed)
+    except Exception:
+        log("could not prepare the forest in the background:\n" + traceback.format_exc())
+        return False
+    _warming[key] = {"token": token, "compat": compat, "data": data}
+
+    def copy_task():
+        return collection_snapshot.copy_to_temp(prepared["source"])
+
+    def copy_done(future) -> None:
+        now = _warming.get(key)
+        if now is None or now["token"] != token:
+            try:
+                directory, _path = future.result()
+            except Exception:
+                return
+            collection_snapshot.cleanup_copy(directory)
+            return
+        try:
+            directory, db_path = future.result()
+        except Exception:
+            _warming.pop(key, None)
+            payload_module.discard_warm(prepared)
+            log("could not copy the collection for the forest in the background:\n" + traceback.format_exc())
+            return
+        try:
+            payload_module.attach_snapshot(prepared, db_path, directory)
+        except Exception:
+            _warming.pop(key, None)
+            payload_module.discard_warm(prepared)
+            log("could not open the collection copy for the forest in the background:\n" + traceback.format_exc())
+            return
+
+        def task():
+            return payload_module.run_warm(prepared)
+
+        def done(finished) -> None:
+            _warm_done(key, token, compat, data, finished)
+
+        try:
+            # (Anki's collection executor is single-worker: the heavy warm reads its own copy
+            # and runs off it, so it never blocks the first deck click behind it.)
+            extra = ({"uses_collection": False}
+                     if "uses_collection" in inspect.signature(mw.taskman.run_in_background).parameters else {})
+            mw.taskman.run_in_background(task, done, **extra)
+        except Exception:
+            _warming.pop(key, None)
+            payload_module.discard_warm(prepared)
+            log("could not start preparing the forest in the background:\n" + traceback.format_exc())
+
+    try:
+        mw.taskman.run_in_background(copy_task, copy_done)
+    except Exception:
+        _warming.pop(key, None)
+        payload_module.discard_warm(prepared)
+        log("could not start copying the collection for the forest in the background:\n" + traceback.format_exc())
+        return False
+    return True
+
+
+def _showing(key: tuple) -> bool:
+    """Whether the panel `key` (deck id, highlight, show forest) belongs to the screen showing."""
+    try:
+        if key[0] is None:
+            return mw.state == "deckBrowser"
+        if mw.state == "overview":
+            current_deck = mw.col.decks.current()
+            return bool(current_deck and current_deck.get("id") == key[0])
+    except Exception:
+        pass
+    return False
+
+
+def _warm_done(key: tuple, token: int, compat: str, data: str, future) -> None:
+    """A background warm finished on the GUI thread: take up its caches if the collection,
+    config, day and study data are still the ones it read for, then redraw the panel if it
+    is showing. A clock-tick change (the hour) does not reject it: only the study data does."""
+    current = _warming.get(key)
+    if current is None or current["token"] != token:
+        return  # superseded by a newer warm
+    try:
+        warmed = future.result()
+    except Exception:
+        _warming.pop(key, None)
+        log("could not prepare the forest in the background:\n" + traceback.format_exc())
+        return
+    if mw.col is None:
+        _warming.pop(key, None)
+        return
+    try:
+        cfg = payload_module.effective_config()
+        i18n.set_override(language(cfg))
+        changed = changes()
+        if changed is None:  # (cannot tell what the collection holds: never take the warm)
+            _warming.pop(key, None)
+            return
+        compat_now, data_now, _fresh = _panel_keys(cfg, mw.col, changed)
+    except Exception:
+        _warming.pop(key, None)
+        log("could not check the forest prepared in the background:\n" + traceback.format_exc())
+        return
+    if compat_now != compat or data_now != data:
+        _warming.pop(key, None)  # the study data (or config, profile or day) moved on meanwhile
+        _warmed.pop(key, None)
+        if _showing(key):  # (still showing it: work out the current data instead)
+            try:
+                _schedule_warm(key[0], key[1], key[2], cfg, compat_now, data_now, changed)
+            except Exception:
+                log("could not prepare the forest in the background:\n" + traceback.format_exc())
+        return
+    try:
+        payload_module.take_warm(warmed)
+    except Exception:
+        _warming.pop(key, None)
+        log("could not take up the forest prepared in the background:\n" + traceback.format_exc())
+        return
+    _warmed[key] = data
+    while len(_warmed) > _WARMED_KEPT:
+        _warmed.pop(next(iter(_warmed)))
+    _warming.pop(key, None)
+    try:
+        if _showing(key):
+            refresh()
+    except Exception:
+        log("could not redraw the forest after preparing it:\n" + traceback.format_exc())
+
+
+def prewarm_current_deck(*_args) -> None:
+    """Start the landing screen's warm when a profile opens, in the background: the main
+    deck list's forest when Anki opens on the deck browser (sharing the deck list's own
+    warm), or the current deck screen's warm otherwise, without reading the collection on
+    the GUI thread or waiting for another screen's warm."""
+    try:
+        if mw.col is None:
+            return
+        if mw.state == "deckBrowser":
+            shows = _main_panel()
+            if shows is None:
+                return
+            did, highlight, show_forest = None, False, shows[0]
+        else:
+            deck = mw.col.decks.current()
+            if not deck:
+                return
+            shows = _deck_panel(deck)
+            if shows is None:
+                return
+            did, highlight, show_forest = shows
+        cfg = payload_module.effective_config()
+        changed = changes()
+        if changed is None:
+            return
+        compat, data, _fresh = _panel_keys(cfg, mw.col, changed)
+        key = (did, bool(highlight), bool(show_forest))
+        if _warmed.get(key) == data:
+            return
+        _schedule_warm(did, highlight, show_forest, cfg, compat, data, changed)
+    except Exception:
+        log("could not prepare the deck forest at startup:\n" + traceback.format_exc())
+
+
+def _payload_for(did: int | None, highlight: bool, show_forest: bool, stale: bool) -> dict | None:
+    """payload(), or the cached one for `stale` while a task thread works out the fresh one.
+    None when a deck screen has no payload yet and one is being worked out in the background."""
+    highlight, show_forest = bool(highlight), bool(show_forest)
+    cfg = payload_module.effective_config()
+    i18n.set_override(language(cfg))
+    col = mw.col
+    if col is None:
+        return payload(did, highlight, show_forest)
+    args = (did, highlight, show_forest)
+    changed = changes()
+    if changed is None:  # (the collection cannot say: never keep an answer that may be stale)
+        return payload(did, highlight, show_forest, _cfg=cfg, _changed=None)
+    compat, data, fresh = _panel_keys(cfg, col, changed)
+    if not stale:  # an explicit redraw (refresh): work it out now, as it always did
+        info = payload(did, highlight, show_forest, _cfg=cfg, _changed=changed)
+        _store_payload(args, compat, data, info)
+        return info
+    entry = panel_cache.lookup(args, compat)
+    if entry is None:  # first time, or another profile/config/collection
+        if did is not None and _warmed.get(args) != data:
+            # A deck screen opens now, without building its forest on the GUI thread; while its
+            # own payload warms in the background, show a neutral skeleton (see _panel_html)
+            # rather than the main forest and heatmap, which belong to the deck list. The warm
+            # redraws it with the deck's own data when it is ready. (A deck screen with no task
+            # thread still builds below, as the deck list's first draw always has.)
+            if _schedule_warm(did, highlight, show_forest, cfg, compat, data, changed):
+                return None
+        info = payload(did, highlight, show_forest, _cfg=cfg, _changed=changed)
+        _store_payload(args, compat, data, info)
+        return info
+    if entry.get("fresh") == fresh and not entry.get("from_disk"):
+        return entry["payload"]
+    if _warmed.get(args) == data:  # its collection reads are already warm: work it out now, cheaply
+        info = payload(did, highlight, show_forest, _cfg=cfg, _changed=changed)
+        _store_payload(args, compat, data, info)
+        return info
+    if _schedule_warm(did, highlight, show_forest, cfg, compat, data, changed):
+        return entry["payload"]
+    info = payload(did, highlight, show_forest, _cfg=cfg, _changed=changed)  # (no task thread: build now)
+    _store_payload(args, compat, data, info)
+    return info
+
+
+def _info(did: int | None, highlight: bool, show_forest: bool, share: bool, stale: bool = False) -> dict | None:
+    """payload(); with `share`, the other tile drawn in the same pass takes what this one worked out.
+    With `stale`, the panel can be drawn from the last payload at once while a task thread works
+    out the fresh one (see _payload_for). None when the panel is waiting for a first warm."""
     kept = _shared.pop((did, highlight), None)
     if kept and time.monotonic() - kept[0] < SHARE_S:
         info = kept[1]
     else:
-        info = payload(did, highlight, show_forest or share)
-        if share:
+        info = _payload_for(did, highlight, show_forest or share, stale)
+        if info is not None and share:
             _shared[(did, highlight)] = (time.monotonic(), info)
+    if info is None:
+        return None
     # (as payload() has it for the heatmap alone: no forest, and no what's-new note on it; and, with the
     # forest in the tile beside it, no way into the year's recap either: the forest's corner has its card,
     # and a second link here stayed after the card was answered, and opened a second dialog over the first)
@@ -88,10 +403,15 @@ def _info(did: int | None, highlight: bool, show_forest: bool, share: bool) -> d
 
 
 def _panel_parts(did: int | None = None, highlight: bool = False, show_forest: bool = True,
-                 show_calendar: bool = True, root: str = ROOT, share: bool = False) -> tuple:
+                 show_calendar: bool = True, root: str = ROOT, share: bool = False,
+                 stale: bool = False) -> tuple | None:
     """(element id, data as JSON, scripts before the boot script) for one forest panel; without
-    its study calendar when that has a tile of its own (_split); `share`, _info."""
-    info = _info(did, highlight, show_forest, share)
+    its study calendar when that has a tile of its own (_split); `share`, _info; `stale`, use
+    the cached payload first (the render hooks) rather than working out a fresh one now.
+    None when a deck screen's first warm is still running."""
+    info = _info(did, highlight, show_forest, share, stale)
+    if info is None:
+        return None
     if not show_calendar:
         info = dict(info, calendar=None)
     mood = info["mood"]
@@ -105,9 +425,92 @@ def _panel_parts(did: int | None = None, highlight: bool = False, show_forest: b
     return root, data, srcs
 
 
+def _skeleton_calendar(cfg: dict, cal_width: str, forest_w: int) -> tuple[str, str]:
+    """The skeleton calendar's wrapper width and block height: close to what the study calendar
+    takes on a deck screen (web/calendar/size.js AF.calendarHeight), from the settings alone.
+    The history is not read for the skeleton: Streak view's earlier rows are left out (its last
+    row is kept) until the warm draws the real calendar."""
+    cell = 9 + (heatmap_look.tile_gap(cfg) or 1)  # (base.js TILE + GAP)
+    view = calendar_view(cfg)
+    bigger = calendar_fill(cfg) == "bigger"
+    width_of = (53 if view in ("by_year", "streak") else 54) * cell + 1
+    row_k = 14 + 7 * cell  # (monthsRoom + weeks, by k)
+    day_k = 1.25  # (DAY_K)
+    if cal_width == "fixed":
+        width_style = "width:680px;max-width:100%"
+        w = 680.0
+    elif cal_width == "forest":
+        width_style = "width:85%;max-width:100%"
+        w = 0.85 * forest_w
+    else:  # full: the panel takes the window's width, so the calendar's height follows it
+        width_style = "width:85%;max-width:100%"
+        w = None
+    if view == "timeline" and not bigger:
+        # (More months: Timeline keeps its days at DAY_K, so the row stays about the same height)
+        return width_style, f"height:{round(45 + row_k * day_k)}px"
+    if w is None:
+        if view == "timeline" or view == "by_year":
+            # (ten months / a year stretched over the width: height = 45px + row_k * width / W)
+            ratio = row_k / width_of * 100
+            return width_style, f"height:0;padding-bottom:calc({ratio:.2f}% + 45px)"
+        # (Streak's weeks per row follow the width, as Timeline's: one row about DAY_K tall)
+        return width_style, f"height:{round(45 + row_k * day_k)}px"
+    if view == "timeline":  # (Bigger days: ten months, fewer where ten would not stay crisp)
+        count = 10 if w / width_of >= 1.5 else max(3, int(10 * w / (width_of * 1.5)))
+        k = w / (width_of * count / 10)
+    elif view == "by_year":
+        k = w / width_of
+    else:  # streak
+        weeks = 53 if bigger else max(53, int((w / day_k - 1) / cell))
+        k = w / (1 + weeks * cell)
+    return width_style, f"height:{round(45 + row_k * k)}px"
+
+
+def _skeleton_html(root: str, show_forest: bool, show_calendar: bool, cfg: dict | None = None) -> str:
+    """A neutral placeholder for a deck screen while its first warm runs: the panel's space, in
+    blocks, sized from the settings (Forest width, heatmap Width, view and order) without the deck
+    list's forest and heatmap (which belong to another screen)."""
+    cfg = cfg if cfg is not None else config()
+    cal = bool(show_calendar) and calendar_on("decks", cfg)
+    forest_w = clamp_int(cfg.get("max_width"), MAX_WIDTH_DEFAULT, MAX_WIDTH_MIN, MAX_WIDTH_MAX)
+    cw = calendar_width(cfg) if cal else None
+    if cal and cw == "full":
+        max_w = "none"
+    else:
+        max_w = f"{max(forest_w, 680 if cw == 'fixed' else 0) + 24}px"  # (core.js AF.panelWidth: PANEL_PAD 24)
+    behind = layout_key(cfg) == "behind"
+    cal_first = bool(show_forest and cal and not behind and layout_first(cfg) == "heatmap")
+    cal_only = bool(cal and not show_forest and not behind)
+    classes = "af-panel af-skeleton" + (" af-cal-first" if cal_first else "") \
+        + (" af-skeleton-cal-only" if cal_only else "") + (" af-skeleton-empty" if behind and not cal else "")
+    blocks = []
+    if behind and show_forest:
+        blocks.append('<div class="af-skeleton-behind" aria-hidden="true"></div>')
+    if show_forest and not behind:
+        blocks.append('<div class="af-skeleton-forest"><div class="af-skeleton-block af-skeleton-scene"></div>'
+                      '<div class="af-skeleton-caption"></div></div>')
+    if cal:
+        width_style, height_style = _skeleton_calendar(cfg, cw, forest_w)
+        cal_html = (f'<div class="af-skeleton-cal-wrap" style="{width_style}">'
+                    f'<div class="af-skeleton-block af-skeleton-cal" style="{height_style}"></div></div>')
+        if cal_first:
+            blocks.insert(0, cal_html)
+        else:
+            blocks.append(cal_html)
+    return (
+        f'<link rel="stylesheet" href="{_url("forest.css")}">'
+        + f'<div id="{root}" class="{classes}" style="max-width:{max_w};--af-forest-w:{forest_w}px" aria-busy="true">'
+        + "".join(blocks) + '</div>'
+    )
+
+
 def _panel_html(did: int | None = None, highlight: bool = False, show_forest: bool = True,
-                show_calendar: bool = True, root: str = ROOT, share: bool = False) -> str:
-    root, data, srcs = _panel_parts(did, highlight, show_forest, show_calendar, root, share)
+                show_calendar: bool = True, root: str = ROOT, share: bool = False,
+                stale: bool = False) -> str:
+    parts = _panel_parts(did, highlight, show_forest, show_calendar, root, share, stale)
+    if parts is None:
+        return _skeleton_html(root, show_forest, show_calendar, config())
+    root, data, srcs = parts
     boot = _url(BOOT)
     return (
         f'<link rel="stylesheet" href="{_url("forest.css")}">'
@@ -133,7 +536,7 @@ def on_deck_browser(deck_browser, content) -> None:
     try:
         # content.tree renders inside a <table>, so a block there would be hoisted above
         # the decks; the start of the stats section sits directly below the deck list.
-        content.stats = _panel_html(show_forest=shows[0], show_calendar=not split, share=_both_tiles(shows)) + content.stats
+        content.stats = _panel_html(show_forest=shows[0], show_calendar=not split, share=_both_tiles(shows), stale=True) + content.stats
     except Exception:
         log("could not render the forest:\n" + traceback.format_exc())
 
@@ -148,7 +551,7 @@ def on_deck_browser_calendar(deck_browser, content) -> None:
     if shows is None or not shows[1]:
         return
     try:
-        content.stats = _panel_html(show_forest=False, root=CALENDAR_ROOT, share=_both_tiles(shows)) + content.stats
+        content.stats = _panel_html(show_forest=False, root=CALENDAR_ROOT, share=_both_tiles(shows), stale=True) + content.stats
     except Exception:
         log("could not render the study calendar:\n" + traceback.format_exc())
 
@@ -191,7 +594,7 @@ def on_overview(overview, content) -> None:
         shows = _deck_panel(mw.col.decks.current())
         if shows is None:
             return
-        content.table += _panel_html(*shows)
+        content.table += _panel_html(*shows, stale=True)
     except Exception:
         log("could not render the deck forest:\n" + traceback.format_exc())
 
@@ -215,7 +618,10 @@ def on_page_loaded(web) -> None:
         if shows is None:  # (and no forest behind it: Anki's own bars, bars.py)
             bars.tint([])
             return
-        root, data, srcs = _panel_parts(*shows)
+        parts = _panel_parts(*shows, stale=True)
+        if parts is None:
+            return  # (the first warm will redraw this page)
+        root, data, srcs = parts
     except Exception:
         log("could not render the finished deck's forest:\n" + traceback.format_exc())
         return
@@ -331,10 +737,14 @@ def _swap_tiles(web, shows: tuple) -> None:
 def _swap_or_reload(web, reload, did: int | None = None, highlight: bool = False, show_forest: bool = True,
                     show_calendar: bool = True, root: str = ROOT, share: bool = False) -> None:
     try:
-        root, data, srcs = _panel_parts(did, highlight, show_forest, show_calendar, root, share)
+        parts = _panel_parts(did, highlight, show_forest, show_calendar, root, share)
     except Exception:
         log("could not rebuild the forest:\n" + traceback.format_exc())
         return
+    if parts is None:
+        reload()
+        return
+    root, data, srcs = parts
     # through the panel itself: another copy of the add-on on the page has a swap of its own
     js = (f"(function () {{ const r = document.getElementById({json.dumps(root)}); "
           f"return r && r.afSwap ? r.afSwap({data}, {json.dumps(srcs)}) : false; }})()")

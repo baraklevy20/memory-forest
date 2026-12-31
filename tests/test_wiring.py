@@ -97,6 +97,7 @@ class RegistrationTests(unittest.TestCase):
             # the caches cleared before the phone's forest is written from them
             "sync_did_finish": [events_state.sync_finished, payload.after_sync, phone.after_sync],
             "collection_did_load": [payload.collection_loaded],
+            "profile_did_open": [panel.prewarm_current_deck],
             # (only an open settings dialog goes on these)
             "theme_did_change": [],
             "browser_did_search": [], "browser_did_fetch_row": [], "browser_will_search": [],
@@ -202,6 +203,7 @@ class HooksCalledTests(unittest.TestCase):
         self.assertEqual(content.tree, "<table></table>")
 
     def test_a_deck_screen_s_render_hook_adds_the_panel_under_its_table(self):
+        panel._panel_parts(10, True, True)  # (a warm deck payload: the first draw warms it in the background)
         content = types.SimpleNamespace(table="<table></table>")
         hooks.overview_will_render_content(object(), content)
         self.assertTrue(content.table.startswith("<table></table>"))
@@ -210,6 +212,7 @@ class HooksCalledTests(unittest.TestCase):
     def test_a_panel_that_fails_to_build_leaves_the_page_as_anki_made_it(self):
         logged = []
         with mock.patch.object(panel, "payload", side_effect=RuntimeError("no forest")), \
+                mock.patch.object(panel, "_schedule_warm", return_value=False), \
                 mock.patch.object(panel, "log", logged.append):
             content = types.SimpleNamespace(stats="<p>stats</p>", table="<t>")
             hooks.deck_browser_will_render_content(object(), content)

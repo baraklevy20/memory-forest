@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import sqlite3
+from array import array
 import time
 import unittest
 
@@ -275,6 +277,53 @@ class AnswerTimeTests(unittest.TestCase):
         self.assertEqual(times.read(db, CUTOFF, None), {1: 4.0, 0: 8.0})
         db.con.execute("delete from revlog where id = ?", (ms(0, 9),))
         self.assertEqual(times.read(db, CUTOFF, None), {1: 4.0})
+
+    def test_answer_times_fall_back_when_sqlite_has_no_ordered_aggregates(self):
+        db = a_db()
+        for i, took in enumerate((1000, 9000, 3000, 5000)):
+            review(db, ms(2) + i, 1, took=took)
+        for i, took in enumerate((2000, 60000, 4000)):
+            review(db, ms(1) + i, 1, took=took)
+
+        class OldSQLite:
+            def __init__(self, inner):
+                self.inner = inner
+
+            def all(self, sql, *args):
+                if "group_concat(time order by time)" in sql:
+                    raise sqlite3.OperationalError('near "order": syntax error')
+                return self.inner.all(sql, *args)
+
+        self.assertEqual(study_log.load_day_answer_time(OldSQLite(db), CUTOFF, None), {2: 4.0, 1: 4.0})
+
+
+class CloneTests(unittest.TestCase):
+    """The caches a background warm carries on from are copies, never the ones in use."""
+
+    def test_review_log_clone_is_independent(self):
+        log = study_log.ReviewLog()
+        log.key, log.newest, log.reads_cards = ("k",), 5, True
+        log.first_last, log.day_reviews, log.day_time = {1: (1, 2)}, {0: 1}, {0: 500}
+        log.day_cards = {0: array("q", [1])}
+        other = log.clone()
+        other.first_last[1] = (9, 9)
+        other.day_reviews[0] = 9
+        other.day_time[0] = 9
+        other.day_cards[0].append(2)
+        other.key, other.newest = ("other",), 9
+        self.assertEqual((log.key, log.newest, log.reads_cards), (("k",), 5, True))
+        self.assertEqual((log.first_last, log.day_reviews, log.day_time), ({1: (1, 2)}, {0: 1}, {0: 500}))
+        self.assertEqual(log.day_cards[0].tolist(), [1])
+        self.assertEqual(other.day_cards[0].tolist(), [1, 2])
+
+    def test_answer_times_clone_is_independent(self):
+        times = study_log.AnswerTimes()
+        times.key, times.newest, times.days = ("k",), 5, {0: 4.0}
+        other = times.clone()
+        other.days[0] = 9.0
+        other.newest = 9
+        self.assertEqual((times.days, times.newest), ({0: 4.0}, 5))
+        self.assertEqual((other.days, other.newest), ({0: 9.0}, 9))
 
 
 class DeletedCardTests(unittest.TestCase):

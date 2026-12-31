@@ -172,6 +172,16 @@ class ReviewLog:
         # arrays, 8 bytes a card, as a big collection has most of a million
         self.day_cards: dict = {}
 
+    def clone(self) -> "ReviewLog":
+        """A copy, for a background read to carry on from without touching this one."""
+        other = ReviewLog()
+        other.key, other.newest, other.reads_cards = self.key, self.newest, self.reads_cards
+        other.first_last = dict(self.first_last)
+        other.day_reviews = dict(self.day_reviews)
+        other.day_time = dict(self.day_time)
+        other.day_cards = {d: array("q", cards) for d, cards in self.day_cards.items()}
+        return other
+
     def read(self, db, day_cutoff: int, only: str, since_ms: int, cards: bool = False) -> tuple:
         """(first_last, day_reviews, day_time) as load_rows has always counted them: `only` is
         _filters' condition on the review log, `since_ms` when the forest begins. With `cards`,
@@ -317,29 +327,62 @@ def _due_levels(db, day_cutoff: int, only: str):
     """(the oldest day, the days studied, and for each day as days ago the change in how many cards
     are due from it: summed from today back, how many are due on each) - see load_free_days - or
     None with no review log."""
-    day, spans = _spans(day_cutoff, only)
-    oldest = db.all(f"select max({day}) from revlog where id < ? and not {PREVIEW}{only}", day_cutoff * 1000)[0][0]
-    if oldest is None:
+    day = f"(({int(day_cutoff)} - 1 - id / 1000) / {DAY_SECS})"
+    # (the days go down as the ids go up: the oldest is the first row, not a scan of them all)
+    first = db.all(f"select {day} from revlog where id < ? and not {PREVIEW}{only} order by id asc limit 1",
+                   day_cutoff * 1000)
+    if not first:
         return None
+    oldest = first[0][0]
     studied = {d for (d,) in db.all(f"select distinct {day} from revlog where {ANSWERED} and id < ?{only}",
                                     day_cutoff * 1000)}
     # due from due_on back to the day after the next answer, or (its last answer) to today while
-    # the card is in learning or review: each span's ends, summed into each day's count
-    # (the last answer of a card suspended, buried or deleted since: -1 here, its end worked out
-    # below from the days studied)
-    ranges = (f"select min(due_on, {oldest}) as older, case when next is not null then next + 1 "
-              f"when cid in (select id from cards where queue in (1, 2, 3)) then 0 else -1 end as newer from ({spans}) "
-              "where due_on is not null")
+    # the card is in learning or review: each span's ends, summed into each day's count. Walked
+    # in id order, a card's next answer is just the next row it has (no window sort of the log).
     due = [0] * (oldest + 2)
     after = sorted(studied)  # (days ago, the most recent first)
-    for older, newer, n in db.all(f"select older, newer, count() from ({ranges}) where older >= max(newer, 0) group by 1, 2"):
-        if newer < 0:  # due until the first day studied on or after its due day
-            at = bisect.bisect_right(after, older)  # (the first day studied on or after it)
-            newer = after[at - 1] + 1 if at else 0
-            if newer > older:
-                continue
-        due[newer] += n
-        due[older + 1] -= n
+    active = {cid for (cid,) in db.all("select id from cards where queue in (1, 2, 3)")}
+    last = {}  # cid -> the due day its last answer set (None for a reset to new)
+    base = int(day_cutoff) - 1
+    for cid, rid, ivl in db.all(
+            f"select cid, id, ivl from revlog not indexed where id < ? and not {PREVIEW}{only} order by id",
+            day_cutoff * 1000):
+        sec = base - rid // 1000
+        d = sec // DAY_SECS
+        prev = last.get(cid)
+        if prev is not None:  # (its next answer is this one: due until the day before it)
+            older = prev if prev < oldest else oldest
+            newer = d + 1
+            if older >= newer:
+                due[newer] += 1
+                due[older + 1] -= 1
+        if ivl is None:
+            due_on = None
+        elif ivl > 0:
+            due_on = d - ivl
+        elif ivl < 0:  # (a learning step, in seconds: the database truncates toward zero)
+            num = sec + ivl
+            due_on = num // DAY_SECS if num >= 0 else -((-num) // DAY_SECS)
+        else:  # (a reset to new sets no due day)
+            due_on = None
+        last[cid] = due_on
+    for cid, due_on in last.items():
+        if due_on is None:
+            continue
+        older = due_on if due_on < oldest else oldest
+        if older < 0:
+            continue
+        if cid in active:  # (still in learning or review: due on to today)
+            due[0] += 1
+            due[older + 1] -= 1
+            continue
+        # (suspended, buried or deleted since: due until the first day studied on or after it)
+        at = bisect.bisect_right(after, older)
+        newer = after[at - 1] + 1 if at else 0
+        if newer > older:
+            continue
+        due[newer] += 1
+        due[older + 1] -= 1
     return oldest, studied, due
 
 
@@ -393,9 +436,32 @@ def load_deleted_cards(db, day_cutoff: int, excluded: Iterable | None = None, sk
     which the study calendar counts, but the browser a day's click opens can only list cards that
     still exist. (A deck's own count reads only the cards it holds now: no deleted ones.)"""
     _in_decks, only = _filters(None, excluded, skip)
-    return {day: (gone, cards) for day, gone, cards in db.all(
-        f"select (? - 1 - id / 1000) / {DAY_SECS}, count(distinct case when cid not in (select id from cards) then cid end) as gone, "
-        f"count(distinct cid) from revlog where {ANSWERED} and id < ?{only} group by 1 having gone > 0",
+    existing = {str(cid) for (cid,) in db.all("select id from cards")}
+    out = {}
+    # (one line of card ids a day rather than the database counting distinct cids against the
+    # cards table for every review: about twice as fast on a big log)
+    for day, cids in db.all(
+            f"select (? - 1 - id / 1000) / {DAY_SECS} as ago, group_concat(distinct cid) "
+            f"from revlog where {ANSWERED} and id < ?{only} group by ago",
+            day_cutoff, day_cutoff * 1000):
+        seen = set(cids.split(","))
+        gone = len(seen - existing)
+        if gone:
+            out[day] = (gone, len(seen))
+    return out
+
+
+def load_day_counts(db, day_cutoff: int, dids: list | None, excluded: Iterable | None = None,
+                    since: int | None = None, skip: Iterable | None = None) -> dict:
+    """{days ago: (reviews, seconds)} for the cards of the `dids` decks (a deck and its subdecks;
+    None for the whole collection) but the `excluded` decks and the `skip` cards, from `since`
+    (epoch seconds; None for all of them), counted as load_rows counts them: the study calendar's
+    days and how long they took, in one read of the log."""
+    _in_decks, only = _filters(dids, excluded, skip)
+    since_part = f" and id >= {int(since) * 1000}" if since else ""
+    return {ago: (n, ms // 1000) for ago, n, ms in db.all(
+        f"select (? - 1 - id / 1000) / {DAY_SECS}, count(), sum(time) from revlog "
+        f"where {ANSWERED} and id < ?{only}{since_part} group by 1",
         day_cutoff, day_cutoff * 1000)}
 
 
@@ -461,13 +527,32 @@ def load_day_answer_time(db, day_cutoff: int, dids: list | None, excluded: Itera
     excluded. The database takes each day's median: a big collection has hundreds of thousands."""
     _in_decks, only = _filters(dids, excluded, skip)
     since = f" and id >= {int(since_ms)}" if since_ms else ""
-    answers = (f"select (? - 1 - id / 1000) / {DAY_SECS} as ago, time from revlog "
-               f"where {ANSWERED} and id < ?{only}{since}")
-    ranked = (f"select ago, time, row_number() over (partition by ago order by time) as r, "
-              f"count() over (partition by ago) as n from ({answers})")
-    return {ago: ms / 1000 for ago, ms in db.all(
-        f"select ago, avg(time) from ({ranked}) where r in ((n + 1) / 2, (n + 2) / 2) group by ago",
-        day_cutoff, day_cutoff * 1000)}
+    day = f"(({int(day_cutoff)} - 1 - id / 1000) / {DAY_SECS})"
+    where = f"{ANSWERED} and id < ?{only}{since}"
+    try:
+        # (SQLite 3.44 and later can sort each day's times in the aggregate itself: one row a
+        # day, no window sort over the whole log)
+        rows = db.all(
+            f"select {day} as ago, group_concat(time order by time) from revlog where {where} group by ago",
+            day_cutoff * 1000)
+    except Exception:
+        # (older SQLite has no ordered aggregate: read the times and take the middle two here)
+        by_day = {}
+        for ago, took in db.all(f"select {day} as ago, time from revlog where {where}",
+                                day_cutoff * 1000):
+            by_day.setdefault(ago, []).append(took)
+        out = {}
+        for ago, times in by_day.items():
+            times.sort()
+            n = len(times)
+            out[ago] = (times[(n - 1) // 2] + times[n // 2]) / 2000
+        return out
+    out = {}
+    for ago, times in rows:
+        parts = times.split(",")
+        n = len(parts)
+        out[ago] = (int(parts[(n - 1) // 2]) + int(parts[n // 2])) / 2000
+    return out
 
 
 class AnswerTimes:
@@ -481,6 +566,12 @@ class AnswerTimes:
         self.key = None
         self.newest = 0
         self.days: dict = {}
+
+    def clone(self) -> "AnswerTimes":
+        """A copy, for a background read to carry on from without touching this one."""
+        other = AnswerTimes()
+        other.key, other.newest, other.days = self.key, self.newest, dict(self.days)
+        return other
 
     def read(self, db, day_cutoff: int, dids: list | None, excluded: Iterable | None = None,
              skip: Iterable | None = None, cards=None) -> dict:
@@ -552,21 +643,34 @@ def load_cured_cards(db, day_cutoff: int, days: int, excluded: Iterable | None =
         f"and r.lastIvl < {CURED_IVL} and r.id >= ?)", since_ms)
 
 
-def load_deck_days(db, day_cutoff: int, dids: list, suspended: bool = False, skip: Iterable | None = None) -> set:
+def load_deck_days(db, day_cutoff: int, dids: list, suspended: bool = False, skip: Iterable | None = None,
+                   first_last: dict | None = None) -> set:
     """The `ago` values of the trees a deck would grow, without building its forest.
 
     Deck screens only need to know which of the main forest's trees hold this deck's
     cards, and that is one query instead of the whole pipeline. The `skip` cards hold none.
-    """
+    With `first_last` (each card's first and last review, as ReviewLog keeps them), the day each
+    card was first studied comes from there instead of a review-log query per card."""
+    if not dids:
+        return set()
     ids = ",".join(str(int(d)) for d in dids)
     not_skipped, _only = _filters(None, None, skip)
-    rows = db.all(
-        "select distinct (? - 1 - coalesce((select min(r.id) from revlog r "
-        f"where r.cid = c.id and {TREE_ANSWER_R}), c.id) / 1000) / {DAY_SECS} "
-        f"from cards c where c.type != 0{'' if suspended else ' and c.queue != -1'} and (c.did in ({ids}) or c.odid in ({ids})){not_skipped}",
-        day_cutoff,
-    )
-    return {int(row[0]) for row in rows if row[0] is not None and row[0] >= 0}
+    where = (f"from cards c where c.type != 0{'' if suspended else ' and c.queue != -1'} "
+             f"and (c.did in ({ids}) or c.odid in ({ids})){not_skipped}")
+    if first_last is None:
+        rows = db.all(
+            "select distinct (? - 1 - coalesce((select min(r.id) from revlog r "
+            f"where r.cid = c.id and {TREE_ANSWER_R}), c.id) / 1000) / {DAY_SECS} "
+            f"{where}", day_cutoff)
+        return {int(row[0]) for row in rows if row[0] is not None and row[0] >= 0}
+    out = set()
+    for (cid,) in db.all(f"select c.id {where}"):
+        found = first_last.get(cid)
+        first = found[0] if found is not None else cid
+        ago = (day_cutoff - 1 - first // 1000) // DAY_SECS
+        if ago >= 0:
+            out.add(ago)
+    return out
 
 
 ANSWERED_R = f"r.ease > 0 and r.type in {STUDY_TYPES}"

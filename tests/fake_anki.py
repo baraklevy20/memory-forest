@@ -41,7 +41,8 @@ class DB:
     """Anki's mw.col.db, over SQLite: .all() and .scalar()."""
 
     def __init__(self):
-        self.con = sqlite3.connect(":memory:")
+        # (background warming tests may read it from their task thread, as Anki's own DB does)
+        self.con = sqlite3.connect(":memory:", check_same_thread=False)
         # Also close collections created directly by tests, or kept until shutdown.
         self.close = weakref.finalize(self, self.con.close)
         self.con.executescript("""
@@ -242,7 +243,7 @@ FILTER_HOOKS = ("webview_did_receive_js_message",)
 hooks = types.SimpleNamespace(**{name: (_FilterHook() if name in FILTER_HOOKS else _Hook()) for name in (
     "deck_browser_will_render_content", "overview_will_render_content", "reviewer_did_answer_card",
     "webview_did_receive_js_message", "webview_did_inject_style_into_page", "deck_browser_will_show_options_menu",
-    "sync_will_start", "sync_did_finish", "collection_did_load", "state_did_change", "theme_did_change", "webview_will_set_content",
+    "sync_will_start", "sync_did_finish", "collection_did_load", "profile_did_open", "state_did_change", "theme_did_change", "webview_will_set_content",
     # added to, and taken off again, only while the browser is open on a heatmap day (actions, answer_column)
     "browser_did_search", "browser_did_fetch_row", "browser_will_search")})
 
@@ -272,7 +273,7 @@ def _load():
     pkg = importlib.util.module_from_spec(spec)
     sys.modules[PACKAGE] = pkg
     spec.loader.exec_module(pkg)
-    for name in ("state", "payload", "panel", "actions", "planting", "live_weather", "events_state", "news", "settings"):
+    for name in ("state", "payload", "panel", "panel_cache", "actions", "planting", "live_weather", "events_state", "news", "settings"):
         setattr(pkg, name, importlib.import_module(f"{PACKAGE}.{name}"))
     return pkg
 
@@ -282,6 +283,9 @@ addon = _load()
 _tmp = tempfile.mkdtemp(prefix="memory-forest-test-")
 atexit.register(shutil.rmtree, _tmp, True)  # (one a run, gone after it)
 addon.state.STATE_PATH = os.path.join(_tmp, "state.json")
+# the deck list's last payload too
+addon.state.PANEL_PATH = os.path.join(_tmp, "panel.json")
+addon.state.PANEL_DECKS_PATH = os.path.join(_tmp, "panel_decks.json")
 # the seasonal record too: never the real user_files, and fresh for every test
 addon.seasons.SEASON_PATH = os.path.join(_tmp, "season.json")
 addon.news.NEWS_PATH = os.path.join(_tmp, "news.json")  # what's new, seen or not
@@ -310,10 +314,20 @@ def reset(cards=(), config=None, current_deck: int = 10, leeches=()):
         mw.col.db.con.execute("insert into notes (id, tags) values (?, ?)", (cid, " leech " if cid in leeches else ""))
     mw.addonManager.config = dict(config or {})
     addon.payload._forest_cache.clear()
+    addon.payload._logs.clear()
+    addon.payload._answer_times.clear()
+    addon.payload._finished_cache.clear()
+    addon.payload._deep.clear()
+    addon.payload.forget_remembered()
+    addon.panel_cache.forget()
+    addon.panel._shared.clear()
+    addon.panel._warming.clear()
+    addon.panel._warmed.clear()
     addon.planting._planted_today = None
     addon.news._fresh_at_start = None  # (as the add-on loaded: asked of state.json instead)
     browser.searches.clear()
     tooltips.clear()
-    for path in (addon.state.STATE_PATH, addon.seasons.SEASON_PATH, addon.news.NEWS_PATH):
+    for path in (addon.state.STATE_PATH, addon.seasons.SEASON_PATH, addon.news.NEWS_PATH,
+                 addon.state.PANEL_PATH, addon.state.PANEL_DECKS_PATH):
         if os.path.exists(path):
             os.remove(path)

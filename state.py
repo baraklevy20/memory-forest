@@ -5,14 +5,42 @@ from __future__ import annotations
 
 import datetime as _dt
 import os
+import threading
 
 from aqt import mw
 
 from .store import load_json, save_json
 
 ADDON_DIR = os.path.dirname(__file__)
-USER_FILES = os.path.join(ADDON_DIR, "user_files")
+ADDON_USER_FILES = os.path.join(ADDON_DIR, "user_files")
+
+
+def _fallback_user_files() -> str | None:
+    """Where the add-on's JSON files go when its own user_files folder is read-only (as under
+    Nix): a folder under Anki's base folder, shared by every profile like the add-on's one."""
+    base = getattr(getattr(mw, "pm", None), "base", None)
+    return os.path.join(base, "memory-forest") if base else None
+
+
+def _user_files(primary: str, fallback: str | None) -> str:
+    """`primary` if it can be written to, otherwise `fallback` if that can be made writable."""
+    if os.access(primary, os.W_OK) or (not os.path.exists(primary) and os.access(os.path.dirname(primary), os.W_OK)):
+        return primary
+    if fallback:
+        try:
+            os.makedirs(fallback, exist_ok=True)
+        except OSError:
+            pass
+        else:
+            if os.access(fallback, os.W_OK):
+                return fallback
+    return primary
+
+
+USER_FILES = _user_files(ADDON_USER_FILES, _fallback_user_files())
 STATE_PATH = os.path.join(USER_FILES, "state.json")
+PANEL_PATH = os.path.join(USER_FILES, "panel.json")  # the deck list's last payload, for a quick first draw
+PANEL_DECKS_PATH = os.path.join(USER_FILES, "panel_decks.json")  # recent deck screens' payloads too
 MODULE = mw.addonManager.addonFromModule(__name__)
 
 # The numbers a config can hold, however it was edited; the settings dialog offers the same ranges.
@@ -53,10 +81,12 @@ def config() -> dict:
 
 
 def storage_writable() -> bool:
-    """Whether the add-on can keep anything. Under Nix its folder, user_files and all, is in the
-    read-only store, and Anki warns instead of saving the config: there what changes on its own
-    (a holiday's scenery) is applied in memory on each build, never saved."""
-    return os.access(USER_FILES if os.path.isdir(USER_FILES) else ADDON_DIR, os.W_OK)
+    """Whether the add-on's own folder can be written to (so Anki can save its config). Under
+    Nix the add-on folder, user_files and all, is in the read-only store, and Anki warns instead
+    of saving the config: there what changes on its own (a holiday's scenery) is applied in
+    memory on each build, never saved. Its own JSON files live in USER_FILES, which may be the
+    writable fallback folder when the add-on's user_files is read-only."""
+    return os.access(ADDON_USER_FILES if os.path.isdir(ADDON_USER_FILES) else ADDON_DIR, os.W_OK)
 
 
 def save_config(cfg: dict) -> None:
@@ -105,6 +135,8 @@ def load_state() -> dict:
 
 
 def save_state(state: dict) -> None:
+    if warming():
+        return
     try:
         whole = load_json(STATE_PATH)
         whole[_profile()] = state
@@ -120,16 +152,57 @@ _remembered: dict = {}
 def remembered(name: str, key, work):
     """work(), or the answer it gave last time for `name` if `key` is the same (and not None:
     then it is worked out afresh). One answer is kept per name."""
-    hit = _remembered.get(name)
+    layer = getattr(_warming, "remembered", None)
+    kept = _remembered if layer is None else layer
+    hit = kept.get(name)
     if key is not None and hit and hit[0] == key:
         return hit[1]
     answer = work()
-    _remembered[name] = (key, answer)
+    kept[name] = (key, answer)
     return answer
 
 
 def forget_remembered() -> None:
     _remembered.clear()
+
+
+# what a background warm (payload.prepare_warm/run_warm) is doing on this thread: reading for the caches the
+# page's payload draws from, into copies of its own, without writing anything
+_warming = threading.local()
+
+
+def warming() -> bool:
+    """Whether this thread is a background warm: nothing is saved, shown or changed."""
+    return bool(getattr(_warming, "active", False))
+
+
+def start_warming(remembered: dict) -> dict:
+    """Keep what `remembered` works out on this thread in `remembered` (one it is given), and
+    leave the state file alone; returns that store."""
+    _warming.active = True
+    _warming.remembered = remembered
+    return remembered
+
+
+def stop_warming() -> None:
+    _warming.active = False
+    _warming.remembered = None
+
+
+def snapshot_remembered() -> dict:
+    """The remembered answers now, to seed a background warm's copy."""
+    return dict(_remembered)
+
+
+def take_remembered(answers: dict, base: dict | None = None) -> None:
+    """Take up the remembered answers a background warm worked out; with `base`, only those
+    the GUI thread has not changed since the warm started."""
+    if base is None:
+        _remembered.update(answers)
+        return
+    for name, answer in answers.items():
+        if _remembered.get(name) is base.get(name):
+            _remembered[name] = answer
 
 
 # "Animate the forest": the config holds true, false or "system" (still while the system asks

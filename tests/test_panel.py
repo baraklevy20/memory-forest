@@ -86,8 +86,9 @@ class PanelTests(unittest.TestCase):
         content = types.SimpleNamespace(stats="<p>stats</p>")
         panel.on_deck_browser(None, content)
         self.assertEqual(content.stats, "<p>stats</p>")
-        # a deck's own screen still has one
+        # a deck's own screen still has one (its first draw warms it in the background)
         reset(CARDS, NO_MAIN, current_deck=10)
+        panel._panel_parts(10, True, True)
         content = types.SimpleNamespace(table="")
         panel.on_overview(None, content)
         self.assertTrue(content.table)
@@ -141,14 +142,14 @@ class PanelTests(unittest.TestCase):
 
     def test_the_two_tiles_work_the_forest_out_once_a_drawing(self):
         with onigiri_grid("on_deck_browser", "on_deck_browser_calendar"), mock.patch.object(panel, "payload", wraps=panel.payload) as made:
-            for _ in range(2):  # (and afresh for the next drawing)
+            for _ in range(2):  # (and the next drawing takes the payload cached until its data changes)
                 forest, cal = types.SimpleNamespace(stats=""), types.SimpleNamespace(stats="")
                 panel.on_deck_browser(None, forest)
                 panel.on_deck_browser_calendar(None, cal)
                 self.assertTrue(shown(forest.stats)["showForest"])
                 self.assertFalse(shown(cal.stats)["showForest"])
                 self.assertIsNone(shown(cal.stats)["news"])
-            self.assertEqual(made.call_count, 2)
+            self.assertEqual(made.call_count, 1)
 
     def test_onigiri_s_settings_that_cannot_be_read_keep_the_one_tile(self):
         broken = types.ModuleType("onigiri_test.core.config")
@@ -203,6 +204,9 @@ class PanelTests(unittest.TestCase):
                                              ("off", True, 10, False),  # the deck's study calendar on its own
                                              ("highlight", True, 30, None)):  # 30 is filtered: it borrows cards, so no forest
             reset(CARDS, {"deck_forest_mode": mode, "calendar_decks": calendar}, current_deck=deck)
+            shows = panel._deck_panel(mw.col.decks.current())
+            if shows is not None:
+                panel._panel_parts(*shows)  # (prime the cache: the first draw warms in the background)
             content = types.SimpleNamespace(table="")
             panel.on_overview(None, content)
             self.assertEqual(shown(content.table)["showForest"] if content.table else None, forest, (mode, calendar, deck))
@@ -260,6 +264,7 @@ class FinishedDeckTests(unittest.TestCase):
 
     def test_the_panel_is_added_to_a_finished_decks_page_once_it_has_loaded(self):
         self.assertIn(panel.on_page_loaded, list(hooks.webview_did_inject_style_into_page))
+        panel._panel_parts(10, True, True)  # (a warm deck payload: the first draw warms it in the background)
         panel.on_page_loaded(self.web)
         self.assertEqual(len(self.web.evaluated), 1)
         js = self.web.evaluated[0]

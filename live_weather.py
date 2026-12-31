@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import inspect
 import os
+import threading
 
 from aqt import mw
 
@@ -25,7 +26,7 @@ def redraw_with(redraw) -> None:
 
 def _maybe_refresh(city: str) -> None:
     global _refreshing
-    if _refreshing or not _weather.needs_refresh(city):
+    if _refreshing or threading.current_thread() is not threading.main_thread() or not _weather.needs_refresh(city):
         return
     _refreshing = True
 

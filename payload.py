@@ -3,7 +3,9 @@ changes), the day's scene and weather (live_weather.py), and the numbers the pag
 
 from __future__ import annotations
 
+import copy
 import datetime as _dt
+import threading
 import time
 from types import SimpleNamespace
 
@@ -11,6 +13,7 @@ from aqt import mw
 
 from . import (
     events_state,
+    panel_cache,
     forest_data,
     heatmap_look,
     i18n,
@@ -22,6 +25,7 @@ from . import (
     planting_words,
     presets,
     scene,
+    snapshot as collection_snapshot,
     study_log,
     tree_rule,
     year_log,
@@ -33,6 +37,7 @@ from .recap import for_page as recap_for_page
 from .scope import anki_today, changes, counts_since, day_cutoff, deck_ids, excluded_decks, since, trees_since
 from .seasons import follow_season, season_returns
 from .seasons import today as scenery_day
+from .snapshot import current
 from .state import (
     ANIMATION_VALUES,
     MAX_WIDTH_DEFAULT,
@@ -60,7 +65,11 @@ from .state import (
     save_state,
     settings_open,
     shows_record,
+    snapshot_remembered,
+    start_warming,
+    stop_warming,
     streak_from_start,
+    take_remembered,
     streak_week,
     streak_week_since,
     week_start,
@@ -100,11 +109,93 @@ def deep_trees(key: str) -> list:
     return [_for_page(t) for t in _deep.get(key, [])]
 
 
-_forest_cache: dict = {}
+# what a background warm (prepare_warm/run_warm) is doing on this thread: its reads and writes
+# go to the copies it was handed, never to the caches the page is drawn from
+_warm_layers = threading.local()
+
+
+class _Cache(dict):
+    """A cache the payload keeps. In a background warm thread its reads and writes go to the
+    copy handed to that warm; on the GUI thread it is the plain dict it looks like."""
+
+    def __init__(self, name: str):
+        super().__init__()
+        self._name = name
+
+    def _raw(self):
+        layers = getattr(_warm_layers, "layers", None)
+        if layers is not None:
+            found = layers.get(self._name)
+            if found is not None:
+                return found
+        return self
+
+    def get(self, key, default=None):
+        return dict.get(self._raw(), key, default)
+
+    def __getitem__(self, key):
+        return dict.__getitem__(self._raw(), key)
+
+    def __setitem__(self, key, value):
+        dict.__setitem__(self._raw(), key, value)
+
+    def __delitem__(self, key):
+        dict.__delitem__(self._raw(), key)
+
+    def __contains__(self, key):
+        return dict.__contains__(self._raw(), key)
+
+    def __iter__(self):
+        return iter(dict.keys(self._raw()))
+
+    def __len__(self):
+        return dict.__len__(self._raw())
+
+    def clear(self):
+        dict.clear(self._raw())
+
+    def setdefault(self, key, default=None):
+        return dict.setdefault(self._raw(), key, default)
+
+    def update(self, *args, **kwargs):
+        dict.update(self._raw(), *args, **kwargs)
+
+    def keys(self):
+        return dict.keys(self._raw())
+
+    def values(self):
+        return dict.values(self._raw())
+
+    def items(self):
+        return dict.items(self._raw())
+
+    def pop(self, key, *default):
+        return dict.pop(self._raw(), key, *default)
+
+    def popitem(self):
+        return dict.popitem(self._raw())
+
+    def copy(self):
+        return dict.copy(self._raw())
+
+    def __repr__(self):
+        return repr(self._raw())
+
+
+_forest_cache = _Cache("forest")
 # each forest's review log, read whole once and then only what was added (study_log.ReviewLog)
-_logs: dict = {}
+_logs = _Cache("logs")
 # each heatmap's median answer times, read whole once and then only the days added to (study_log.AnswerTimes)
-_answer_times: dict = {}
+_answer_times = _Cache("answer_times")
+
+# bumped whenever the collection's study data is read afresh (a sync, a collection opened),
+# so a warm or a cached payload worked out before it is never taken up after
+_generation = 0
+
+
+def generation() -> int:
+    """Which fresh reading of the collection this is (see after_sync)."""
+    return _generation
 
 
 def after_sync() -> None:
@@ -112,6 +203,8 @@ def after_sync() -> None:
     moved cards between decks or taken reviews away, none of which scope.changes sees (as a
     review deleted by hand, or by Check Database, isn't seen before the next sync, restart or
     new day)."""
+    global _generation
+    _generation += 1
     _logs.clear()
     _answer_times.clear()
     _forest_cache.clear()
@@ -123,15 +216,109 @@ def collection_loaded(_col=None) -> None:
     """A collection was opened: the profile's, or one put in its place - a .colpkg imported,
     a backup restored, a full sync downloaded. That one has the same path as the one before,
     so the review log kept for it (only read on from where it stopped) and everything worked
-    out from it must go, or the totals, streak and ponds stay the old collection's."""
+    out from it must go, or the totals, streak and ponds stay the old collection's.
+
+    panel.json is kept: its key includes the collection's identity (path, file and creation
+    time), so a genuinely different collection misses it and is built now, while an ordinary
+    startup can draw the last session's payload at once and warm the fresh one off the GUI
+    thread."""
     after_sync()
+    panel_cache.forget(remove_file=False)
+
+
+def effective_config(cfg: dict | None = None) -> dict:
+    """The config with the seasonal scenery and heatmap look applied for today (the one
+    payload() draws with); saved when it changes, as seasons.follow_season and
+    heatmap_look.follow_season do."""
+    return heatmap_look.follow_season(follow_season(config() if cfg is None else cfg))
+
+
+def prepare_warm(did: int | None, highlight: bool, show_forest: bool, cfg: dict, changed) -> dict:
+    """The GUI thread's part of a background warm: the copies it will read and build on,
+    taken here so the warm thread never touches the ones the page is using or the
+    collection's backend (see snapshot.py). The database copy is attached by
+    attach_snapshot() once the short collection task has made it."""
+    cfg = copy.deepcopy(cfg)
+    view = None
+    try:
+        # (load the language's words on the GUI thread before the task thread asks for any)
+        i18n.set_override(language(cfg))
+        i18n.page_strings()
+        base = snapshot_remembered()
+        source = mw.col
+        view = collection_snapshot.capture(source)
+        return {
+            "did": did, "highlight": highlight, "show_forest": show_forest,
+            "cfg": cfg, "changed": changed, "snapshot": view, "source": source,
+            "layers": {
+                "forest": {key: value for key, value in _forest_cache.items()},
+                "logs": {key: (owner, log_.clone() if log_ is not None else None)
+                         for key, (owner, log_) in _logs.items()},
+                "answer_times": {key: times.clone() for key, times in _answer_times.items()},
+                "finished": {key: value for key, value in _finished_cache.items()},
+            },
+            "remembered": dict(base),
+            "remembered_base": base,
+        }
+    except Exception:
+        if view is not None:
+            view.close()
+        raise
+
+
+def attach_snapshot(prepared: dict, db_path: str, directory: str) -> None:
+    """Attach the collection copy made by collection_snapshot.copy_to_temp() to a warm."""
+    collection_snapshot.attach_copy(prepared["snapshot"], db_path, directory)
+    prepared["source"] = None
+
+
+def discard_warm(prepared: dict) -> None:
+    """Let go of a warm that was prepared but never started (a task that could not be queued)."""
+    prepared.pop("source", None)
+    view = prepared.get("snapshot")
+    if view is not None:
+        view.close()
+
+
+def run_warm(prepared: dict) -> dict:
+    """The task thread's part of a background warm: work out the payload into the copies
+    prepare_warm took, saving and changing nothing (_dry), and return the filled copies.
+    Collection reads go to the read-only copy attached to the snapshot, never to Anki's
+    backend, so this task does not need Anki's collection executor."""
+    view = prepared["snapshot"]
+    try:
+        if view.db is None:
+            raise RuntimeError("warm snapshot has no database copy")
+        start_warming(prepared["remembered"])
+        _warm_layers.layers = prepared["layers"]
+        with collection_snapshot.using(view):
+            payload(prepared["did"], prepared["highlight"], prepared["show_forest"],
+                    _cfg=prepared["cfg"], _changed=prepared["changed"], _dry=True)
+    finally:
+        _warm_layers.layers = None
+        stop_warming()
+        view.close()
+    return {"layers": prepared["layers"], "remembered": prepared["remembered"],
+            "remembered_base": prepared["remembered_base"]}
+
+
+def take_warm(warmed: dict) -> None:
+    """The GUI thread's part of a background warm, once it is still current: take up the
+    caches it worked out, so the payload worked out next is cheap. Remembered answers the
+    GUI thread changed meanwhile are left as they are."""
+    layers = warmed["layers"]
+    _forest_cache.update(layers["forest"])
+    _logs.update(layers["logs"])
+    _answer_times.update(layers["answer_times"])
+    _finished_cache.update(layers["finished"])
+    take_remembered(warmed["remembered"], warmed.get("remembered_base"))
 
 
 def _forest(did: int | None = None, cfg: dict | None = None, changed=None) -> dict:
     """Forest data for the whole collection, or one deck and its subdecks. Recomputed only
     when the study data (scope.changes, `changed` if already read), the day or the decks and
     dates it counts change."""
-    col = mw.col
+    col = current()
     cfg = config() if cfg is None else cfg
     cutoff = day_cutoff(col)
     excluded, start, suspended, skip = excluded_decks(cfg), trees_since(cfg), keeps_suspended(cfg), phone_cards()
@@ -198,17 +385,34 @@ def _new_ancient_today(forest: dict, today: _dt.date, start: str | None = None) 
     return event and bool(set(state.get("ancient_event_days") or []) & set(days))
 
 
+def _deck_name(name: str, dids: list | None) -> str:
+    """The remembered name for one choice of decks: each keeps its own answer, so a deck opened
+    again finds its days and times still there instead of only the last deck's."""
+    return name if not dids else name + ":" + ",".join(str(int(d)) for d in dids)
+
+
 def _lit_by_deck(forest: dict, did: int, test: bool, cfg: dict, changed=None) -> dict:
     """The main forest with each tree marked dim unless it holds some of this deck's cards."""
     if test:
         lit = {t["ago"] for t in forest["trees"][::TEST_LIT_EVERY]}
     else:
-        col = mw.col
+        col = current()
         dids, suspended, skip = deck_ids(did, excluded_decks(cfg)), keeps_suspended(cfg), phone_cards()
+        cutoff = day_cutoff(col)
         # (a tree that holds its days' study: lit if any of them had the deck's cards in it)
         load = study_log.load_deck_days if tree_rule.from_config(cfg).plain else study_log.load_deck_study_days
-        lit = remembered("deck_days", changed and (changed, day_cutoff(col), tuple(dids), suspended, frozenset(skip), load.__name__),
-                         lambda: load(col.db, day_cutoff(col), dids, suspended, skip))
+
+        def read():
+            if load is study_log.load_deck_days:
+                # (the main forest's log already has each card's first answer: no query per card)
+                owner, log_ = _logs.get(None, (None, None))
+                here = getattr(col, "path", None) or id(col)
+                return load(col.db, cutoff, dids, suspended, skip,
+                            first_last=log_.first_last if log_ is not None and owner == here else None)
+            return load(col.db, cutoff, dids, suspended, skip)
+
+        lit = remembered(_deck_name("deck_days", dids),
+                         changed and (changed, cutoff, tuple(dids), suspended, frozenset(skip), load.__name__), read)
     trees = [dict(t, dim=lit.isdisjoint(range(t["ago"], t.get("from", t["ago"]) + 1))) for t in forest["trees"]]
     return dict(forest, trees=trees, lit_count=sum(1 for t in trees if not t["dim"]))
 
@@ -249,13 +453,18 @@ def debug_tools(cfg: dict):
     return SimpleNamespace(debug_events=debug_events, fake_forest=fake_forest)
 
 
-def payload(did: int | None = None, highlight: bool = False, show_forest: bool = True) -> dict:
-    cfg = heatmap_look.follow_season(follow_season(config()))
-    i18n.set_override(language(cfg))
+_UNSET = object()
+
+
+def payload(did: int | None = None, highlight: bool = False, show_forest: bool = True, *,
+            _cfg: dict | None = None, _changed=_UNSET, _dry: bool = False) -> dict:
+    cfg = _cfg if _cfg is not None else effective_config()
+    if not _dry:
+        i18n.set_override(language(cfg))
     # the test forest is a developer's tool, so it only exists while debug is on
     tools = debug_tools(cfg)
     test = bool(tools) and bool(cfg.get("test_forest", False))
-    changed = None if test else changes()  # read once: everything below that is kept goes by it
+    changed = None if test else (changes() if _changed is _UNSET else _changed)  # read once: everything below that is kept goes by it
     forest = (dict(tools.fake_forest.make(clamp_int(cfg.get("test_trees"), TEST_TREES_DEFAULT, 0, TEST_TREES_MAX)), test=True) if test
               else _forest(None if highlight else did, cfg, changed))
     if highlight and did:
@@ -277,13 +486,13 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
     all_trees = forest["trees"]
     ann_all = milestones.anniversaries(all_trees, today)
     start = str(cfg.get("ignore_before")) if trees_since(cfg) is not None else None  # (its trees' start)
-    new_ancient = False if test or (did and not highlight) else _new_ancient_today(forest, today, start)
+    new_ancient = False if test or (did and not highlight) or _dry else _new_ancient_today(forest, today, start)
 
     forest = forest_data.merge_old(forest)  # the oldest trees become one deep-forest band
     drawn = len(forest["trees"])
     merged_count = len(all_trees) - drawn
     zoom = ZOOM_RELEASED or (debug_available(cfg) and not debug_edition(cfg))
-    if zoom:  # (kept only while the page can zoom in to ask for them)
+    if zoom and not _dry:  # (kept only while the page can zoom in to ask for them)
         _deep[str(did or "")] = all_trees[:merged_count]
     # the page can only glow trees it draws; the journal still names any of them
     ann = [i - merged_count for i in ann_all if i >= merged_count]
@@ -291,12 +500,13 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
     if first_week and all_trees and all_trees[-1]["ago"] == 0:
         ann = [len(all_trees) - 1]
 
-    real, place, weather_error = live_weather.for_config(cfg)
+    real, place, weather_error = (None, None, "") if _dry else live_weather.for_config(cfg)
 
     day = scenery_day(cfg)  # today, or the debug date: the scenery is chosen for it
     mood = scene.choose_mood(cfg, _dt.datetime.combine(day, now.time()), real, place)
     evs = scene.events(forest["stats"], today, new_ancient)
-    _log_day(cfg, day, today, mood, forest, test, did)
+    if not _dry:
+        _log_day(cfg, day, today, mood, forest, test, did)
     calendar = _calendar(forest, all_trees, cfg, test, changed, did, highlight)
 
     # the year's look back, from Dec 1 to Jan 15 (recap.py, web/recap.js): on the deck list only (its
@@ -305,7 +515,7 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
     look_back = None if did or test else _recap(dict(forest, trees=all_trees), cfg, day, mood, changed, planted)
 
     # (a new install's first day on years of history: nothing else says where all these trees came from)
-    if not did and len(all_trees) > 1 and news.settling_in(1):
+    if not did and len(all_trees) > 1 and not _dry and news.settling_in(1):
         welcome = i18n.t("journal.grown_from_your_reviews_since", date=i18n.day_month_year(_dt.date.fromisoformat(all_trees[0]["date"])))
     else:
         welcome = ""
@@ -315,7 +525,7 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
         # its day number is only for remembering ancient trees: the page needs neither
         "trees": [_for_page(t) for t in forest["trees"]],
         "stats": _page_stats(forest, cfg, test, did, highlight, changed, calendar),
-        "visitors": milestones.for_page(forest["visitors"], mw.col.sched.today),
+        "visitors": milestones.for_page(forest["visitors"], current().sched.today),
         # (and with the 1.8 animals, what goes with them: _more_visitors)
         **_more_visitors(forest, cfg, tools),
         "anniversaries": ann,
@@ -349,13 +559,13 @@ def payload(did: int | None = None, highlight: bool = False, show_forest: bool =
         "inAnki": True,
         "channel": MODULE,  # clicks go back as "<channel>:...", so only this add-on answers them
         "deckId": did,
-        "deckName": mw.col.decks.name_if_exists(did) if did else None,
+        "deckName": current().decks.name_if_exists(did) if did else None,
         "highlight": bool(highlight and did),
         "litCount": forest.get("lit_count"),
         # what's new: a note on the deck list's forest only (never counted as shown while that
         # screen has the heatmap alone, web/news.js), and the cog's dot on every one
-        "news": None if did or not show_forest else news.note(cfg, day, held=bool(look_back and look_back.get("entry") == "card")),
-        "newDot": news.cog_dot(cfg),
+        "news": None if did or not show_forest or _dry else news.note(cfg, day, held=bool(look_back and look_back.get("entry") == "card")),
+        "newDot": "" if _dry else news.cog_dot(cfg),
         # the year's look back, from Dec 1 to Jan 15 (recap.py, web/recap.js): on the deck list only (its forest's
         # corner, or under its heatmap when the forest is off), never the test forest's; worked out above
         "recap": look_back,
@@ -387,54 +597,62 @@ def week_start_day(cfg: dict) -> int:
 
 def _cards_changed(changed):
     """Of scope.changes, only the collection and how many cards it holds: what the heatmap's days
-    before today go by (_by_day, _free_runs, the deleted cards), as a review only ever adds to
+    before today go by (_day_counts, _free_runs, the deleted cards), as a review only ever adds to
     today. A card suspended, reset or moved with no review since changes which days were free,
     as it changes which of its old reviews count for the forest: seen the next day, or after a
     sync (after_sync), as there."""
     return changed and (changed[0], changed[3])
 
 
-def _by_day(name: str, cutoff: int, dids: list | None, excluded, begin: int | None, skip, changed, load) -> dict:
-    """{days ago: n} as `load(since)` counts the reviews from `since` (epoch seconds) on: today's
-    read afresh each time (a few rows, by the log's index), the days before it remembered until
-    the cards change (_cards_changed), the day ends or a sync brings reviews in."""
-    key = changed and (_cards_changed(changed), cutoff, tuple(dids or ()), frozenset(excluded), begin, frozenset(skip))
-    past = remembered(name, key, lambda: {ago: n for ago, n in load(begin).items() if ago > 0})
+def _day_counts(cutoff: int, dids: list | None, excluded, skip, changed) -> tuple:
+    """({days ago: reviews}, {days ago: seconds}) in the `dids` decks (the whole collection for
+    None) but the `excluded` ones and the `skip` cards: today's read afresh each time (a few rows,
+    by the log's index), the days before it remembered until the cards change (_cards_changed),
+    the day ends or a sync brings reviews in. One read of the log gives both."""
+    key = changed and (_cards_changed(changed), cutoff, tuple(dids or ()), frozenset(excluded), frozenset(skip))
+
+    def load(since):
+        return study_log.load_day_counts(current().db, cutoff, dids, excluded, since, skip)
+
+    past = remembered(_deck_name("day_counts", dids), key,
+                      lambda: {ago: v for ago, v in load(None).items() if ago > 0})
     out = dict(past)
-    out.update(load(max(begin or 0, cutoff - study_log.DAY_SECS)))
-    return out
+    out.update(load(max(0, cutoff - study_log.DAY_SECS)))
+    return ({ago: n for ago, (n, _seconds) in out.items()},
+            {ago: seconds for ago, (_n, seconds) in out.items()})
 
 
 def _day_reviews(cutoff: int, dids: list | None, excluded, begin: int | None, skip, changed) -> dict:
     """{days ago: reviews} in the `dids` decks (the whole collection for None) but the `excluded`
-    ones and the `skip` cards, from `begin` (None: all of them), remembered as _by_day keeps them:
-    the days the caption's streak and the study calendar go by when they are not the forest's own."""
-    # (one answer is kept per name: the collection's and a deck's, as _logs keeps them)
-    name = ("day_reviews" if begin is None else "day_reviews_since") + (":deck" if dids else "")
-    return _by_day(name, cutoff, dids, excluded, begin, skip, changed,
-                   lambda since: study_log.load_day_reviews(mw.col.db, cutoff, dids, excluded, since, skip))
+    ones and the `skip` cards, from `begin` (None: all of them): the days the caption's streak and
+    the study calendar go by when they are not the forest's own."""
+    reviews, _seconds = _day_counts(cutoff, dids, excluded, skip, changed)
+    if begin is None:
+        return reviews
+    upto = study_log.days_ago(begin, cutoff)  # (begin is a day's start, scope.since)
+    return {ago: n for ago, n in reviews.items() if ago <= upto}
 
 
 def _day_time(cutoff: int, dids: list | None, excluded, skip, changed, oldest: int, known: dict | None = None) -> list:
     """The seconds spent reviewing on each day the heatmap shows, oldest first: `known`, the
     forest's own days' (study_log.ReviewLog) when the heatmap's days are its, else
-    study_log.load_day_time's, remembered as _by_day keeps them."""
-    seconds = known if known is not None else _by_day(
-        "day_time" + (":deck" if dids else ""), cutoff, dids, excluded, None, skip, changed,
-        lambda since: study_log.load_day_time(mw.col.db, cutoff, dids, excluded, skip, since))
+    study_log.load_day_counts'."""
+    seconds = known
+    if seconds is None:
+        _reviews, seconds = _day_counts(cutoff, dids, excluded, skip, changed)
     return [seconds.get(ago, 0) for ago in range(oldest, -1, -1)]
 
 
 def _day_answer_time(cutoff: int, dids: list | None, excluded, skip, changed, oldest: int) -> list:
     """Daily median seconds per answer (study_log.AnswerTimes), remembered until the study data
     changes, and then only the days with new reviews read again (all of them when the cards
-    change: _cards_changed)."""
+    change: _cards_changed). Each choice of decks keeps its own, so switching back to one already
+    read carries on from its answers."""
     here = tuple(dids or ())
-    for other in [k for k in _answer_times if k and k != here]:  # (as _logs: the collection's and one deck's)
-        del _answer_times[other]
     times = _answer_times.setdefault(here, study_log.AnswerTimes())
-    days = remembered("day_answer_time", changed and (changed, cutoff, tuple(dids or ()), frozenset(excluded), frozenset(skip)),
-                      lambda: times.read(mw.col.db, cutoff, dids, excluded, skip, _cards_changed(changed)))
+    days = remembered(_deck_name("day_answer_time", dids),
+                      changed and (changed, cutoff, tuple(dids or ()), frozenset(excluded), frozenset(skip)),
+                      lambda: times.read(current().db, cutoff, dids, excluded, skip, _cards_changed(changed)))
     # (to a tenth of a second, as the heatmap shows them: every day goes to the page and the phone)
     return [None if days.get(ago) is None else round(days[ago], 1) for ago in range(oldest, -1, -1)]
 
@@ -460,7 +678,7 @@ def _page_stats(forest: dict, cfg: dict, test: bool, did: int | None, highlight:
     # (with the trees from before it kept, the calendar shows the days before it whatever the Heatmap tab says)
     from_start = begin is not None and (streak_from_start(cfg) or (calendar_here and not kept and not shows_record(cfg)))
     own = bool(did and highlight and calendar_here)
-    cutoff, excluded, skip = day_cutoff(mw.col), excluded_decks(cfg), phone_cards()
+    cutoff, excluded, skip = day_cutoff(current()), excluded_decks(cfg), phone_cards()
     dids = deck_ids(did, excluded) if did and (own or not highlight) else None
     # the forest's own days when they are these (its decks, and from the start date only while
     # the streak counts from there too): read with it, nothing more to read
@@ -494,7 +712,7 @@ def _more_visitors(forest: dict, cfg: dict, tools) -> dict:
 def _streak_skips(forest: dict, cfg: dict, did: int | None, changed) -> frozenset:
     """The days (as days ago) the forest's streak passes over, as the heatmap's does: those with
     nothing due, and a streak of 5 or 6 days a week's days off. The animals' streaks go by it."""
-    cutoff, excluded = day_cutoff(mw.col), excluded_decks(cfg)
+    cutoff, excluded = day_cutoff(current()), excluded_decks(cfg)
     dids = deck_ids(did, excluded) if did else None
     free = _free_days(cutoff, dids, excluded, phone_cards(), changed)
     return free | _days_off(cfg, cutoff, set(forest.get("review_days") or ()), free)
@@ -522,8 +740,9 @@ def _free_days(cutoff: int, dids: list | None, excluded, skip, changed) -> froze
 def _free_runs(cutoff: int, dids: list | None, excluded, skip, changed) -> list:
     # (a review only ends its card's span at today, which is never free: the runs stand until
     # the cards change, see _cards_changed; the slowest read of the log, so never once a session)
-    return remembered("free_days", changed and (_cards_changed(changed), cutoff, tuple(dids or ()), frozenset(excluded), frozenset(skip)),
-                      lambda: study_log.load_free_days(mw.col.db, cutoff, dids, excluded, skip))
+    return remembered(_deck_name("free_days", dids),
+                      changed and (_cards_changed(changed), cutoff, tuple(dids or ()), frozenset(excluded), frozenset(skip)),
+                      lambda: study_log.load_free_days(current().db, cutoff, dids, excluded, skip))
 
 
 def _test_time(days: list, oldest: int) -> list:
@@ -544,7 +763,7 @@ def _calendar(forest: dict, trees: list, cfg: dict, test: bool, changed=None, di
     all of the forest's, the deep forest's too."""
     if not calendar_on("decks" if did else "main", cfg):
         return None
-    col = mw.col
+    col = current()
     cutoff = day_cutoff(col)
     excluded, skip = excluded_decks(cfg), phone_cards()
     dids = deck_ids(did, excluded) if did and not test else None
@@ -578,7 +797,8 @@ def _calendar(forest: dict, trees: list, cfg: dict, test: bool, changed=None, di
         hidden_before = study_log.day_date((cutoff - 1 - begin) // study_log.DAY_SECS, cutoff).isoformat()
     oldest = max(day_reviews, default=0)
     days = [day_reviews.get(ago, 0) for ago in range(oldest, -1, -1)]
-    due = remembered("calendar_due", changed and (changed, cutoff, frozenset(excluded), frozenset(skip), tuple(dids or ())),
+    due = remembered(_deck_name("calendar_due", dids),
+                     changed and (changed, cutoff, frozenset(excluded), frozenset(skip), tuple(dids or ())),
                      lambda: study_log.load_due(col.db, col.sched.today, CALENDAR_DUE_DAYS, excluded, skip, dids))
     return {"view": calendar_view(cfg), "shadeBy": calendar_shade(cfg), "weekStart": week_start_day(cfg), "start": study_log.day_date(oldest, cutoff).isoformat(), "days": days, "due": due,
             # Compact planting dates survive the drawing limit, without sending old sprites.
@@ -618,7 +838,7 @@ def _calendar(forest: dict, trees: list, cfg: dict, test: bool, changed=None, di
 def _recap(forest: dict, cfg: dict, day: _dt.date, mood: dict, changed, planted: list | None = None) -> dict | None:
     """The year's look back for the deck list's page (recap.py), or None: never in the forest's way."""
     try:
-        cutoff, excluded = day_cutoff(mw.col), excluded_decks(cfg)
+        cutoff, excluded = day_cutoff(current()), excluded_decks(cfg)
         free = _free_days(cutoff, None, excluded, phone_cards(), changed)
         off = _days_off(cfg, cutoff, set(forest.get("day_reviews") or ()), free)
         today = anki_today(cutoff)
@@ -632,7 +852,7 @@ def _recap(forest: dict, cfg: dict, day: _dt.date, mood: dict, changed, planted:
             days = _day_reviews(cutoff, None, excluded, None, phone_cards(), changed)
             oldest = max(days, default=0)
             record = (days, dict(enumerate(reversed(_day_time(cutoff, None, excluded, phone_cards(), changed, oldest)))))
-        return recap_for_page(forest, when, today, mw.col.sched.today, lambda ago: study_log.day_date(ago, cutoff),
+        return recap_for_page(forest, when, today, current().sched.today, lambda ago: study_log.day_date(ago, cutoff),
                               free, off, week_start_day(cfg), lambda cal: _with_look(cal, cfg, mood), planted, record,
                               lambda year: _finished_decks(year, cutoff, excluded))
     except Exception as e:  # (the deck list draws all the same)
@@ -644,13 +864,13 @@ def _recap(forest: dict, cfg: dict, day: _dt.date, mood: dict, changed, planted:
 # deck list draws often; this reads every card and the year's reviews): a review of a card already
 # learned changes nothing of it, and had it read again at every return to the deck list (2 s on a
 # collection of 1M reviews, all through the study of the window's month)
-_finished_cache: dict = {}
+_finished_cache = _Cache("finished")
 
 
 def _finished_decks(year: int, cutoff: int, excluded: set) -> list:
     """The decks learned to their last card in `year` (recap.finished), from the collection."""
-    db = mw.col.db
-    names = {d.id: d.name for d in mw.col.decks.all_names_and_ids(include_filtered=False)}
+    db = current().db
+    names = {d.id: d.name for d in current().decks.all_names_and_ids(include_filtered=False)}
     # (each deck's cards, new ones and those put aside, by the scheduler's index: a new card's first answer,
     # one suspended or unsuspended, reset, moved, deleted or added, and nothing else, moves it. The cards'
     # newest mod moved with every review, and missed a card deleted)
@@ -670,7 +890,7 @@ def _log_day(cfg: dict, day: _dt.date, today: _dt.date, mood: dict, forest: dict
     if test or did or not forest["stats"].get("today_reviews") or day != _dt.date.today():
         return
     try:
-        year_log.record(mw.col, cfg, today, mood, shown=day)  # (Anki's day; the scenery chosen for the date)
+        year_log.record(current(), cfg, today, mood, shown=day)  # (Anki's day; the scenery chosen for the date)
     except Exception as e:  # (never in the way of drawing the forest)
         log(f"could not keep the day for next year's recap: {e}")
 

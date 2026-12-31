@@ -6,6 +6,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import tempfile
 import unittest
 from unittest import mock
 
@@ -216,6 +217,49 @@ class RememberedTests(unittest.TestCase):
         self.assertEqual(state.remembered("x", 1, self.work), 2)
 
 
+class WarmingTests(unittest.TestCase):
+    """A background warm reads into a private layer and writes nothing."""
+
+    def setUp(self):
+        reset()
+        state.forget_remembered()
+        self.addCleanup(state.stop_warming)
+        self.addCleanup(state.forget_remembered)
+
+    def test_a_warm_saves_nothing_and_remembers_in_its_own_layer(self):
+        state.save_state({"kept": 1})
+        overlay = {}
+        state.start_warming(overlay)
+        self.assertTrue(state.warming())
+        state.save_state({"changed": 2})
+        self.assertEqual(state.load_state(), {"kept": 1})
+        self.assertEqual(state.remembered("x", ("a", 1), lambda: 5), 5)
+        self.assertEqual(state.remembered("x", ("a", 1), lambda: 6), 5)
+        self.assertEqual(overlay["x"], (("a", 1), 5))
+        self.assertNotIn("x", state._remembered)
+        state.stop_warming()
+        self.assertFalse(state.warming())
+        self.assertEqual(state.remembered("x", ("a", 1), lambda: 7), 7)
+        self.assertIn("x", state._remembered)
+
+    def test_take_remembered_leaves_main_thread_answers_alone(self):
+        state.remembered("a", 1, lambda: 10)
+        state.remembered("gone", 1, lambda: 20)
+        base = state.snapshot_remembered()
+        warmed = dict(base)
+        warmed["a"] = (1, 99)
+        warmed["gone"] = (1, 99)
+        warmed["new"] = (1, 30)
+        state._remembered["a"] = (1, 77)  # the GUI thread worked this out again meanwhile
+        del state._remembered["gone"]  # and forgot this one
+        state._remembered["main_only"] = (1, 40)
+        state.take_remembered(warmed, base)
+        self.assertEqual(state._remembered["a"], (1, 77))
+        self.assertNotIn("gone", state._remembered)
+        self.assertEqual(state._remembered["new"], (1, 30))
+        self.assertEqual(state._remembered["main_only"], (1, 40))
+
+
 class StateFileTests(unittest.TestCase):
     def setUp(self):
         reset()
@@ -238,6 +282,29 @@ class StateFileTests(unittest.TestCase):
             state.save_state({"a": 1})
         with open(state.STATE_PATH, encoding="utf-8") as f:
             self.assertIn("User 1", json.load(f))
+
+
+class ReadOnlyUserFilesTests(unittest.TestCase):
+    """When the add-on's own user_files is read-only (as under Nix), its JSON files go to a
+    writable folder under Anki's base folder instead."""
+
+    def test_a_writable_add_on_folder_is_used(self):
+        with mock.patch.object(state.os, "access", return_value=True):
+            self.assertEqual(state._user_files("/addon/user_files", "/base/memory-forest"), "/addon/user_files")
+
+    def test_read_only_add_on_folder_falls_back_to_the_base_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fallback = os.path.join(tmp, "memory-forest")
+            with mock.patch.object(state.os, "access", side_effect=lambda path, _mode: path == fallback):
+                self.assertEqual(state._user_files(os.path.join(tmp, "user_files"), fallback), fallback)
+            self.assertTrue(os.path.isdir(fallback))
+
+    def test_no_writable_fallback_keeps_the_add_on_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            primary = os.path.join(tmp, "user_files")
+            with mock.patch.object(state.os, "access", return_value=False):
+                self.assertEqual(state._user_files(primary, None), primary)
+                self.assertEqual(state._user_files(primary, os.path.join(tmp, "fallback")), primary)
 
 
 class OlderConfigTests(unittest.TestCase):

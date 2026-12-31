@@ -11,6 +11,21 @@
 }
 /* the add-on's words right to left (data.i18n.dir, core.js AF.mount): the end of this file */
 .af-panel.af-rtl { direction: rtl; }
+/* a deck screen's first warm: neutral blocks in the panel's place, never the deck list's data.
+   Sized like the real panel (core.js AF.panelWidth, forest.css .af-cal/.af-scene): the panel's
+   max-width, the forest at its width in 2:1, its caption's line, and the calendar at its Width
+   and height (panel._skeleton_html). Chromium 77 has no aspect-ratio: padding-bottom gives 2:1 */
+.af-skeleton { pointer-events: none; }
+.af-skeleton-block { border-radius: 10px; background: var(--af-skeleton); }
+.af-skeleton-forest { width: 100%; max-width: var(--af-forest-w, 800px); margin: 0 auto; }
+.af-skeleton-scene { height: 0; padding-bottom: 50%; }
+.af-skeleton-caption { width: 55%; height: 18px; margin-top: 8px; border-radius: 10px; background: var(--af-skeleton); }
+.af-skeleton > .af-skeleton-cal-wrap { margin: 24px auto 0; }
+.af-skeleton-cal-wrap { max-width: 100%; }
+.af-skeleton.af-cal-first > .af-skeleton-cal-wrap { margin: 0 auto 12px; padding-top: 20px; }
+.af-skeleton.af-skeleton-cal-only > .af-skeleton-cal-wrap { margin-top: 30px; }  /* (the cog's row over it) */
+.af-skeleton.af-skeleton-empty { margin: 0; padding: 0; height: 0; }
+.af-skeleton-behind { position: fixed; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; background: var(--af-skeleton); }
 /* in Onigiri's tile (a box of the height you gave it, its overflow hidden: e2e/onigiri_check.py): the
    panel scrolls inside it, so a heatmap taller than the room left under the forest (Streak view's
    rows, today's the last) can still be reached rather than cut off */
@@ -44,12 +59,14 @@
   --af-tip-line: rgba(238, 242, 236, 0.3); --af-tip-faint: rgba(238, 242, 236, 0.45);
   --af-tip-hover: rgba(238, 242, 236, 0.08); --af-tip-chosen: rgba(238, 242, 236, 0.18);
   --af-tip-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  --af-skeleton: rgba(128, 128, 128, 0.14);
 }
 .nightMode, .night_mode, .night-mode {
   --af-tip-bg: rgba(239, 228, 207, 0.86); --af-tip-panel: rgb(239, 228, 207); --af-tip-fg: #3b3226; --af-tip-soft: #5c4f3e; --af-tip-accent: #2f7a45;
   --af-tip-line: rgba(59, 50, 38, 0.35); --af-tip-faint: rgba(59, 50, 38, 0.5);
   --af-tip-hover: rgba(59, 50, 38, 0.1); --af-tip-chosen: rgba(59, 50, 38, 0.18);
   --af-tip-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.35);
+  --af-skeleton: rgba(238, 242, 236, 0.1);
 }
 .af-tip {
   position: absolute;
