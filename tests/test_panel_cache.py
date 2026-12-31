@@ -447,6 +447,7 @@ class PanelCacheTests(CacheTestCase):
 
     def test_prewarm_current_deck_warms_in_the_background_for_the_opened_deck(self):
         reset(CARDS, current_deck=10)
+        mw.state = "review"
         with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
             panel.prewarm_current_deck()
             self.assertEqual(made.call_count, 0)
@@ -464,8 +465,36 @@ class PanelCacheTests(CacheTestCase):
             self.assertEqual(made.call_count, 1)  # (built cheaply from the warm caches)
             self.assertFalse(self.runner.pending)
 
+    def test_prewarm_on_the_deck_list_coalesces_with_the_main_warm(self):
+        reset(CARDS, current_deck=10)
+        self.render_list()
+        # (a fresh process: the last session's main payload on disk, the caches empty)
+        panel_cache.forget()
+        payload_module._forest_cache.clear()
+        payload_module._logs.clear()
+        payload_module._answer_times.clear()
+        payload_module._finished_cache.clear()
+        payload_module._deep.clear()
+        payload_module.forget_remembered()
+        panel._shared.clear()
+        panel._warming.clear()
+        panel._warmed.clear()
+        with mock.patch.object(panel, "payload", wraps=panel.payload) as made:
+            panel.prewarm_current_deck()
+            self.assertEqual(list(panel._warming), [(None, False, True)])
+            self.assertEqual(len(self.runner.pending), 1)
+            stale = self.render_list()
+            self.assertEqual(stale["stats"]["trees"], 2)
+            self.assertEqual(len(self.runner.pending), 1)  # (the deck list reuses the same warm)
+            self.assertEqual(made.call_count, 0)
+            self.finish_warm_tasks()
+            self.assertEqual(made.call_count, 1)
+        self.assertEqual(list(panel._warming), [])
+        self.assertFalse(self.runner.pending)
+
     def test_prewarm_skips_a_filtered_deck(self):
         reset(CARDS, current_deck=30)
+        mw.state = "review"
         panel.prewarm_current_deck()
         self.assertFalse(self.runner.pending)
 

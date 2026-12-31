@@ -306,19 +306,26 @@ def _warm_done(key: tuple, token: int, compat: str, data: str, future) -> None:
 
 
 def prewarm_current_deck(*_args) -> None:
-    """Start the current deck screen's warm when a profile opens, in the background: the deck
-    Anki opens on is ready before its screen is drawn, without reading the collection on the
-    GUI thread or waiting for the deck list's own warm."""
+    """Start the landing screen's warm when a profile opens, in the background: the main
+    deck list's forest when Anki opens on the deck browser (sharing the deck list's own
+    warm), or the current deck screen's warm otherwise, without reading the collection on
+    the GUI thread or waiting for another screen's warm."""
     try:
         if mw.col is None:
             return
-        deck = mw.col.decks.current()
-        if not deck:
-            return
-        shows = _deck_panel(deck)
-        if shows is None:
-            return
-        did, highlight, show_forest = shows
+        if mw.state == "deckBrowser":
+            shows = _main_panel()
+            if shows is None:
+                return
+            did, highlight, show_forest = None, False, shows[0]
+        else:
+            deck = mw.col.decks.current()
+            if not deck:
+                return
+            shows = _deck_panel(deck)
+            if shows is None:
+                return
+            did, highlight, show_forest = shows
         cfg = payload_module.effective_config()
         changed = changes()
         if changed is None:
