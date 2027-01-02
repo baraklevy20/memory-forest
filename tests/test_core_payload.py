@@ -308,7 +308,10 @@ class SceneNameTests(unittest.TestCase):
         day = dt.date(max(p.season[0].year, 2026), *p.season[1])
         last = presets.season_ends(p, day) - dt.timedelta(days=1)
         got = payload._scene_name(presets.apply(p.key, {}), day)
-        self.assertEqual(got, {"sceneName": p.label, "sceneTip": f"Seasonal scenery, here until {last.day} {last.strftime('%B')}."})
+        # (the month as the add-on words it, in English here: strftime's would follow the computer's language)
+        month = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+                 "November", "December")[last.month - 1]
+        self.assertEqual(got, {"sceneName": p.label, "sceneTip": f"Seasonal scenery, here until {last.day} {month}."})
 
 
 if __name__ == "__main__":
