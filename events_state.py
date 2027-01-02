@@ -8,13 +8,14 @@ from __future__ import annotations
 
 from collections import Counter
 
+from anki import hooks
 from aqt import mw
 
 from . import events, forest_data, milestones, study_log, tree_rule
 from .i18n import t, tn
 from .phone_note import phone_cards, phone_decks
 from .scope import counts_since, day_cutoff, deck_ids, excluded_decks, since
-from .state import _profile, load_state, remembered, save_state, settings_open
+from .state import _profile, load_state, log, remembered, save_state, settings_open
 
 # The profiles a sync has finished for this session, and whether one is under way. Until
 # a sync has brought in what you studied elsewhere (on your phone, say), a day you studied
@@ -190,6 +191,16 @@ def ago_date(ago: int) -> str:
     return study_log.day_date(ago, day_cutoff(mw.col)).isoformat()
 
 
+def _overdue(by_date: int, excluded: set) -> int:
+    """How many reviews are overdue: those past their due date, unless another add-on says
+    otherwise (DEVELOPMENT.md, "For other add-ons")."""
+    try:
+        return max(0, int(hooks.runFilter("memory_forest_overdue", by_date, frozenset(excluded))))
+    except Exception as e:
+        log(f"another add-on could not count the overdue reviews: {e!r}")
+        return by_date
+
+
 def _backlog(cfg: dict, changed=None) -> dict:
     """The overdue reviews, how deep in review hell they put you, and whether today is the
     day you cleared them (and if so, how deep it `was`) - remembering, per profile, the last
@@ -199,6 +210,7 @@ def _backlog(cfg: dict, changed=None) -> dict:
     excluded, skip, cutoff = excluded_decks(cfg), phone_cards(), day_cutoff(col)
     overdue, counts = remembered("backlog", changed and (changed, today, cutoff, frozenset(excluded), frozenset(skip)),
                                  lambda: study_log.load_backlog(col.db, today, cutoff, events.REVIEW_HELL_USUAL_DAYS, excluded, skip))
+    overdue = _overdue(overdue, excluded)  # (asked each time: it can change with no card or review changing)
     usual = events.usual_reviews(counts)
     hell = events.review_hell(overdue, usual)
     state = load_state()

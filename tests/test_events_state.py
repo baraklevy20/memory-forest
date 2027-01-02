@@ -6,7 +6,7 @@ from __future__ import annotations
 import unittest
 from unittest import mock
 
-from fake_anki import addon, mw, reset
+from fake_anki import _named, add_hook, addon, mw, reset
 from helpers import TODAY, ms
 
 state, payload = addon.state, addon.payload
@@ -444,6 +444,40 @@ class BacklogTests(unittest.TestCase):
         reset([(1, 10, 5)], {"nature": "wild", "excluded_decks": [10]})
         overdue(60)
         self.assertEqual(payload.payload()["backlog"]["overdue"], 0)
+
+
+class OverdueFilterTests(unittest.TestCase):
+    """Another add-on counting the overdue reviews its own way (memory_forest_overdue)."""
+
+    def setUp(self):
+        self.addCleanup(_named.clear)
+        reset([(1, 10, 5)], {"nature": "wild", "excluded_decks": [20]})
+        mw.col.db.con.executemany("insert into revlog (id, cid, ease, type) values (?, 999, 3, 1)", [(ms(d, 18),) for d in range(5)])
+        overdue(60)
+
+    def backlog(self) -> dict:
+        return payload.payload()["backlog"]
+
+    def test_its_count_is_the_one_used(self):
+        asked = []
+        add_hook("memory_forest_overdue", lambda by_date, excluded: asked.append((by_date, set(excluded))) or 6)
+        self.assertEqual((self.backlog()["overdue"], self.backlog()["hell"]), (6, 0))
+        self.assertEqual(asked[0], (60, {20}))  # told the count by date, and the decks left out
+
+    def test_it_is_asked_again_when_nothing_was_studied(self):
+        counts = [6, 60, 0]
+        add_hook("memory_forest_overdue", lambda _by_date, _excluded: counts.pop(0))
+        self.assertEqual(self.backlog()["hell"], 0)
+        self.assertEqual(self.backlog()["hell"], 1.0)
+        self.assertTrue(self.backlog()["cleared"])  # down to nothing, by its count
+
+    def test_one_that_fails_leaves_the_count_by_date(self):
+        for bad in (lambda _by_date, _excluded: 1 / 0, lambda _by_date, _excluded: None):
+            with self.subTest(bad=bad), mock.patch.object(addon.events_state, "log") as log:
+                _named.clear()
+                add_hook("memory_forest_overdue", bad)
+                self.assertEqual(self.backlog()["overdue"], 60)
+                log.assert_called_once()
 
 
 class CuredTests(unittest.TestCase):

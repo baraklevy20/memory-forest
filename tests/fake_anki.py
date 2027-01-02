@@ -240,6 +240,17 @@ class _FilterHook(_Hook):
         return value
 
 
+_named: dict = {}  # the hooks any add-on can name (anki.hooks)
+
+
+def add_hook(name: str, callback) -> None:
+    _named.setdefault(name, _FilterHook()).append(callback)
+
+
+def run_filter(name: str, value, *args):
+    return _named[name](value, *args) if name in _named else value
+
+
 FILTER_HOOKS = ("webview_did_receive_js_message",)
 hooks = types.SimpleNamespace(**{name: (_FilterHook() if name in FILTER_HOOKS else _Hook()) for name in (
     "deck_browser_will_render_content", "overview_will_render_content", "reviewer_did_answer_card",
@@ -255,7 +266,7 @@ def _install() -> None:
         m.__dict__.update(attrs)
         sys.modules[name] = m
         return m
-    module("anki")
+    module("anki", hooks=module("anki.hooks", addHook=add_hook, runFilter=run_filter))
     module("anki.collection", SearchNode=SearchNode)
     module("aqt", mw=mw, gui_hooks=hooks, dialogs=types.SimpleNamespace(open=lambda name, _parent: browser))
     module("aqt.deckbrowser", DeckBrowser=type("DeckBrowser", (), {}))

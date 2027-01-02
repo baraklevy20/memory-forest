@@ -143,6 +143,23 @@ The render checks need Chrome. The export copies the collection (and its `-wal`)
 reading, so it is safe while Anki is open. `dev/payload.js` holds your study history and is
 gitignored, and `dev/package.py` refuses to build an add-on file that would ship it.
 
+## For other add-ons
+
+The tumbleweeds go by the reviews past their due date. An add-on that picks reviews some other way
+can give its own count, with a filter on Anki's own hooks:
+
+```python
+from anki.hooks import addHook
+
+def overdue(by_date, excluded):  # the count by due date, and the ids of the decks left out of the forest
+    return my_count(excluded)    # ... or by_date, to leave it as it is
+
+addHook("memory_forest_overdue", overdue)
+```
+
+It is asked each time the forest is drawn, so it should be quick. If it fails, the count by due date
+is used.
+
 ## Languages
 
 The add-on speaks Anki's interface language where `locales/` has it, and English elsewhere, one
