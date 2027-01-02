@@ -1,3 +1,20 @@
-[
-  "Chad Thornton"
-]
+{
+  "goats": [
+    {"name": "Chad Thornton", "tier": "sponsor"},
+    {"name": "Robyn", "tier": "early_access"},
+    {"name": "kushiroK9", "tier": "early_access"},
+    {"name": "Candi", "tier": "early_access"},
+    {"name": "Phanxico Vo", "tier": "early_access"},
+    {"name": "Iris Mackenzie", "tier": "early_access"},
+    {"name": "Kamran Nayyar", "tier": "early_access"},
+    {"name": "Sara Burke", "tier": "early_access"},
+    {"name": "bubbowski", "tier": "early_access"},
+    {"name": "철수 박", "tier": "early_access"},
+    {"name": "Leon Schrödel", "tier": "early_access"},
+    {"name": "Zoe", "tier": "early_access"},
+    {"name": "Emma Aingé", "tier": "early_access"},
+    {"name": "kieley", "tier": "early_access"},
+    {"name": "Felix", "tier": "early_access"},
+    {"name": "Calixte Lamotte", "tier": "early_access"}
+  ]
+}

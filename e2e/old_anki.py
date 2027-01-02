@@ -103,6 +103,7 @@ def run_check(binary: str, folder: str) -> tuple:
         f.write(OFFSCREEN_SCRIPT)
     out, log = os.path.join(BASE, "check.json"), os.path.join(BASE, "anki.log")
     env = dict(os.environ, MEMORY_FOREST_FOLDER=folder, USER=CHECK_USER, LOGNAME=CHECK_USER)
+    env["ADDON_GOATS_OFFLINE"] = "1"  # (the About tab shows the shipped goats: a check never fetches them)
     if needs_window(binary):
         env["MEMORY_FOREST_SHOW"] = "1"
     if env.get("MEMORY_FOREST_SHOW") != "1":

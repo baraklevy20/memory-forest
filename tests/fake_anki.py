@@ -26,6 +26,8 @@ import tempfile
 import types
 import weakref
 
+os.environ["ADDON_GOATS_OFFLINE"] = "1"  # (the About tab never fetches the goats in a test: about_page.goats)
+
 from helpers import CUTOFF, TODAY, FixedDate, ms
 
 ADDON_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

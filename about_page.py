@@ -1,4 +1,4 @@
-# Copied from addon_libs/about_page.py by addon_libs/sync.py: edit it there, not here.
+# Shared with my other add-ons and kept in step with them: a change made here, I carry over to them by hand.
 """The parts of an add-on's About tab: the header, Language, What's new, More add-ons and Thank you. Every add-on
 lays them out the same way (anki_forest/SETTINGS_GUIDELINES.md) and gives them its own words, so nothing here knows
 an add-on's name or its strings: each part takes the text it shows, already in the reader's language, and `group`,
@@ -8,6 +8,10 @@ from __future__ import annotations
 
 import html
 import json
+import os
+import threading
+import time
+import urllib.request
 
 from aqt.qt import (
     QComboBox,
@@ -65,14 +69,108 @@ def pixel_picture(path: str, scale: int = 2) -> QLabel:
     return label
 
 
-def read_goats(path: str) -> list:
-    """The sponsors' names in goats.json; none if it is missing or broken."""
+# the goats (Patreon sponsors) to thank: the list addon_libs/goats.py publishes in the public Memory Forest repo. Each
+# add-on ships a copy (goats.json) and keeps the latest it fetched in its user_files, fetched again at most once a day
+GOATS_URL = "https://raw.githubusercontent.com/baraklevy20/memory-forest/main/goats.json"
+GOATS_EVERY = 24 * 60 * 60  # seconds
+GOATS_TIMEOUT = 10  # seconds
+GOATS_MOST_BYTES = 256 * 1024
+# set (to anything) by the add-ons' tests, so that no test ever fetches
+GOATS_OFFLINE_ENV = "ADDON_GOATS_OFFLINE"
+_fetching: set = set()
+
+
+def parse_goats(data) -> list | None:
+    """goats.json's goats, [{"name": ..., "tier": ...}] in its order: from {"goats": [...]}, or from an older plain list
+    of names (with no tier). None if it isn't a goats file at all; a goat with no name is left out."""
+    items = data.get("goats") if isinstance(data, dict) else data
+    if not isinstance(items, list):
+        return None
+    out = []
+    for g in items:
+        g = {"name": g} if isinstance(g, str) else g
+        if not isinstance(g, dict) or not isinstance(g.get("name"), str) or not g["name"].strip():
+            continue
+        tier = g.get("tier")
+        out.append({"name": g["name"].strip(), "tier": tier if isinstance(tier, str) else ""})
+    return out
+
+
+def _load(path: str):
     try:
         with open(path, encoding="utf-8") as f:
-            names = json.load(f)
+            return json.load(f)
     except (OSError, ValueError):
-        return []
-    return [n for n in names if isinstance(n, str) and n.strip()] if isinstance(names, list) else []
+        return None
+
+
+def read_goats(path: str) -> list:
+    """The sponsors' names in a goats.json; none if it is missing or broken."""
+    return [g["name"] for g in parse_goats(_load(path)) or []]
+
+
+def goats(shipped: str, saved: str) -> list:
+    """The goats to thank: the latest list fetched (`saved`, in user_files) if there is one, else the add-on's own copy
+    (`shipped`). Fetches the list again in the background once the saved one is a day old: what it brings shows the
+    next time the tab opens."""
+    cache = _load(saved)
+    refresh_goats(saved, cache)
+    found = parse_goats(cache.get("goats")) if isinstance(cache, dict) else None
+    return found if found is not None else parse_goats(_load(shipped)) or []
+
+
+def goat_names(shipped: str, saved: str) -> list:
+    return [g["name"] for g in goats(shipped, saved)]
+
+
+def refresh_goats(saved: str, cache=None, now: float | None = None) -> bool:
+    """Start fetching the list into `saved` unless it was checked within a day, or is being fetched. Whether it
+    started."""
+    if os.environ.get(GOATS_OFFLINE_ENV) or saved in _fetching:
+        return False
+    checked = cache.get("checked") if isinstance(cache, dict) else None
+    now = time.time() if now is None else now
+    if isinstance(checked, (int, float)) and 0 <= now - checked < GOATS_EVERY:
+        return False
+    _fetching.add(saved)
+    _start(_fetch_into, saved, cache)
+    return True
+
+
+def _start(work, *args) -> None:
+    threading.Thread(target=work, args=args, daemon=True).start()
+
+
+def download_goats(url: str = GOATS_URL) -> list:
+    """The published list, or an error."""
+    req = urllib.request.Request(url, headers={"User-Agent": "anki-addon-about"})
+    with urllib.request.urlopen(req, timeout=GOATS_TIMEOUT) as r:
+        found = parse_goats(json.loads(r.read(GOATS_MOST_BYTES).decode("utf-8")))
+    if found is None:
+        raise ValueError("not a goats file")
+    return found
+
+
+def _fetch_into(saved: str, cache) -> None:
+    """Fetch the list and save it with the time. If that fails, keep the old list and still note the time, so the
+    next try is a day later, not at every opening."""
+    try:
+        out = {"checked": time.time()}
+        try:
+            out["goats"] = download_goats()
+        except Exception:  # (offline, GitHub down, a broken file: whatever it is, the tab goes on with what it has)
+            old = parse_goats(cache.get("goats")) if isinstance(cache, dict) else None
+            if old is not None:
+                out["goats"] = old
+        os.makedirs(os.path.dirname(saved), exist_ok=True)
+        part = f"{saved}.part"
+        with open(part, "w", encoding="utf-8") as f:
+            json.dump(out, f, ensure_ascii=False, indent=2)
+        os.replace(part, saved)
+    except Exception:  # (a read-only add-on folder: nothing is saved, and it tries again next time)
+        pass
+    finally:
+        _fetching.discard(saved)
 
 
 def rich(words: str, style: str = "") -> QLabel:
@@ -331,9 +429,10 @@ class Picture(QLabel):
             self.movie.stop()
 
 
-def more_group(group, title: str, entries: list, get_it: str, line_of=None) -> QWidget:
-    """My other add-ons you don't have yet (more_addons.others): each one's picture, name and line, and a link to it
-    on AnkiWeb. `line_of(entry)`: its line in the reader's language, if the add-on has that. `.rows`: what each shows."""
+def more_group(group, title: str, entries: list, get_it: str, line_of=None, installed: str = "") -> QWidget:
+    """My other add-ons (more_addons.others): each one's picture, name and line, and a link to it on AnkiWeb, or
+    `installed` (the word) in its place for one you already have. `line_of(entry)`: its line in the reader's language,
+    if the add-on has that. `.rows`: what each shows."""
     rows = QVBoxLayout()
     rows.setSpacing(10)
     shown = []
@@ -343,7 +442,7 @@ def more_group(group, title: str, entries: list, get_it: str, line_of=None) -> Q
         picture = Picture(e["picture"], e["moving"])
         words = line_of(e) if line_of else e["line"]
         about = rich(f"<b>{html.escape(e['name'])}</b><br>{html.escape(words)}")
-        status = rich(link(e["url"], html.escape(get_it)))
+        status = rich(html.escape(installed) if installed and e.get("installed") else link(e["url"], html.escape(get_it)))
         status.setWordWrap(False)
         row.addWidget(picture, 0, Qt.AlignmentFlag.AlignVCenter)
         row.addWidget(about, 1)

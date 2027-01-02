@@ -25,8 +25,9 @@ from .widgets import combo, group, no_wheel
 
 # the newest versions the What's new group lists (the release notes link has the rest)
 NEWS_VERSIONS = 1
-# the goats to thank (Patreon sponsors), written from Patreon by addon_libs/goats.py
+# the goats to thank (Patreon sponsors, addon_libs/goats.py): the copy shipped, and the latest fetched (about_page.goats)
 GOATS = os.path.join(ADDON_DIR, "goats.json")
+SAVED_GOATS = os.path.join(ADDON_DIR, "user_files", "goats.json")
 
 ANKIWEB_REVIEW = "https://ankiweb.net/shared/review/1255432496"
 ISSUES = "https://github.com/baraklevy20/memory-forest/issues"
@@ -51,7 +52,7 @@ GOAT_COLUMNS = 3  # the names read like film credits
 
 
 def goats() -> list:
-    return about_page.read_goats(GOATS)
+    return about_page.goat_names(GOATS, SAVED_GOATS)
 
 
 def quiet() -> str:
