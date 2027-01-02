@@ -11,6 +11,7 @@ from helpers import CUTOFF, DAY, TODAY, card, ms, rows
 
 import forest_data as fd
 import study_log
+import tree_rule
 
 
 class DeckFilterTests(unittest.TestCase):
@@ -20,7 +21,7 @@ class DeckFilterTests(unittest.TestCase):
         self.addCleanup(con.close)
         con.executescript("""
             create table cards (id integer, nid integer, did integer, odid integer, type integer, queue integer, ivl integer, data text, due integer);
-            create table revlog (id integer, cid integer, ease integer, type integer, time integer default 0, lastIvl integer default 0, factor integer default 2500);
+            create table revlog (id integer, cid integer, ease integer, type integer, time integer default 0, ivl integer default 1, lastIvl integer default 0, factor integer default 2500);
             create table notes (id integer, tags text);
         """)
         # cid, current deck, home deck (odid != 0 means a filtered deck borrowed it), day
@@ -77,7 +78,7 @@ class SuspendedTests(unittest.TestCase):
         self.addCleanup(con.close)
         con.executescript("""
             create table cards (id integer, nid integer, did integer, odid integer, type integer, queue integer, ivl integer, data text, due integer);
-            create table revlog (id integer, cid integer, ease integer, type integer, time integer default 0, lastIvl integer default 0, factor integer default 2500);
+            create table revlog (id integer, cid integer, ease integer, type integer, time integer default 0, ivl integer default 1, lastIvl integer default 0, factor integer default 2500);
             create table notes (id integer, tags text);
         """)
         for cid, queue in ((1, 2), (2, -1)):
@@ -103,7 +104,7 @@ class HistoryFilterTests(unittest.TestCase):
         self.addCleanup(con.close)
         con.executescript("""
             create table cards (id integer, nid integer, did integer, odid integer, type integer, queue integer, ivl integer, data text, due integer);
-            create table revlog (id integer, cid integer, ease integer, type integer, time integer default 0, lastIvl integer default 0, factor integer default 2500);
+            create table revlog (id integer, cid integer, ease integer, type integer, time integer default 0, ivl integer default 1, lastIvl integer default 0, factor integer default 2500);
             create table notes (id integer, tags text);
         """)
         # cid, current deck, home deck, the days it was reviewed on (first one first)
@@ -191,7 +192,7 @@ class TreeCountTests(unittest.TestCase):
         self.addCleanup(con.close)
         con.executescript("""
             create table cards (id integer, nid integer, did integer, odid integer, type integer, queue integer, ivl integer, data text, due integer);
-            create table revlog (id integer, cid integer, ease integer, type integer, time integer default 0, lastIvl integer default 0, factor integer default 2500);
+            create table revlog (id integer, cid integer, ease integer, type integer, time integer default 0, ivl integer default 1, lastIvl integer default 0, factor integer default 2500);
             create table notes (id integer, tags text);
         """)
         # cid, current deck, home deck, type, queue (-1 suspended), the days it was reviewed on
@@ -357,7 +358,7 @@ class DayTimeTests(unittest.TestCase):
         self.addCleanup(con.close)
         con.executescript("""
             create table cards (id integer, did integer, odid integer);
-            create table revlog (id integer, cid integer, ease integer, type integer, time integer, lastIvl integer default 0, factor integer default 2500);
+            create table revlog (id integer, cid integer, ease integer, type integer, time integer, ivl integer default 1, lastIvl integer default 0, factor integer default 2500);
         """)
         con.execute("insert into cards values (1, 10, 0)")
         for days, ease, rtype, ms_taken in ((3, 3, 1, 40000), (3, 1, 1, 20000), (3, 0, 4, 9000), (1, 3, 0, 5500)):
@@ -449,7 +450,7 @@ class DayTimeTests(unittest.TestCase):
         self.addCleanup(con.close)
         con.executescript("""
             create table cards (id integer, did integer, odid integer);
-            create table revlog (id integer, cid integer, ease integer, type integer, time integer, lastIvl integer default 0, factor integer default 2500);
+            create table revlog (id integer, cid integer, ease integer, type integer, time integer, ivl integer default 1, lastIvl integer default 0, factor integer default 2500);
         """)
         con.execute("insert into cards values (1, 10, 0)")
         for days, ms_taken in ((3, 4000), (3, 8000), (1, 2000)):
@@ -695,6 +696,84 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(study_log.calendar_search(self.db, 5, TODAY), ["prop:due=5", "-cid:1"])
 
 
+class ResetTests(unittest.TestCase):
+    """A card reset to new (Forget) and learned again is new again, as Anki counts it: it belongs to
+    the day of its first answer since, not its first ever (an AnkiWeb review, 2027-01-02: "did 100 new
+    words in a day, only 23 show up on the tree"). Anki logs the reset as a manual entry: type 4, ease
+    0, no interval; Set due date's has one."""
+
+    card, answer = PreviewTests.card, PreviewTests.answer  # (its collection, not its tests)
+
+    def reset(self, cid, days, at=0):
+        self.con.execute("insert into revlog (id, cid, ease, type, ivl, lastIvl, time, factor) values (?, ?, 0, 4, 0, 30, 0, 0)", (ms(days) + at, cid))
+
+    def due_date(self, cid, days, at=0):
+        self.con.execute("insert into revlog (id, cid, ease, type, ivl, lastIvl, time, factor) values (?, ?, 0, 4, 3, 30, 0, 2500)", (ms(days) + at, cid))
+
+    def setUp(self):
+        PreviewTests.setUp(self)
+        self.card(1)  # learned 30 days ago, reset 10 days ago, learned again 2 days ago
+        self.answer(1, 30, 0, 1, 0)
+        self.answer(1, 29)
+        self.reset(1, 10)
+        self.answer(1, 2, 0, 1, 0)
+        self.card(2)  # learned 30 days ago, given a due date since: still that day's
+        self.answer(2, 30, 0, 1, 0)
+        self.due_date(2, 10)
+        self.card(3, ctype=0, queue=0)  # learned 30 days ago, reset 10 days ago, new since
+        self.answer(3, 30, 0, 1, 0)
+        self.reset(3, 10)
+
+    def trees(self, rows):
+        return {t["ago"]: t["n"] for t in fd.build_forest(rows, CUTOFF, TODAY)["trees"]}
+
+    def test_its_tree_is_the_day_it_was_learned_again(self):
+        rows = study_log.load_rows(self.db, CUTOFF)
+        self.assertEqual(rows.first_last[1], (ms(2), ms(2)))
+        self.assertNotIn(3, rows.first_last)  # (new again, and not learned since: no day of its own)
+        self.assertEqual(self.trees(rows), {30: 1, 2: 1})
+        self.assertEqual(study_log.load_tree_days(self.db, CUTOFF), {10: {30: True, 2: True}})
+        self.assertEqual(study_log.load_deck_days(self.db, CUTOFF, [10]), {30, 2})
+
+    def test_the_review_log_kept_between_reads_dates_it_afresh_after_a_reset(self):
+        log = study_log.ReviewLog()
+        self.answer(4, 5, 0, 1, 0)
+        self.card(4)
+        study_log.load_rows(self.db, CUTOFF, log=log)
+        self.reset(4, 1)
+        self.assertNotIn(4, study_log.load_rows(self.db, CUTOFF, log=log).first_last)
+        self.answer(4, 0, 0, 1, 0)
+        rows = study_log.load_rows(self.db, CUTOFF, log=log)
+        self.assertEqual(rows.first_last[4], (ms(0), ms(0)))
+        self.assertEqual(rows.first_last, study_log.load_rows(self.db, CUTOFF).first_last)
+        self.assertEqual(rows.day_reviews, study_log.load_rows(self.db, CUTOFF).day_reviews)
+
+    def test_it_counts_as_a_new_card_of_that_day(self):
+        self.assertEqual(study_log.load_day_amounts(self.db, CUTOFF, tree_rule.Rule("every", 50, "new")), {30: 1, 2: 1})
+        self.assertEqual({a: d.new for a, d in study_log.load_study_days(self.db, CUTOFF)[10].items() if d.new}, {30: 1, 2: 1})
+        self.assertEqual(study_log.load_today_amount(self.db, CUTOFF, tree_rule.Rule("study", 10, "new")), 0)
+        self.reset(1, 0)
+        self.answer(1, 0, 0, 1, 0, at=1)
+        self.assertEqual(study_log.load_today_amount(self.db, CUTOFF, tree_rule.Rule("study", 10, "new")), 1)
+        self.assertTrue(study_log.first_study(self.db, 1))
+        self.answer(1, 0, 1, 1, 1, at=2)
+        self.assertFalse(study_log.first_study(self.db, 1))
+
+    def test_a_year_s_finished_deck_counts_it_as_learned_again(self):
+        since = (CUTOFF - 5 * DAY) * 1000
+        self.assertEqual(study_log.load_deck_firsts(self.db), [(10, 3, 1, ms(2))])
+        self.assertEqual(study_log.load_deck_firsts(self.db, since=since), [(10, 3, 1, ms(2))])
+
+    def test_clicking_a_tree_finds_it_on_the_day_it_was_learned_again(self):
+        resets = study_log.load_resets(self.db, CUTOFF)
+        self.assertEqual(resets, {1: 2, 3: None})
+        self.assertEqual(study_log.day_search(2, resets=resets),
+                         ["(introduced:3 -introduced:2 -cid:1,3 OR cid:1)", "-is:suspended"])
+        self.assertEqual(study_log.day_search(30, resets=resets),
+                         ["introduced:31", "-is:suspended", "-introduced:30", "-cid:1,3"])
+        self.assertEqual(study_log.day_search(30, resets={}), study_log.day_search(30))
+
+
 class DeckFirstsTests(unittest.TestCase):
     """Each deck's cards, the new ones left and its last first answer: what the year's finished
     decks are worked out from (recap.finished)."""
@@ -705,7 +784,7 @@ class DeckFirstsTests(unittest.TestCase):
         self.addCleanup(con.close)
         con.executescript("""
             create table cards (id integer, did integer, odid integer, type integer, queue integer);
-            create table revlog (id integer, cid integer, ease integer, type integer, lastIvl integer default 0, factor integer default 2500);
+            create table revlog (id integer, cid integer, ease integer, type integer, ivl integer default 1, lastIvl integer default 0, factor integer default 2500);
         """)
         # deck 10: two learned (one borrowed by filtered deck 99), deck 20: one learned, one new, one
         # suspended never studied (left out), deck 30: excluded

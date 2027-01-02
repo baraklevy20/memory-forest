@@ -45,6 +45,55 @@ PREVIEW = _preview()
 # an answer that can plant or date a tree (TREE_ANSWER_R: on the review log as r)
 TREE_ANSWER = f"{ANSWERED} and not {PREVIEW}"
 TREE_ANSWER_R = f"r.ease > 0 and r.type in {STUDY_TYPES} and not {_preview('r.')}"
+# A card reset to new (Forget, Reset) is new again, as Anki counts it: learned again, it belongs to
+# the day of its first answer since, not its first ever. Anki logs the reset as a manual entry (type
+# 4) with no interval; Set due date logs one too, always with an interval of a day or more.
+RESET = "type = 4 and ivl = 0"
+
+
+def _last_reset(cid: str) -> str:
+    """SQL: the card `cid`'s last reset (a revlog id), 0 if it never was."""
+    return f"coalesce((select max(x.id) from revlog x where x.cid = {cid} and x.type = 4 and x.ivl = 0), 0)"
+
+
+def _first_of(cid: str) -> str:
+    """SQL: the card `cid`'s first answer that plants it (a revlog id): since its last reset, if any."""
+    return f"(select min(r.id) from revlog r where r.cid = {cid} and {TREE_ANSWER_R} and r.id > {_last_reset(cid)})"
+
+
+def first_answers(db, only: str = "", newest: int | None = None) -> dict:
+    """{card: (the first answer that plants it, its last answer)} as revlog ids, up to `newest` if
+    given, of the cards `only` (_filters' condition on the review log) lets count. The first is the
+    first since the card's last reset: one reset and not answered since is new again, and left out.
+    (The resets read on their own and the few cards reset after their first answer looked up again
+    by the card index: one whole-log query that weighed each answer against its card's reset took
+    2.5 times as long, 1M reviews.)"""
+    bound, args = ("", ()) if newest is None else (" and id <= ?", (newest,))
+    # Not by the cid index: walking the whole table in order is about twice as fast
+    rows = db.all(f"select cid, min(id), max(id) from revlog not indexed where {TREE_ANSWER}{bound}{only} group by cid", *args)
+    resets = dict(db.all(f"select cid, max(id) from revlog not indexed where {RESET}{bound}{only} group by cid", *args))
+    out, again = {}, {}
+    for cid, first, last in rows:
+        at = resets.get(cid)
+        if at is None or first > at:
+            out[cid] = (first, last)
+        elif last > at:
+            again[cid] = (at, last)
+    cids = list(again)
+    for i in range(0, len(cids), 500):
+        ids = ",".join(str(int(c)) for c in cids[i:i + 500])
+        for cid, rid in db.all(f"select cid, id from revlog where cid in ({ids}) and {TREE_ANSWER}{bound} order by id desc", *args):
+            at, last = again[cid]
+            if rid > at:
+                out[cid] = (rid, last)  # (newest first: the last one kept is the first since the reset)
+    return out
+
+
+def _resets(cid: str = "cid") -> str:
+    """SQL to join to a whole-log query on the review log (its card id `cid`): each card's last
+    reset, as `reset_at`, NULL if it never was (named so that the log's own `cid` and `id` stay
+    unambiguous)."""
+    return f"left join (select cid as reset_cid, max(id) as reset_at from revlog where {RESET} group by cid) on reset_cid = {cid}"
 # where a borrowed card stands in its home deck, on the cards as c, and which cards are due at
 # all: a new card has no due day, though a filter that doesn't reschedule puts it in queue 2 with
 # its place among the new cards in odue (and one answered Again there waits in queue 4)
@@ -188,14 +237,8 @@ class ReviewLog:
         return self.first_last, self.day_reviews, self.day_time
 
     def _read_all(self, db, day_cutoff: int, only: str, since_ms: int, newest: int) -> None:
-        # up to `newest` only: a review made meanwhile is added next time, not counted twice.
-        # Not by the cid index: walking the whole table in order is about twice as fast
-        self.first_last = {
-            cid: (first, last)
-            for cid, first, last in db.all(
-                f"select cid, min(id), max(id) from revlog not indexed "
-                f"where {TREE_ANSWER} and id <= ?{only} group by cid", newest)
-        }
+        # up to `newest` only: a review made meanwhile is added next time, not counted twice
+        self.first_last = first_answers(db, only, newest)
         since = f" and id >= {since_ms}" if since_ms else ""
         days = db.all(
             f"select (? - 1 - id / 1000) / {DAY_SECS}, count(), sum(time) from revlog "
@@ -211,8 +254,11 @@ class ReviewLog:
                 f"where {ANSWERED} and id < ? and id <= ?{only}{since} group by 1", day_cutoff, day_cutoff * 1000, newest)}
 
     def _add(self, db, day_cutoff: int, only: str, since_ms: int, newest: int) -> None:
-        for cid, rid, took, preview in db.all(f"select cid, id, time, {PREVIEW} from revlog where id > ? and id <= ? and {ANSWERED}"
-                                              f"{only}", self.newest, newest):
+        for cid, rid, took, preview, reset in db.all(f"select cid, id, time, {PREVIEW}, {RESET} from revlog where id > ? and id <= ? "
+                                                     f"and (({ANSWERED}) or ({RESET})){only} order by id", self.newest, newest):
+            if reset:  # (new again: its next answer dates it afresh)
+                self.first_last.pop(cid, None)
+                continue
             if not preview:
                 first, last = self.first_last.get(cid, (rid, rid))
                 self.first_last[cid] = (min(first, rid), max(last, rid))
@@ -436,7 +482,7 @@ def load_day_amounts(db, day_cutoff: int, rule: tree_rule.Rule, excluded: Iterab
     if rule.unit == tree_rule.REVIEWS:
         return load_day_reviews(db, day_cutoff, None, excluded, since, skip)
     _in_decks, only = _filters(None, excluded, skip)
-    return new_per_day((first for (first,) in db.all(f"select min(id) from revlog where {TREE_ANSWER}{only} group by cid")),
+    return new_per_day((first for first, _last in first_answers(db, only).values()),
                        day_cutoff, int(since) * 1000 if since else 0)
 
 
@@ -449,9 +495,10 @@ def load_today_amount(db, day_cutoff: int, rule: tree_rule.Rule, excluded: Itera
     if rule.unit != tree_rule.NEW_CARDS:
         what = "sum(time) / 1000" if rule.unit == tree_rule.MINUTES else "count()"
         return db.scalar(f"select {what} from revlog where {ANSWERED} and id >= ? and id < ?{only}", start, end) or 0
+    # (a card first studied today, or first again since it was reset)
     return db.scalar(
         f"select count() from (select cid from revlog where {TREE_ANSWER} and id >= ? and id < ?{only} group by cid) d "
-        f"where not exists (select 1 from revlog r where r.cid = d.cid and r.id < ? and {TREE_ANSWER_R})", start, end, start) or 0
+        f"where {_first_of('d.cid')} >= ?", start, end, start) or 0
 
 
 def load_day_answer_time(db, day_cutoff: int, dids: list | None, excluded: Iterable | None = None,
@@ -545,7 +592,7 @@ def load_cured_cards(db, day_cutoff: int, days: int, excluded: Iterable | None =
     in_decks, _only = _filters(dids, excluded, skip)
     since_ms = (day_cutoff - days * DAY_SECS) * 1000
     return db.all(
-        f"select c.id, (select min(r.id) from revlog r where r.cid = c.id and {TREE_ANSWER_R}) "
+        f"select c.id, {_first_of('c.id')} "
         "from cards c join notes n on n.id = c.nid "
         f"where lower(n.tags) like '% leech %' and c.queue != -1 and c.ivl >= {CURED_IVL}{in_decks} "
         f"and exists (select 1 from revlog r where r.cid = c.id and r.ivl >= {CURED_IVL} "
@@ -561,8 +608,7 @@ def load_deck_days(db, day_cutoff: int, dids: list, suspended: bool = False, ski
     ids = ",".join(str(int(d)) for d in dids)
     not_skipped, _only = _filters(None, None, skip)
     rows = db.all(
-        "select distinct (? - 1 - coalesce((select min(r.id) from revlog r "
-        f"where r.cid = c.id and {TREE_ANSWER_R}), c.id) / 1000) / {DAY_SECS} "
+        f"select distinct (? - 1 - coalesce({_first_of('c.id')}, c.id) / 1000) / {DAY_SECS} "
         f"from cards c where c.type != 0{'' if suspended else ' and c.queue != -1'} and (c.did in ({ids}) or c.odid in ({ids})){not_skipped}",
         day_cutoff,
     )
@@ -605,11 +651,15 @@ def load_study_days(db, day_cutoff: int, skip: Iterable | None = None) -> dict:
             "max(coalesce(c.type, 0) != 0 and c.queue != -1) from revlog r left join cards c on c.id = r.cid "
             f"where {ANSWERED_R} and r.id < ?{not_skipped} group by 1, 2", day_cutoff, day_cutoff * 1000):
         out.setdefault(did, {})[ago] = DeckDay(ms, n, 0, bool(held), bool(active))
-    for did, ago, n in db.all(
-            f"select {home}, (? - 1 - f.first / 1000) / {DAY_SECS}, count() from (select r.cid as cid, min(r.id) as first from revlog r "
-            f"where {TREE_ANSWER_R}{not_skipped} group by r.cid) f left join cards c on c.id = f.cid group by 1, 2", day_cutoff):
-        if ago is not None and ago >= 0:
-            out.setdefault(did, {}).setdefault(ago, DeckDay()).new = n
+    # each card's first answer (since its last reset: first_answers) by its home deck, None for one deleted
+    homes = dict(db.all("select id, coalesce(nullif(odid, 0), did) from cards"))
+    new: dict = {}
+    for cid, (first, _last) in first_answers(db, _filters(None, None, skip)[1]).items():
+        ago = days_ago(first / 1000, day_cutoff)
+        if ago >= 0:
+            new[homes.get(cid), ago] = new.get((homes.get(cid), ago), 0) + 1
+    for (did, ago), n in new.items():
+        out.setdefault(did, {}).setdefault(ago, DeckDay()).new = n
     return out
 
 
@@ -645,8 +695,7 @@ def load_tree_days(db, day_cutoff: int, skip: Iterable | None = None) -> dict:
     not_skipped, _only = _filters(None, None, skip)
     out: dict = {}
     for did, ago, active in db.all(
-            "select coalesce(nullif(c.odid, 0), c.did), (? - 1 - coalesce((select min(r.id) from revlog r "
-            f"where r.cid = c.id and {TREE_ANSWER_R}), c.id) / 1000) / {DAY_SECS}, "
+            f"select coalesce(nullif(c.odid, 0), c.did), (? - 1 - coalesce({_first_of('c.id')}, c.id) / 1000) / {DAY_SECS}, "
             f"max(c.queue != -1) from cards c where c.type != 0{not_skipped} group by 1, 2", day_cutoff):
         if ago is not None and ago >= 0:
             out.setdefault(did, {})[int(ago)] = bool(active)
@@ -665,19 +714,39 @@ def tree_days(days: dict, dids: Iterable, since_ago: int | None = None, suspende
     return out
 
 
-def day_search(days_ago_from: int, until_days_ago: int | None = None, suspended: bool = False) -> list:
+def load_resets(db, day_cutoff: int) -> dict:
+    """{card: the day (as days ago) it was first studied again since its last reset, or None if it
+    hasn't been}: every card ever reset to new, for day_search."""
+    reset = [cid for (cid,) in db.all(f"select distinct cid from revlog where {RESET}")]
+    out: dict = dict.fromkeys(reset)
+    for i in range(0, len(reset), 500):
+        ids = ",".join(str(int(c)) for c in reset[i:i + 500])
+        for cid, first in db.all(f"select c.id, {_first_of('c.id')} from cards c where c.id in ({ids}) and c.type != 0"):
+            if first is not None:
+                out[cid] = days_ago(first / 1000, day_cutoff)
+    return out
+
+
+def day_search(days_ago_from: int, until_days_ago: int | None = None, suspended: bool = False,
+               resets: dict | None = None) -> list:
     """Anki search terms for the cards a tree (or the deep forest) holds.
 
     `introduced:N` means "first studied within the last N days", so one day is the
     difference of two of them. Unless the forest keeps suspended cards (`suspended`), they
     are excluded, because the forest does not count them either - without that the
-    tooltip and the browser disagree.
+    tooltip and the browser disagree. `introduced:` goes by a card's first answer ever, and a
+    card reset to new is dated by its first since (load_resets' `resets`): those are left out of
+    it and found by their ids instead, on the day they were learned again.
     """
     newest = days_ago_from if until_days_ago is None else until_days_ago
-    terms = [f"introduced:{days_ago_from + 1}"] + ([] if suspended else ["-is:suspended"])
+    terms = [f"introduced:{days_ago_from + 1}"]
     if newest > 0:
         terms.append(f"-introduced:{newest}")
-    return terms
+    if resets:
+        inside = [cid for cid, ago in resets.items() if ago is not None and newest <= ago <= days_ago_from]
+        introduced = terms + [f"-cid:{','.join(map(str, resets))}"]
+        terms = [f"({' '.join(introduced)} OR cid:{','.join(map(str, inside))})"] if inside else introduced
+    return terms[:1] + ([] if suspended else ["-is:suspended"]) + terms[1:]
 
 
 def day_answer_times(db, day_cutoff: int, offset: int) -> dict:
@@ -754,7 +823,7 @@ def first_study(db, cid: int) -> bool:
     """Whether the answer just logged for card `cid` is the first of its that counts: the one that
     plants it."""
     return (db.scalar(f"select {PREVIEW} from revlog where cid = ? order by id desc limit 1", cid) == 0
-            and db.scalar(f"select count() from revlog where cid = ? and {TREE_ANSWER}", cid) == 1)
+            and db.scalar(f"select count() from revlog where cid = ? and {TREE_ANSWER} and id > {_last_reset('?')}", cid, cid) == 1)
 
 
 def study_search(runs: list, suspended: bool = False) -> list:
@@ -807,12 +876,13 @@ def load_deck_firsts(db, excluded: Iterable | None = None, since: int | None = N
     in the year), read from that part of the log alone (by its id) and each such card's first entry,
     not the whole log grouped by card (1M reviews: 2 s, against 0.3)."""
     in_decks, _only = _filters(None, excluded)
+    # (a card reset to new is new again: its first answer since then)
     if since is None:
-        firsts, args = f"select cid, min(id) as first from revlog where {ANSWERED} group by cid", ()
+        firsts, args = f"select cid, min(id) as first from revlog {_resets()} where {ANSWERED} and id > coalesce(reset_at, 0) group by cid", ()
     else:
         # (in the inner query `ease` and `type` are its own rows': o's)
-        firsts = (f"select cid, min(id) as first from revlog r where id >= ? and {ANSWERED} group by cid "
-                  f"having not exists (select 1 from revlog o where o.cid = r.cid and o.id < ? and {ANSWERED})")
+        firsts = (f"select cid, min(id) as first from revlog r where id >= ? and {ANSWERED} and id > {_last_reset('r.cid')} group by cid "
+                  f"having not exists (select 1 from revlog o where o.cid = r.cid and o.id < ? and {ANSWERED} and o.id > {_last_reset('r.cid')})")
         args = (int(since), int(since))
     return db.all(
         "select coalesce(nullif(c.odid, 0), c.did), count(), sum(c.type = 0), max(f.first) from cards c "

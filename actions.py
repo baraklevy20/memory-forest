@@ -57,7 +57,8 @@ def browse_day(days_ago: int, did: int | None = None, until_days_ago: int | None
                 runs.append((-d, -d))
         _open_browser(study_log.study_search(runs, keeps_suspended()), did)
         return
-    _open_browser(study_log.day_search(days_ago, until_days_ago, keeps_suspended()), did)
+    resets = study_log.load_resets(mw.col.db, day_cutoff(mw.col))
+    _open_browser(study_log.day_search(days_ago, until_days_ago, keeps_suspended(), resets), did)
 
 
 def browse_calendar_day(offset: int, did: int | None = None, due: bool = False, answer_mode: str = "") -> None:

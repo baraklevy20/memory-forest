@@ -5,6 +5,9 @@
       "version": "1.11.0",
       "improved": [
         "On Merciless, the asteroid can leave no crater behind (Forest tab, Nature, Customize)."
+      ],
+      "fixed": [
+        "Cards you reset to new and learn again now count on the day you learn them again."
       ]
     },
     {
