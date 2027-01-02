@@ -38,7 +38,8 @@ TITLE_STYLE = "font-size: 16px; font-weight: bold;"
 NAMES_PX = 12
 NAMES_MAX_LINES = 4
 # or like film credits (columns): centred, down each column then across, in a box that stops growing at this many rows
-NAMES_MAX_ROWS = 8
+# (as many as the paragraph's lines: eight made Memory Forest's About tab too tall for that screen)
+NAMES_MAX_ROWS = 4
 NAMES_ROW_GAP = 3
 SCROLL_STYLE = """
 QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }
@@ -301,7 +302,11 @@ def names_columns(names: list, colour: str, columns: int) -> QScrollArea:
     scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     scroll.setStyleSheet(SCROLL_STYLE)
     shown = min(rows, NAMES_MAX_ROWS)
-    scroll.setMaximumHeight(shown * QFontMetrics(font).height() + (shown - 1) * NAMES_ROW_GAP)
+    line = QFontMetrics(font).height()
+    scroll.setMaximumHeight(shown * line + (shown - 1) * NAMES_ROW_GAP)
+    # at the least one row, scrolling: a scroll area's own least height is taller than that, and
+    # held the tab over that screen's height (e2e/old_anki_check.py) once there were many names
+    scroll.setMinimumHeight(line)
     return scroll
 
 

@@ -48,7 +48,7 @@ CREDITS = (N_("settings.about.made_by_barak_levy"), N_("settings.about.weather_f
            N_("settings.about.places_openstreetmap_contributors"), N_("settings.about.mit_licence"))
 
 SMALL_PX = 11
-GOAT_COLUMNS = 3  # the names read like film credits
+GOAT_COLUMNS = 4  # the names read like film credits (four across: 16 before the box scrolls)
 
 
 def goats() -> list:

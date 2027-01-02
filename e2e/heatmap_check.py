@@ -24,7 +24,11 @@ sys.path.insert(0, HERE)
 from phone_check import CALENDAR_FILES, CHROME, forest_page, phone_changed
 
 import catalog
+import fake_forest
 
+# the day the made-up history ends: late in a year, so the year in view has its months to point
+# at (on the real today, early January has two days)
+TODAY = fake_forest.TODAY = dt.date(2026, 12, 30)
 YEARS = 3  # (of made-up history: two earlier years for Streak view to show)
 # the files the heatmap's layers go through: a change to one runs this
 HEATMAP_FILES = (*CALENDAR_FILES, "web/hover.js", "web/core.js", "web/engines/pixel/ground.js", "web/visit.js", "web/forest.css", "web/util.js", "web/i18n.js", "web/strings_en.js", "i18n.py", "locales/en.json", "payload.py", "e2e/heatmap_check.py", "e2e/heatmap_check.mjs")
@@ -33,7 +37,7 @@ HEATMAP_FILES = (*CALENDAR_FILES, "web/hover.js", "web/core.js", "web/engines/pi
 def calendar() -> dict:
     """YEARS years of days, most studied, a streak of about two years running to today, so each year
     has its animals' and the streak's marks, and Streak view opens on all three; By year."""
-    today = dt.date.today()
+    today = TODAY
     n = YEARS * 366
     days = [0 if (i % 11 == 3 and i < n - 700) else 15 + (i * 37) % 200 for i in range(n)]
     return {"view": "by_year", "weekStart": 1, "start": (today - dt.timedelta(days=n - 1)).isoformat(), "days": days,
@@ -50,7 +54,6 @@ def page(show_forest=False, deep=False, rtl=False) -> str:
         data["i18n"] = {"lang": "en-XB", "format": "en-US", "dir": "rtl", "plural": "one_other", "strings": {}}
     behind = []
     if deep:
-        import fake_forest
         import forest_data
         forest = fake_forest.make(5000)
         data.update(forest_data.merge_old(forest))

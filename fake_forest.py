@@ -60,6 +60,7 @@ FAKE_STRUGGLING = (0, 0.15, 0.3, 0.5)  # share of a tree's cards struggling, by 
 FAKE_REMEMBERED = (0.8, 0.18)  # from this, up to this much more
 FAKE_TODAY = 100000  # the scheduler's day number the test forest pretends it is
 FAKE_REVIEWS_PER_TREE, FAKE_TODAY_REVIEWS = 700, 200
+TODAY: _dt.date | None = None  # the date the test forest pretends it is; None: the real today
 # the share of a grown tree's cards known well (mature)
 FAKE_MATURE_SHARE = 0.7
 # from this many trees on, every animal has come, however few cards the trees know well:
@@ -81,7 +82,7 @@ def make(n: int, seed: int = FAKE_SEED) -> dict:
         if n > FAKE_BREAK_MIN_TREES and len(ages) == n // 3:
             day += FAKE_BREAK_DAYS
     ages = sorted(ages, reverse=True)
-    today = _dt.date.today()
+    today = TODAY or _dt.date.today()
     prev = None
     for ago in ages:
         t = tree(r, FAKE_TODAY - ago, ago, today)
@@ -101,7 +102,7 @@ def make(n: int, seed: int = FAKE_SEED) -> dict:
 def tree(r: random.Random, day: int, ago: int, today: _dt.date | None = None) -> dict:
     """One made-up tree, planted on `day` (the scheduler's day number) and `ago` days back
     from `today`, its numbers drawn from `r`."""
-    today = today or _dt.date.today()
+    today = today or TODAY or _dt.date.today()
     count = r.randint(*FAKE_SMALL_DAY_CARDS) if r.random() < FAKE_SMALL_DAY_CHANCE else r.randint(*FAKE_DAY_CARDS)
     strength = ago * (FAKE_STRENGTH[0] + r.random() * FAKE_STRENGTH[1])
     stage = (SEEDLING if ago == 0 else SAPLING if strength < FAKE_SAPLING_DAYS else YOUNG if strength < MATURE_DAYS
